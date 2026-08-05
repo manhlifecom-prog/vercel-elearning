@@ -749,6 +749,24 @@
       )).map((item) => ({ ...item, publicTitle: benefitPublicTitle(item) }));
     }
 
+    function verifiedVideoProductReadiness(payload) {
+      const readiness = payload?.productReadiness;
+      return Boolean(
+        readiness
+        && readiness.product === VIDEO_PRODUCT
+        && readiness.ready === true
+        && readiness.assetReady === true
+        && readiness.entitlementMapped === true
+        && Number.isInteger(readiness.activeLessonCount)
+        && readiness.activeLessonCount > 0
+        && Array.isArray(readiness.courseIds)
+        && readiness.courseIds.length > 0
+        && readiness.courseIds.every((value) => /^[a-zA-Z0-9_-]{3,120}$/.test(String(value || "")))
+        && /^[a-zA-Z0-9_.:-]{3,120}$/.test(String(readiness.mappingVersion || ""))
+        && Number.isFinite(Date.parse(String(readiness.verifiedAt || "")))
+      );
+    }
+
     function renderCanonicalVideoOffer(payload) {
       const quote = payload?.quote;
       if (
@@ -758,6 +776,7 @@
         || quote.voucherText !== "Gói Toán Video 199.000đ"
         || quote.allVouchersClaimed !== true
         || !/^math_coaching_quote_v\d+_/.test(String(quote.calculationVersion || ""))
+        || !verifiedVideoProductReadiness(payload)
       ) return false;
 
       videoOfferReady = true;
@@ -796,7 +815,7 @@
         })
         .catch(() => {
           videoOfferReady = false;
-          videoOfferReadiness.textContent = "Tạm thời chưa thể xác minh đúng giá sản phẩm; trang sẽ không tạo đơn chuyển khoản.";
+          videoOfferReadiness.textContent = "Kho bài học và ánh xạ quyền học 199K chưa được xác minh đầy đủ; trang sẽ không tạo đơn chuyển khoản.";
           updateVideoBuyButtons("Khóa Video 199K chưa sẵn sàng", true);
         });
     }

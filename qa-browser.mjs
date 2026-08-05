@@ -19,6 +19,16 @@ async function installSafeRoutes(page, checkoutCounter) {
           allVouchersClaimed: true,
           calculationVersion: "math_coaching_quote_v3_qa",
         },
+        productReadiness: {
+          product: "math_coaching_video_199k",
+          ready: true,
+          assetReady: true,
+          entitlementMapped: true,
+          activeLessonCount: 8,
+          courseIds: ["video-199k-qa"],
+          mappingVersion: "video_199k_mapping_v1_qa",
+          verifiedAt: "2026-08-05T10:00:00.000Z",
+        },
         videoBenefits: null,
       }),
     });
@@ -438,7 +448,7 @@ async function verifyVideoOfferFailsClosedWithoutCanonicalQuote() {
   let checkoutCalls = 0;
   await page.route("**/api/integrations/public/math-coaching-quote", (route) => route.fulfill({
     contentType: "application/json",
-    body: JSON.stringify({ quote: { total: 199000, videoTotal: 199000, voucherText: "Sai product", allVouchersClaimed: true, calculationVersion: "math_coaching_quote_v3_qa" } }),
+    body: JSON.stringify({ quote: { total: 199000, videoTotal: 199000, voucherText: "Gói Toán Video 199.000đ", allVouchersClaimed: true, calculationVersion: "math_coaching_quote_v3_qa" }, productReadiness: null }),
   }));
   await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
   await page.route("**/api/video-checkout", (route) => { checkoutCalls += 1; return route.abort(); });

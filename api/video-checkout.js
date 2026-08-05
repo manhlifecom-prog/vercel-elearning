@@ -18,6 +18,23 @@ function canonicalVideoQuote(quote) {
   );
 }
 
+function canonicalProductReadiness(readiness) {
+  return Boolean(
+    readiness
+    && readiness.product === "math_coaching_video_199k"
+    && readiness.ready === true
+    && readiness.assetReady === true
+    && readiness.entitlementMapped === true
+    && Number.isInteger(readiness.activeLessonCount)
+    && readiness.activeLessonCount > 0
+    && Array.isArray(readiness.courseIds)
+    && readiness.courseIds.length > 0
+    && readiness.courseIds.every((value) => /^[a-zA-Z0-9_-]{3,120}$/.test(String(value || "")))
+    && /^[a-zA-Z0-9_.:-]{3,120}$/.test(String(readiness.mappingVersion || ""))
+    && Number.isFinite(Date.parse(String(readiness.verifiedAt || "")))
+  );
+}
+
 module.exports = async function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
   response.setHeader("X-Content-Type-Options", "nosniff");
@@ -45,8 +62,8 @@ module.exports = async function handler(request, response) {
     }),
   });
   const quotePayload = await quoteResponse.json().catch(() => ({}));
-  if (!quoteResponse.ok || !canonicalVideoQuote(quotePayload.quote)) {
-    return response.status(503).json({ error: "Khóa Video Toán 199K chưa vượt qua kiểm tra giá sản phẩm" });
+  if (!quoteResponse.ok || !canonicalVideoQuote(quotePayload.quote) || !canonicalProductReadiness(quotePayload.productReadiness)) {
+    return response.status(503).json({ error: "Kho bài học 199K và quyền học chưa sẵn sàng để nhận thanh toán" });
   }
 
   const upstream = await fetch(CRM_LEAD_URL, {

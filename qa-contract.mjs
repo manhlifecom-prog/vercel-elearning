@@ -113,6 +113,11 @@ assert.match(confirmation, /quote\.voucherText !== "Gói Toán Video 199\.000đ"
 assert.match(confirmation, /quote\.allVouchersClaimed !== true/);
 assert.match(confirmation, /let videoOfferReady = false/);
 assert.match(confirmation, /if \(!videoOfferReady\)/);
+assert.match(confirmation, /verifiedVideoProductReadiness/);
+assert.match(confirmation, /readiness\.product === VIDEO_PRODUCT/);
+assert.match(confirmation, /readiness\.assetReady === true/);
+assert.match(confirmation, /readiness\.entitlementMapped === true/);
+assert.match(confirmation, /readiness\.activeLessonCount > 0/);
 assert.match(confirmation, /item\.entitlementProduct === VIDEO_PRODUCT/);
 assert.match(confirmation, /item\.assetReady === true/);
 assert.match(confirmation, /item\.entitlementMapped === true/);

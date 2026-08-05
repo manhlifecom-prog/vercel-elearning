@@ -228,9 +228,19 @@ try {
     allVouchersClaimed: true,
     calculationVersion: "math_coaching_quote_v3_qa",
   };
+  const productReadiness = {
+    product: "math_coaching_video_199k",
+    ready: true,
+    assetReady: true,
+    entitlementMapped: true,
+    activeLessonCount: 8,
+    courseIds: ["video-199k-qa"],
+    mappingVersion: "video_199k_mapping_v1_qa",
+    verifiedAt: "2026-08-05T10:00:00.000Z",
+  };
   let leadCalls = 0;
   globalThis.fetch = async (url, options) => {
-    if (String(url).endsWith("math-coaching-quote")) return new Response(JSON.stringify({ quote: canonicalQuote }), { status: 200 });
+    if (String(url).endsWith("math-coaching-quote")) return new Response(JSON.stringify({ quote: canonicalQuote, productReadiness }), { status: 200 });
     leadCalls += 1;
     assert.equal(options.headers["Idempotency-Key"], checkoutSessionId);
     const body = JSON.parse(options.body);
@@ -252,7 +262,7 @@ try {
   assert.equal(leadCalls, 1);
 
   globalThis.fetch = async (url) => String(url).endsWith("math-coaching-quote")
-    ? new Response(JSON.stringify({ quote: { ...canonicalQuote, voucherText: "wrong" } }), { status: 200 })
+    ? new Response(JSON.stringify({ quote: { ...canonicalQuote, voucherText: "wrong" }, productReadiness }), { status: 200 })
     : (() => { throw new Error("Lead creation must stay blocked"); })();
   const blockedCheckout = responseRecorder();
   await checkoutHandler({
@@ -261,6 +271,17 @@ try {
     body: { parent_name: "Phụ huynh QA", phone: "0900000000", email: "qa-no-send@example.test", checkout_session_id: checkoutSessionId, order_code: orderCode },
   }, blockedCheckout);
   assert.equal(blockedCheckout.code, 503);
+
+  globalThis.fetch = async (url) => String(url).endsWith("math-coaching-quote")
+    ? new Response(JSON.stringify({ quote: canonicalQuote, productReadiness: null }), { status: 200 })
+    : (() => { throw new Error("Lead creation must stay blocked without exact product assets"); })();
+  const unmappedCheckout = responseRecorder();
+  await checkoutHandler({
+    method: "POST",
+    headers: { "idempotency-key": checkoutSessionId },
+    body: { parent_name: "Phụ huynh QA", phone: "0900000000", email: "qa-no-send@example.test", checkout_session_id: checkoutSessionId, order_code: orderCode },
+  }, unmappedCheckout);
+  assert.equal(unmappedCheckout.code, 503);
 
   const readyPayload = {
     status: "paid",
