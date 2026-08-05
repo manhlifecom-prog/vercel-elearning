@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const trialHandler = require("./api/trial-registration.js");
 const checkoutHandler = require("./api/video-checkout.js");
 const statusHandler = require("./api/video-payment-status.js");
+const scheduleHandler = require("./api/public-workshop-schedule.js");
 
 function responseRecorder() {
   return {
@@ -21,6 +22,101 @@ const originalFetch = globalThis.fetch;
 const originalEnv = { ...process.env };
 
 try {
+  process.env.ZALO_SCHEDULER_URL = "https://scheduler.qa.test";
+  process.env.ZALO_SCHEDULER_API_KEY = "scheduler-qa-key";
+  const flexibleWorkshop = {
+    dateLabel: "07/08/2026",
+    name: "Hội thảo bổ sung theo lịch linh hoạt",
+    scheduleId: "flexible-20260807",
+    startTime: "20:15",
+    startsAt: "2026-08-07T20:15:00+07:00",
+    weekday: 5,
+    weekdayLabel: "Thứ Sáu",
+  };
+  const currentGroup = {
+    id: "group-flex-current",
+    name: "02. CLB Toán Sơ Đồ - Thầy Vinh",
+    url: "https://zalo.me/g/flexibleCurrent123",
+  };
+  globalThis.fetch = async (url, options) => {
+    assert.equal(String(url), "https://scheduler.qa.test/zalo-group-rotation");
+    assert.equal(options.headers["x-api-key"], "scheduler-qa-key");
+    return new Response(JSON.stringify({
+      ok: true,
+      currentWorkshop: { fallback: false, synchronized: true, workshop: flexibleWorkshop, group: currentGroup },
+      activeGroup: { id: "other-active", name: "03. CLB Toán Sơ Đồ - Thầy Vinh", url: "https://zalo.me/g/mustNotReplaceCurrent" },
+      weeklySchedules: [
+        { id: "weekly-mon", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 1, startTime: "19:30" },
+        { id: "weekly-tue", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 2, startTime: "19:30" },
+        { id: "weekly-wed", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 3, startTime: "19:30" },
+      ],
+    }), { status: 200 });
+  };
+  const flexibleResponse = responseRecorder();
+  await scheduleHandler({}, flexibleResponse);
+  assert.equal(flexibleResponse.code, 200);
+  assert.equal(flexibleResponse.body.selection, "current_workshop");
+  assert.equal(flexibleResponse.body.synchronized, true);
+  assert.deepEqual(flexibleResponse.body.workshop, flexibleWorkshop);
+  assert.deepEqual(flexibleResponse.body.group, currentGroup);
+  assert.deepEqual(flexibleResponse.body.upcoming[0], flexibleWorkshop, "Scheduler-selected flexible workshop must lead the public payload");
+
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    ok: true,
+    currentWorkshop: {
+      fallback: true,
+      synchronized: true,
+      workshop: flexibleWorkshop,
+      group: { id: "old-group", name: "22. CLB Toán Sơ Đồ - Thầy Vinh", url: "https://zalo.me/g/oldGroupMustNotReturn" },
+    },
+    activeGroup: currentGroup,
+    weeklySchedules: [
+      {
+        id: "weekly-mon",
+        enabled: true,
+        automationMode: "automatic",
+        scheduleKind: "fixed_weekly",
+        weekday: 1,
+        startTime: "19:30",
+        groupSelectionMode: "fixed",
+        fixedGroupId: currentGroup.id,
+      },
+      { id: "weekly-tue", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 2, startTime: "19:30" },
+      { id: "weekly-wed", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 3, startTime: "19:30" },
+    ],
+  }), { status: 200 });
+  const automaticResponse = responseRecorder();
+  await scheduleHandler({}, automaticResponse);
+  assert.equal(automaticResponse.body.selection, "automatic_weekly");
+  assert.equal(automaticResponse.body.synchronized, true);
+  assert.equal(automaticResponse.body.workshop.scheduleId, "weekly-mon");
+  assert.equal(automaticResponse.body.workshop.startTime, "19:30");
+  assert.deepEqual(automaticResponse.body.group, currentGroup);
+  assert.notEqual(automaticResponse.body.group.url, "https://zalo.me/g/oldGroupMustNotReturn");
+
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    ok: true,
+    currentWorkshop: {
+      fallback: false,
+      synchronized: true,
+      workshop: flexibleWorkshop,
+      group: { id: "cross-tenant", name: "Brisky Academy", url: "https://zalo.me/g/crossTenantMustNotReturn" },
+    },
+    activeGroup: currentGroup,
+    weeklySchedules: [
+      { id: "weekly-mon", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 1, startTime: "19:30" },
+      { id: "weekly-tue", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 2, startTime: "19:30" },
+      { id: "weekly-wed", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 3, startTime: "19:30" },
+    ],
+  }), { status: 200 });
+  const failClosedResponse = responseRecorder();
+  await scheduleHandler({}, failClosedResponse);
+  assert.equal(failClosedResponse.body.synchronized, false);
+  assert.equal(failClosedResponse.body.selection, null);
+  assert.equal(failClosedResponse.body.workshop, null);
+  assert.equal(failClosedResponse.body.group, null);
+  assert.equal(failClosedResponse.body.upcoming.length, 3, "Canonical automatic dates may remain informational without exposing an unsynchronized group");
+
   process.env.BIMAT_TRIAL_INGEST_SECRET = "q".repeat(40);
   process.env.BIMAT_TRIAL_SUPABASE_URL = "https://qa-trial.supabase.co";
   process.env.BIMAT_TRIAL_SUPABASE_ANON_KEY = "a".repeat(120);
@@ -139,7 +235,7 @@ try {
   await statusHandler({ query: { checkout_session_id: checkoutSessionId, order_code: orderCode } }, unsafePaidResponse);
   assert.deepEqual(unsafePaidResponse.body.fulfillment, { ready: false });
 
-  console.log("PASS Bí Mật API contracts: structured trial, idempotency, quote-before-order, exact video product and paid fulfillment gates");
+  console.log("PASS Bí Mật API contracts: Scheduler current/flexible priority, synchronized weekly fallback, structured trial, idempotency, quote-before-order, exact video product and paid fulfillment gates");
 } finally {
   globalThis.fetch = originalFetch;
   for (const key of Object.keys(process.env)) if (!(key in originalEnv)) delete process.env[key];
