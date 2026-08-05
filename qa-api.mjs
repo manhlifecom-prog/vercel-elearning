@@ -102,7 +102,7 @@ try {
       workshop: flexibleWorkshop,
       group: { id: "cross-tenant", name: "Brisky Academy", url: "https://zalo.me/g/crossTenantMustNotReturn" },
     },
-    activeGroup: currentGroup,
+    activeGroup: { id: "cross-tenant", name: "Brisky Academy", url: "https://zalo.me/g/crossTenantMustNotReturn" },
     weeklySchedules: [
       { id: "weekly-mon", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 1, startTime: "19:30" },
       { id: "weekly-tue", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 2, startTime: "19:30" },
@@ -116,6 +116,29 @@ try {
   assert.equal(failClosedResponse.body.workshop, null);
   assert.equal(failClosedResponse.body.group, null);
   assert.equal(failClosedResponse.body.upcoming.length, 3, "Canonical automatic dates may remain informational without exposing an unsynchronized group");
+
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    ok: true,
+    currentWorkshop: {
+      fallback: true,
+      synchronized: false,
+      workshop: flexibleWorkshop,
+      group: { id: "old-group", name: "22. CLB Toán Sơ Đồ - Thầy Vinh", url: "https://zalo.me/g/oldGroupMustNotReturn" },
+    },
+    activeGroup: currentGroup,
+    weeklySchedules: [
+      { id: "weekly-mon", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 1, startTime: "19:30" },
+      { id: "weekly-tue", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 2, startTime: "19:30" },
+      { id: "weekly-wed", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 3, startTime: "19:30" },
+    ],
+  }), { status: 200 });
+  const schedulerActiveGroupResponse = responseRecorder();
+  await scheduleHandler({}, schedulerActiveGroupResponse);
+  assert.equal(schedulerActiveGroupResponse.body.synchronized, true);
+  assert.equal(schedulerActiveGroupResponse.body.selection, "automatic_weekly");
+  assert.ok(["weekly-mon", "weekly-tue", "weekly-wed"].includes(schedulerActiveGroupResponse.body.workshop.scheduleId));
+  assert.deepEqual(schedulerActiveGroupResponse.body.group, currentGroup);
+  assert.notEqual(schedulerActiveGroupResponse.body.group.url, "https://zalo.me/g/oldGroupMustNotReturn");
 
   process.env.BIMAT_TRIAL_INGEST_SECRET = "q".repeat(40);
   process.env.BIMAT_TRIAL_SUPABASE_URL = "https://qa-trial.supabase.co";
@@ -234,6 +257,8 @@ try {
   const unsafePaidResponse = responseRecorder();
   await statusHandler({ query: { checkout_session_id: checkoutSessionId, order_code: orderCode } }, unsafePaidResponse);
   assert.deepEqual(unsafePaidResponse.body.fulfillment, { ready: false });
+  assert.equal(unsafePaidResponse.body.paymentVerified, false);
+  assert.equal(unsafePaidResponse.body.statusLabel, "Đang xác minh giao dịch với SePay");
 
   console.log("PASS Bí Mật API contracts: Scheduler current/flexible priority, synchronized weekly fallback, structured trial, idempotency, quote-before-order, exact video product and paid fulfillment gates");
 } finally {

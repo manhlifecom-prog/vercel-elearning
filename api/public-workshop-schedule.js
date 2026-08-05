@@ -152,7 +152,7 @@ module.exports = async function handler(_request, response) {
     if (!selected) {
       const activeGroup = canonicalGroup(payload.activeGroup);
       const automatic = activeGroup
-        ? candidates.find((candidate) => weeklyScheduleOwnsGroup(candidate.raw, activeGroup))
+        ? candidates.find((candidate) => weeklyScheduleOwnsGroup(candidate.raw, activeGroup)) || candidates[0]
         : null;
       if (automatic) selected = { workshop: automatic.workshop, group: activeGroup, selection: "automatic_weekly" };
     }

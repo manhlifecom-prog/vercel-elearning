@@ -12,15 +12,17 @@ module.exports = async function handler(request, response) {
   const upstreamFulfillment = payload.fulfillment && typeof payload.fulfillment === "object" ? payload.fulfillment : {};
   const group = upstreamFulfillment.group && typeof upstreamFulfillment.group === "object" ? upstreamFulfillment.group : {};
   const checkout = payload.checkout && typeof payload.checkout === "object" ? payload.checkout : {};
-  const fulfillmentReady = status === "paid"
-    && product === "math_coaching_video_199k"
+  const exactCheckout = product === "math_coaching_video_199k"
     && payload.checkoutMode === "video_199k"
     && payload.purchaseType === "video_199k"
     && checkout.checkout_session_id === sessionId
     && checkout.order_code === orderCode
-    && Number(checkout.expected_amount) === 199000
+    && Number(checkout.expected_amount) === 199000;
+  const paymentVerified = status === "paid"
+    && exactCheckout
+    && upstreamFulfillment.paymentVerified === true;
+  const fulfillmentReady = paymentVerified
     && upstreamFulfillment.ready === true
-    && upstreamFulfillment.paymentVerified === true
     && upstreamFulfillment.entitlementSynced === true
     && upstreamFulfillment.schedulerGroupVerified === true
     && /^\d+\.\s*CLB Toán Sơ Đồ\s*-\s*Thầy Vinh$/iu.test(String(group.name || "").trim())
@@ -33,5 +35,19 @@ module.exports = async function handler(request, response) {
       url: String(group.url),
     },
   } : { ready: false };
-  response.status(200).json({ status, product, fulfillment, statusLabel: status === "paid" ? (fulfillmentReady ? "Quyền học đã sẵn sàng" : "SePay đã đối soát · đang kích hoạt quyền học") : status === "amount_mismatch" || status === "payment_review" ? "Giao dịch cần kiểm tra" : "Đang chờ SePay đối soát" });
+  response.status(200).json({
+    status,
+    product,
+    paymentVerified,
+    fulfillment,
+    statusLabel: fulfillmentReady
+      ? "Quyền học đã sẵn sàng"
+      : paymentVerified
+        ? "SePay đã đối soát · đang kích hoạt quyền học"
+        : status === "amount_mismatch" || status === "payment_review"
+          ? "Giao dịch cần kiểm tra"
+          : status === "paid"
+            ? "Đang xác minh giao dịch với SePay"
+            : "Đang chờ SePay đối soát",
+  });
 };

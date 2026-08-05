@@ -890,10 +890,14 @@
           document.getElementById("video-paid-group-name").textContent = `Quét QR hoặc bấm nút để vào ${groupName}.`;
           document.getElementById("video-paid-next").hidden = false;
           videoCheckoutMessage.textContent = "SePay đã khớp đúng thanh toán và quyền học video đã đồng bộ. Cha mẹ có thể tiếp tục vào nhóm Zalo.";
-        } else if (payload.status === "paid") {
+        } else if (payload.status === "paid" && payload.paymentVerified === true) {
           document.getElementById("video-paid-next").hidden = true;
           document.getElementById("video-paid-zalo-qr").removeAttribute("src");
           videoCheckoutMessage.textContent = "SePay đã đối soát. Hệ thống đang hoàn tất quyền học; nhóm Zalo chỉ mở sau khi entitlement được xác nhận.";
+        } else if (payload.status === "paid") {
+          document.getElementById("video-paid-next").hidden = true;
+          document.getElementById("video-paid-zalo-qr").removeAttribute("src");
+          videoCheckoutMessage.textContent = "Hệ thống đang xác minh giao dịch với SePay. Quyền học và nhóm Zalo sẽ chỉ mở sau khi thanh toán được đối soát chính xác.";
         }
       } catch {}
     }
