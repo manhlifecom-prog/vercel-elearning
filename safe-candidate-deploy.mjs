@@ -21,7 +21,7 @@ run("node", ["qa-contract.mjs"], { stdio: ["ignore", "inherit", "inherit"] });
 run("node", ["qa-api.mjs"], { stdio: ["ignore", "inherit", "inherit"] });
 
 const sourceCommit = run("git", ["rev-parse", "HEAD"]);
-const deployment = JSON.parse(run("vercel", [
+const deploymentOutput = run("vercel", [
   "deploy",
   "--target=production",
   "--skip-domain",
@@ -30,7 +30,14 @@ const deployment = JSON.parse(run("vercel", [
   "--meta", `releaseScope=bimat-above-fold-clb-avatar`,
   "--meta", `baselineDeploymentId=${baseline.baselineDeploymentId}`,
   "--meta", `sourceCommit=${sourceCommit}`,
-]));
+]);
+let deployment = {};
+try {
+  deployment = JSON.parse(deploymentOutput);
+} catch {
+  const urls = deploymentOutput.match(/https:\/\/[^\s]+\.vercel\.app/g) || [];
+  deployment = { url: urls.at(-1) || "" };
+}
 
 const deploymentUrl = String(deployment.url || deployment.deploymentUrl || "").replace(/^https?:\/\//, "");
 assert.ok(deploymentUrl, "Vercel did not return a candidate deployment URL");
