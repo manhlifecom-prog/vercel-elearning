@@ -51,7 +51,7 @@
     main { padding: 22px 0 58px; }
     .success-card {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
+      grid-template-columns: minmax(0, 1fr) 280px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,.75);
       border-radius: 30px;
@@ -59,6 +59,12 @@
       box-shadow: 0 28px 80px rgba(29,63,125,.16);
     }
     .copy { padding: clamp(28px, 5vw, 54px); }
+    .success-card .copy { padding: 28px 32px; }
+    .success-card .status { margin-bottom: 10px; }
+    .success-card h1 { font-size: clamp(1.9rem, 4vw, 2.55rem); }
+    .success-card .subtitle { margin-bottom: 12px; font-size: .93rem; }
+    .success-card .event { margin-bottom: 12px; padding: 10px 12px; }
+    .success-card .free-confirmation { margin-bottom: 0; padding: 12px 14px; }
     .status {
       display: inline-flex;
       gap: 8px;
@@ -122,6 +128,32 @@
     }
     .free-confirmation strong { display: block; margin-bottom: 4px; color: #08714e; font-size: .94rem; }
     .free-confirmation p { margin: 0; color: #44675b; font-size: .84rem; }
+    .learning-section {
+      margin-top: 24px;
+      padding: clamp(22px, 4vw, 34px);
+      border: 1px solid #d7e2f2;
+      border-radius: 28px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 22px 58px rgba(29,63,125,.12);
+    }
+    .learning-intro {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(300px, 1.1fr);
+      gap: 18px 30px;
+      align-items: end;
+      margin-bottom: 20px;
+      padding-bottom: 19px;
+      border-bottom: 1px solid var(--line);
+    }
+    .learning-intro-copy { min-width: 0; }
+    .learning-intro h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.4vw, 2.1rem);
+      line-height: 1.2;
+      letter-spacing: -.025em;
+    }
+    .learning-intro p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .learning-content { min-width: 0; }
     .offer-details {
       margin: 0 0 18px;
       padding: clamp(18px, 3vw, 24px);
@@ -270,10 +302,10 @@
     .paid-next p { margin: 0 0 10px; color: #44675b; font-size: .8rem; }
     .visual {
       position: relative;
-      min-height: 570px;
+      min-height: 390px;
       background: linear-gradient(180deg, #dce8ff, #bcd0ff);
     }
-    .visual img { width: 100%; height: 100%; object-fit: cover; object-position: 52% center; }
+    .visual img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 24%; }
     .teacher-note {
       position: absolute;
       right: 18px;
@@ -329,8 +361,10 @@
       main { padding-top: 10px; }
       .success-card { grid-template-columns: 1fr; border-radius: 24px; }
       .copy { padding: 26px 22px 24px; }
-      .visual { min-height: 330px; }
+      .visual { min-height: 0; height: 230px; }
       .teacher-note { right: 12px; bottom: 12px; left: 12px; }
+      .learning-section { margin-top: 18px; padding: 20px 16px; border-radius: 22px; }
+      .learning-intro { grid-template-columns: 1fr; gap: 9px; margin-bottom: 16px; padding-bottom: 16px; }
       .actions { grid-template-columns: 1fr; }
       .actions .btn { width: 100%; }
       .pending-benefit { grid-template-columns: 1fr; }
@@ -377,6 +411,24 @@
             <strong>Phần đăng ký miễn phí của cha mẹ vẫn được giữ nguyên</strong>
             <p>Khóa Video Toán 199K là lựa chọn học thêm độc lập. Cha mẹ có thể bỏ qua mà không ảnh hưởng đến chỗ hội thảo; khi Scheduler xác minh nhóm hiện hành, nút Zalo bên dưới sẽ mở đúng nhóm đó.</p>
           </div>
+        </div>
+
+        <div class="visual">
+          <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png" alt="Thầy Lã Quang Vinh" width="720" height="960" />
+          <div class="teacher-note"><strong>Thầy Lã Quang Vinh</strong>Đồng hành giúp con hiểu Toán từ gốc và học có phương pháp.</div>
+        </div>
+      </section>
+
+      <section class="learning-section" aria-labelledby="optional-learning-title">
+        <div class="learning-intro">
+          <div class="learning-intro-copy">
+            <span class="offer-eyebrow">Lựa chọn học thêm · Không bắt buộc</span>
+            <h2 id="optional-learning-title">Nếu cha mẹ muốn con có thêm một cách ôn Toán chủ động</h2>
+          </div>
+          <p>Phần dưới đây là lựa chọn độc lập sau đăng ký. Chỗ hội thảo miễn phí vẫn được giữ nguyên dù cha mẹ mua khóa video hay bỏ qua để vào nhóm Zalo.</p>
+        </div>
+
+        <div class="learning-content">
 
           <div class="video-offer">
             <h2>Khóa Video Toán 199K — con chủ động học lại khi cần</h2>
@@ -507,11 +559,6 @@
             </div>
           </section>
           <p class="helper">Trang này không xác nhận thanh toán, không cấp quyền học và không cam kết email/Zalo đã được gửi.</p>
-        </div>
-
-        <div class="visual">
-          <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png" alt="Thầy Lã Quang Vinh" width="720" height="960" />
-          <div class="teacher-note"><strong>Thầy Lã Quang Vinh</strong>Đồng hành giúp con hiểu Toán từ gốc và học có phương pháp.</div>
         </div>
       </section>
 

@@ -26,7 +26,7 @@ const deployment = JSON.parse(run("vercel", [
   "--skip-domain",
   "--yes",
   "--format=json",
-  "--meta", `releaseScope=bimat-thankyou-cta-duplicate`,
+  "--meta", `releaseScope=bimat-thankyou-layout-refactor`,
   "--meta", `baselineDeploymentId=${baseline.baselineDeploymentId}`,
   "--meta", `sourceCommit=${sourceCommit}`,
 ]));

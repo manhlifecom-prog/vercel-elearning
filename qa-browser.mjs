@@ -98,6 +98,8 @@ async function verifyViewport(viewport) {
   assert.equal(await page.locator(".js-video-buy-button").count(), 2);
   assert.equal(await page.locator(".js-zalo-link").count(), 2);
   assert.equal(await page.locator("video").count(), 0, "Unapproved video must remain absent");
+  assert.equal(await page.locator(".success-card .video-offer").count(), 0, "Optional learning must not remain inside the compact confirmation card");
+  assert.equal(await page.locator(".learning-section .video-offer").count(), 1, "Optional learning must live in its own lower section");
   assert.equal(await page.getByText("Bí kíp làm chủ tâm lý phòng thi và đi thi cho con", { exact: true }).count(), 2);
   assert.equal(await page.getByText(/Hiện nội dung chưa thể xem/).count(), 2);
   assert.equal(await page.getByText("Quyền truy cập Khóa Video Toán trong 12 tháng", { exact: true }).count(), 0);
@@ -106,23 +108,37 @@ async function verifyViewport(viewport) {
   await page.waitForFunction(() => [...document.querySelectorAll(".js-zalo-link")].every((link) => !link.hidden));
   const zaloHrefs = await page.locator(".js-zalo-link").evaluateAll((links) => links.map((link) => link.href));
   assert.deepEqual(zaloHrefs, ["https://zalo.me/g/qaCurrentScheduler123", "https://zalo.me/g/qaCurrentScheduler123"]);
+  await page.locator("#zalo-next").waitFor({ state: "visible" });
+  const freeZaloQr = await page.locator("#zalo-qr").getAttribute("src");
+  assert.match(freeZaloQr || "", /data=https%3A%2F%2Fzalo\.me%2Fg%2FqaCurrentScheduler123$/);
+  assert.equal(await page.locator("#video-paid-next").isHidden(), true, "Pending checkout must not expose the paid Zalo state");
+  assert.equal(await page.locator("#video-paid-zalo-qr").getAttribute("src"), null, "Pending checkout must not populate the paid Zalo QR");
 
   const geometry = await page.evaluate(() => {
     const top = document.querySelector('[data-choice-cluster="top"]').getBoundingClientRect();
     const bottom = document.querySelector('[data-choice-cluster="bottom"]').getBoundingClientRect();
     const details = document.querySelector(".offer-details").getBoundingClientRect();
+    const success = document.querySelector(".success-card").getBoundingClientRect();
+    const visual = document.querySelector(".success-card .visual").getBoundingClientRect();
+    const learning = document.querySelector(".learning-section").getBoundingClientRect();
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       topBeforeDetails: top.top < details.top,
       bottomAfterDetails: bottom.top > details.top,
       clustersInsideViewport: [top, bottom].every((rect) => rect.left >= -1 && rect.right <= window.innerWidth + 1),
+      learningBelowSuccess: learning.top >= success.bottom,
+      visualInsideSuccess: visual.top >= success.top - 1 && visual.bottom <= success.bottom + 1,
+      visualHeight: visual.height,
     };
   });
   assert.equal(geometry.documentWidth <= geometry.viewportWidth, true, `Horizontal overflow at ${viewport.width}px`);
   assert.equal(geometry.topBeforeDetails, true);
   assert.equal(geometry.bottomAfterDetails, true);
   assert.equal(geometry.clustersInsideViewport, true);
+  assert.equal(geometry.learningBelowSuccess, true, "Optional learning section must begin below confirmation card");
+  assert.equal(geometry.visualInsideSuccess, true, "Teacher image must stay inside compact upper confirmation card");
+  assert.equal(geometry.visualHeight <= (viewport.width >= 1000 ? 480 : 250), true, `Teacher image is too tall at ${viewport.width}px`);
 
   if (viewport.width >= 1000) {
     await page.evaluate(() => {
@@ -133,6 +149,8 @@ async function verifyViewport(viewport) {
     });
     await page.locator("#video-payment-details").waitFor({ state: "visible" });
     assert.equal(checkoutCounter.count, 1, "Repeated clicks across both CTA clusters must create one pending checkout request");
+    assert.equal(await page.locator("#video-paid-next").isHidden(), true, "Pending payment must stay fail-closed after checkout creation");
+    assert.equal(await page.locator("#video-paid-zalo-qr").getAttribute("src"), null, "Pending payment must not receive a paid Zalo QR");
     await page.locator(".js-video-buy-button").nth(1).click();
     await page.waitForTimeout(80);
     assert.equal(checkoutCounter.count, 1, "Stored canonical pending checkout must be reused");

@@ -12,6 +12,18 @@ for (const file of files) {
 const landing = readFileSync(new URL("index.html", import.meta.url), "utf8");
 const confirmation = readFileSync(new URL("confirmation-page-5749-8076-4974-9341.html", import.meta.url), "utf8");
 const confirmationMarkup = confirmation.split("<script>")[0];
+const successCardStart = confirmationMarkup.indexOf('<section class="success-card"');
+const learningSectionStart = confirmationMarkup.indexOf('<section class="learning-section"');
+const zaloNextStart = confirmationMarkup.indexOf('<section class="next"');
+assert.ok(successCardStart >= 0 && learningSectionStart > successCardStart && zaloNextStart > learningSectionStart);
+const successCardMarkup = confirmationMarkup.slice(successCardStart, learningSectionStart);
+const learningSectionMarkup = confirmationMarkup.slice(learningSectionStart, zaloNextStart);
+assert.match(successCardMarkup, /class="visual"/);
+assert.doesNotMatch(successCardMarkup, /data-choice-cluster|class="video-offer"|id="video-checkout-panel"/);
+assert.match(learningSectionMarkup, /Lựa chọn học thêm · Không bắt buộc/);
+assert.match(learningSectionMarkup, /class="video-offer"/);
+assert.match(learningSectionMarkup, /id="video-checkout-panel"/);
+assert.equal((learningSectionMarkup.match(/data-choice-cluster="(?:top|bottom)"/g) || []).length, 2);
 const api = readFileSync(new URL("api/public-workshop-schedule.js", import.meta.url), "utf8");
 assert.match(landing, /WORKSHOP_ENDPOINT = "\/api\/public-workshop-schedule"/);
 assert.match(landing, /function isRealZaloLink\(url\)/);
