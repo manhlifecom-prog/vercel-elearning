@@ -214,7 +214,7 @@ async function verifySchedulerFailClosed() {
   assert.equal(await page.locator('.choice-cluster .js-zalo-link:not([hidden])').count(), 0);
   assert.equal(await page.locator("#zalo-next").isHidden(), true);
   await heroZalo.click();
-  assert.equal(new URL(page.url()).pathname.endsWith("confirmation-page-5749-8076-4974-9341.html"), true);
+  assert.match(new URL(page.url()).pathname, /\/confirmation-page-5749-8076-4974-9341(?:\.html)?$/);
   await page.close();
 }
 
