@@ -1,0 +1,316 @@
+import { cache } from "react";
+import { cookies } from "next/headers";
+import { after } from "next/server";
+import type { AppUser } from "./types";
+import { findDemoUserById } from "./demo-data";
+import { clearSupabaseAuthCookies, createAdminSupabaseClient, createServerSupabaseClient, isSupabaseConfigured } from "./supabase/server";
+import { TVT_MEMBERSHIP_TENANT } from "./membership";
+import { TVT_MEMBERSHIP_BASE_PATH } from "./app-origin";
+import { deriveExclusiveSessionId } from "./session-id";
+
+export const DEMO_SESSION_COOKIE = "tv_demo_user";
+export const EXCLUSIVE_SESSION_COOKIE = "tv_elearning_active_session";
+
+function expireCookie(cookieStore: Awaited<ReturnType<typeof cookies>>, name: string, path: string) {
+  cookieStore.set(name, "", {
+    expires: new Date(0),
+    httpOnly: true,
+    maxAge: 0,
+    path,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+}
+
+function clearMembershipCookie(cookieStore: Awaited<ReturnType<typeof cookies>>, name: string) {
+  expireCookie(cookieStore, name, TVT_MEMBERSHIP_BASE_PATH);
+  expireCookie(cookieStore, name, "/");
+}
+
+type VerifiedIdentity = {
+  id: string;
+  email: string;
+  name: string;
+};
+
+type ActiveSessionRow = {
+  user_id: string;
+  session_id: string;
+  expires_at: string;
+  last_seen_at: string | null;
+};
+
+export type ExclusiveSessionLease = {
+  status: "active" | "displaced" | "signed_out" | "unavailable";
+  leaseFingerprint: string;
+};
+
+type ProfileRow = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: "admin" | "student";
+  status: "active" | "inactive" | "archived" | "draft";
+  crm_student_id?: string | null;
+  phone?: string | null;
+  current_grade?: number | null;
+  account_source?: string | null;
+  approved_at?: string | null;
+  tenant_key?: string | null;
+};
+
+function mapProfile(row: ProfileRow, fallbackEmail?: string): AppUser {
+  return {
+    id: row.id,
+    email: row.email || fallbackEmail || "",
+    name: row.full_name || row.email || fallbackEmail || "Học viên",
+    role: row.role === "admin" ? "admin" : "student",
+    status: row.status || "active",
+    crmStudentId: row.crm_student_id || "",
+    phone: row.phone || "",
+    currentGrade: row.current_grade ?? null,
+    accountSource: row.account_source || "manual",
+    approvedAt: row.approved_at || "",
+  };
+}
+
+const getVerifiedIdentity = cache(async (): Promise<VerifiedIdentity | null> => {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims) return null;
+  const claims = data.claims as Record<string, unknown>;
+  const id = String(claims.sub || "");
+  const email = String(claims.email || "").trim().toLowerCase();
+  const metadata = claims.user_metadata && typeof claims.user_metadata === "object"
+    ? claims.user_metadata as Record<string, unknown>
+    : {};
+  if (!id || !email) return null;
+  return { id, email, name: String(metadata.name || email) };
+});
+
+async function loadExclusiveSession(sessionId: string) {
+  if (!sessionId) return { data: null as ActiveSessionRow | null, error: null };
+  const admin = createAdminSupabaseClient();
+  if (!admin) return { data: null as ActiveSessionRow | null, error: new Error("Thiếu cấu hình phiên đăng nhập học viên.") };
+  return admin
+    .from("elearning_active_sessions")
+    .select("user_id,session_id,expires_at,last_seen_at")
+    .eq("session_id", sessionId)
+    .maybeSingle<ActiveSessionRow>();
+}
+
+export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
+  const cookieStore = await cookies();
+
+  if (!isSupabaseConfigured()) {
+    const demoId = cookieStore.get(DEMO_SESSION_COOKIE)?.value || "";
+    const user = findDemoUserById(demoId);
+    return user && user.status === "active" ? user : null;
+  }
+
+  const sessionId = cookieStore.get(EXCLUSIVE_SESSION_COOKIE)?.value || "";
+  const [mapped, activeSessionResult] = await Promise.all([
+    getAuthenticatedProfile(),
+    loadExclusiveSession(sessionId),
+  ]);
+  if (!mapped || mapped.status !== "active") return null;
+  if (mapped.role === "student" && !validateExclusiveStudentSession(mapped.id, sessionId, activeSessionResult)) return null;
+  return mapped;
+});
+
+export const getAuthenticatedProfile = cache(async (): Promise<AppUser | null> => {
+  if (!isSupabaseConfigured()) return null;
+  const identity = await getVerifiedIdentity();
+  if (!identity) return null;
+  const supabase = await createServerSupabaseClient();
+
+  const admin = createAdminSupabaseClient();
+  const client = admin || supabase;
+  const { data: profile } = await client
+    .from("elearning_profiles")
+    .select("id,email,full_name,role,status,crm_student_id,phone,current_grade,account_source,approved_at,tenant_key")
+    .eq("id", identity.id)
+    .eq("tenant_key", TVT_MEMBERSHIP_TENANT)
+    .maybeSingle<ProfileRow>();
+
+  if (profile) {
+    const mapped = mapProfile(profile, identity.email);
+    return mapped.status === "active" ? mapped : null;
+  }
+
+  if (admin) {
+    const { data: created, error: createError } = await admin
+      .from("elearning_profiles")
+      .insert({
+        id: identity.id,
+        tenant_key: TVT_MEMBERSHIP_TENANT,
+        email: identity.email,
+        full_name: identity.name,
+        role: "student",
+        status: "active",
+      })
+      .select("id,email,full_name,role,status,crm_student_id,phone,current_grade,account_source,approved_at,tenant_key")
+      .single<ProfileRow>();
+
+    if (created) return mapProfile(created, identity.email);
+
+    // OAuth/email confirmation callbacks may arrive twice. A concurrent insert
+    // must resolve to the already-created profile instead of rejecting a valid
+    // identity or overwriting status/entitlement metadata with an upsert.
+    if (createError?.code === "23505") {
+      const { data: concurrentProfile } = await admin
+        .from("elearning_profiles")
+        .select("id,email,full_name,role,status,crm_student_id,phone,current_grade,account_source,approved_at,tenant_key")
+        .eq("id", identity.id)
+        .eq("tenant_key", TVT_MEMBERSHIP_TENANT)
+        .maybeSingle<ProfileRow>();
+      if (concurrentProfile) {
+        const mapped = mapProfile(concurrentProfile, identity.email);
+        return mapped.status === "active" ? mapped : null;
+      }
+    }
+  }
+
+  return null;
+});
+
+export async function registerExclusiveStudentSession(user: AppUser, requestedSessionId = "") {
+  if (!isSupabaseConfigured() || user.role !== "student") return;
+  const admin = createAdminSupabaseClient();
+  if (!admin) throw new Error("Thiếu cấu hình phiên đăng nhập học viên.");
+  const sessionId = await deriveExclusiveSessionId(user.id, requestedSessionId);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+  const { error } = await admin.from("elearning_active_sessions").upsert(
+    {
+      user_id: user.id,
+      session_id: sessionId,
+      expires_at: expiresAt.toISOString(),
+      last_seen_at: now.toISOString(),
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+  if (error) throw error;
+  const cookieStore = await cookies();
+  expireCookie(cookieStore, EXCLUSIVE_SESSION_COOKIE, "/");
+  cookieStore.set(EXCLUSIVE_SESSION_COOKIE, sessionId, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: TVT_MEMBERSHIP_BASE_PATH,
+    expires: expiresAt,
+    priority: "high",
+  });
+}
+
+function validateExclusiveStudentSession(
+  userId: string,
+  sessionId: string,
+  result: Awaited<ReturnType<typeof loadExclusiveSession>>,
+) {
+  if (!sessionId) return false;
+  const { data, error } = result;
+  if (error) return false;
+  if (!data || String(data.user_id) !== userId || String(data.session_id) !== sessionId || new Date(String(data.expires_at)).getTime() <= Date.now()) {
+    return false;
+  }
+  const lastSeenAt = new Date(String(data.last_seen_at || 0)).getTime();
+  if (!Number.isFinite(lastSeenAt) || Date.now() - lastSeenAt > 55_000) {
+    const touchedAt = new Date().toISOString();
+    after(async () => {
+      const admin = createAdminSupabaseClient();
+      if (!admin) return;
+      await admin
+        .from("elearning_active_sessions")
+        .update({ last_seen_at: touchedAt, updated_at: touchedAt })
+        .eq("user_id", userId)
+        .eq("session_id", sessionId);
+    });
+  }
+  return true;
+}
+
+async function leaseFingerprint(sessionId: string) {
+  if (!sessionId) return "";
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`tvt-elearning-lease-v1:${sessionId}`),
+  );
+  return Array.from(new Uint8Array(digest).slice(0, 12), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function heartbeatExclusiveSession(): Promise<ExclusiveSessionLease> {
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get(EXCLUSIVE_SESSION_COOKIE)?.value || "";
+  const fingerprint = await leaseFingerprint(sessionId);
+  const user = await getAuthenticatedProfile();
+  if (!user || user.status !== "active") {
+    return { status: "signed_out", leaseFingerprint: fingerprint };
+  }
+  if (user.role !== "student") {
+    return { status: "active", leaseFingerprint: fingerprint };
+  }
+  if (!sessionId) {
+    return { status: "displaced", leaseFingerprint: "" };
+  }
+
+  const result = await loadExclusiveSession(sessionId);
+  if (result.error) {
+    return { status: "unavailable", leaseFingerprint: fingerprint };
+  }
+  if (!validateExclusiveStudentSession(user.id, sessionId, result)) {
+    return { status: "displaced", leaseFingerprint: fingerprint };
+  }
+  return { status: "active", leaseFingerprint: fingerprint };
+}
+
+export async function clearDisplacedExclusiveSession(expectedLeaseFingerprint: string) {
+  const cookieStore = await cookies();
+  const currentSessionId = cookieStore.get(EXCLUSIVE_SESSION_COOKIE)?.value || "";
+  const currentFingerprint = await leaseFingerprint(currentSessionId);
+
+  // Another tab may have completed a newer login between the lease check and
+  // this mutation. Never clear a cookie unless it is the exact lease checked.
+  if (!expectedLeaseFingerprint || currentFingerprint !== expectedLeaseFingerprint) {
+    return false;
+  }
+  clearMembershipCookie(cookieStore, EXCLUSIVE_SESSION_COOKIE);
+  clearMembershipCookie(cookieStore, DEMO_SESSION_COOKIE);
+  return true;
+}
+
+export async function removeOwnExclusiveSession(userId?: string) {
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get(EXCLUSIVE_SESSION_COOKIE)?.value || "";
+  if (userId && sessionId) {
+    const admin = createAdminSupabaseClient();
+    if (admin) {
+      await admin
+        .from("elearning_active_sessions")
+        .delete()
+        .eq("user_id", userId)
+        .eq("session_id", sessionId);
+    }
+  }
+  clearMembershipCookie(cookieStore, EXCLUSIVE_SESSION_COOKIE);
+}
+
+export async function clearLocalSession() {
+  const cookieStore = await cookies();
+  clearMembershipCookie(cookieStore, EXCLUSIVE_SESSION_COOKIE);
+  clearMembershipCookie(cookieStore, DEMO_SESSION_COOKIE);
+  if (isSupabaseConfigured()) {
+    const supabase = await createServerSupabaseClient();
+    await supabase.auth.signOut({ scope: "local" });
+    await clearSupabaseAuthCookies();
+  }
+}
+
+export function requireAdmin(user: AppUser | null) {
+  if (!user || user.role !== "admin") {
+    throw new Error("Bạn không có quyền quản trị.");
+  }
+}
