@@ -99,7 +99,7 @@ async function verifyViewport(viewport) {
   assert.equal(await page.locator(".js-zalo-link").count(), 3);
   assert.equal(await page.locator(".success-card .hero-decision-cluster .btn").count(), 2, "Hero must show exactly two decisions");
   assert.equal(await page.locator(".success-card .js-video-buy-button").count(), 0, "Hero learn-more action must not start checkout");
-  assert.equal(await page.locator("#hero-learn-more").getAttribute("href"), "#video-course-details");
+  assert.equal(await page.locator("#hero-learn-more").getAttribute("href"), "#video-course-overview");
   assert.equal(await page.locator("video").count(), 0, "Unapproved video must remain absent");
   assert.equal(await page.locator(".success-card .video-offer").count(), 0, "Optional learning must not remain inside the compact confirmation card");
   assert.equal(await page.locator(".learning-section .video-offer").count(), 1, "Optional learning must live in its own lower section");
@@ -119,6 +119,39 @@ async function verifyViewport(viewport) {
   assert.equal(await page.locator("#brand-avatar").getAttribute("src"), "/assets/clb-toan-so-do-avatar.jpg");
   assert.equal(await page.locator("#brand-avatar").isVisible(), true);
   assert.equal(await page.locator("#brand-avatar-fallback").isHidden(), true);
+  const brandGeometry = await page.locator(".brand-mark").evaluate((wrapper) => {
+    const image = wrapper.querySelector("img");
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const imageRect = image.getBoundingClientRect();
+    const wrapperStyle = getComputedStyle(wrapper);
+    const imageStyle = getComputedStyle(image);
+    return {
+      wrapperRatio: wrapperRect.width / wrapperRect.height,
+      imageRatio: imageRect.width / imageRect.height,
+      wrapperRadius: wrapperStyle.borderRadius,
+      imageRadius: imageStyle.borderRadius,
+      wrapperBackground: wrapperStyle.backgroundColor,
+      imageBackground: imageStyle.backgroundColor,
+      wrapperBorder: wrapperStyle.borderWidth,
+      imageBorder: imageStyle.borderWidth,
+      wrapperShadow: wrapperStyle.boxShadow,
+      imageShadow: imageStyle.boxShadow,
+      wrapperOverflow: wrapperStyle.overflow,
+      imageFit: imageStyle.objectFit,
+    };
+  });
+  assert.equal(Math.abs(brandGeometry.wrapperRatio - 1) < 0.01, true);
+  assert.equal(Math.abs(brandGeometry.imageRatio - 1) < 0.01, true);
+  assert.equal(brandGeometry.wrapperRadius, "50%");
+  assert.equal(brandGeometry.imageRadius, "50%");
+  assert.equal(brandGeometry.wrapperBackground, "rgba(0, 0, 0, 0)");
+  assert.equal(brandGeometry.imageBackground, "rgba(0, 0, 0, 0)");
+  assert.equal(brandGeometry.wrapperBorder, "0px");
+  assert.equal(brandGeometry.imageBorder, "0px");
+  assert.equal(brandGeometry.wrapperShadow, "none");
+  assert.equal(brandGeometry.imageShadow, "none");
+  assert.equal(brandGeometry.wrapperOverflow, "hidden");
+  assert.equal(brandGeometry.imageFit, "cover");
   const teacherPortrait = page.locator(".success-card .visual > img");
   assert.equal(await teacherPortrait.getAttribute("src"), "https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png");
   assert.equal(await teacherPortrait.getAttribute("alt"), "Thầy Lã Quang Vinh");
@@ -161,9 +194,13 @@ async function verifyViewport(viewport) {
   assert.equal(geometry.heroDecisionAboveFold, true, `Hero decisions must be above the fold at ${viewport.width}px`);
 
   await page.locator("#hero-learn-more").click();
-  await page.waitForFunction(() => document.activeElement?.id === "video-course-details");
+  await page.waitForFunction(() => document.activeElement?.id === "video-course-overview");
+  await page.waitForTimeout(650);
   assert.equal(checkoutCounter.count, 0, "Informational hero CTA must never create a checkout");
-  assert.equal(await page.locator("#video-course-details").evaluate((element) => element === document.activeElement), true);
+  assert.equal(await page.locator("#video-course-overview").evaluate((element) => element === document.activeElement), true);
+  const overviewTop = await page.locator("#video-course-overview").evaluate((element) => element.getBoundingClientRect().top);
+  assert.equal(overviewTop >= 0 && overviewTop <= 100, true, `Overview must land below header offset at ${viewport.width}px`);
+  assert.notEqual(await page.locator("#video-course-details").evaluate((element) => element === document.activeElement), true);
 
   if (viewport.width >= 1000) {
     await page.evaluate(() => {

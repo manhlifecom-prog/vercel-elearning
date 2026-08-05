@@ -42,13 +42,25 @@
       place-items: center;
       width: 42px;
       height: 42px;
+      aspect-ratio: 1;
+      flex: 0 0 42px;
       overflow: hidden;
       color: #fff;
-      background: linear-gradient(145deg, var(--blue), var(--blue-dark));
-      border-radius: 13px;
-      box-shadow: 0 10px 25px rgba(36,99,255,.25);
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      box-shadow: none;
     }
-    .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: none;
+    }
     .brand-mark > span { font-size: .62rem; font-weight: 950; letter-spacing: -.02em; }
     .brand small { display: block; color: var(--muted); font-size: .7rem; font-weight: 700; }
     main { padding: 22px 0 58px; }
@@ -152,6 +164,7 @@
       border-radius: 28px;
       background: rgba(255,255,255,.94);
       box-shadow: 0 22px 58px rgba(29,63,125,.12);
+      scroll-margin-top: 88px;
     }
     .learning-intro {
       display: grid;
@@ -434,7 +447,7 @@
           <nav class="hero-decision-cluster" aria-label="Lựa chọn tiếp theo sau khi đăng ký">
             <strong>Cha mẹ muốn tiếp tục theo hướng nào?</strong>
             <div class="actions">
-              <a class="btn btn-video" id="hero-learn-more" href="#video-course-details">Tìm hiểu Khóa Video Toán 199K</a>
+              <a class="btn btn-video" id="hero-learn-more" href="#video-course-overview">Tìm hiểu Khóa Video Toán 199K</a>
               <a class="btn btn-primary js-zalo-link" data-zalo-label="Vào nhóm Zalo" aria-disabled="true">Vào nhóm Zalo</a>
             </div>
           </nav>
@@ -446,7 +459,7 @@
         </div>
       </section>
 
-      <section class="learning-section" aria-labelledby="optional-learning-title">
+      <section class="learning-section" id="video-course-overview" aria-labelledby="optional-learning-title" tabindex="-1">
         <div class="learning-intro">
           <div class="learning-intro-copy">
             <span class="offer-eyebrow">Lựa chọn học thêm · Không bắt buộc</span>
@@ -961,7 +974,7 @@
     if (brandAvatar.complete && brandAvatar.naturalWidth === 0) showBrandAvatarFallback();
     heroLearnMore.addEventListener("click", (event) => {
       event.preventDefault();
-      const target = document.getElementById("video-course-details");
+      const target = document.getElementById("video-course-overview");
       if (!target) return;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });

@@ -2,9 +2,9 @@
   "project": "deploy-static",
   "projectId": "prj_DZezJ6gZSAa5bDKh9gjwmuM9Dugr",
   "productionAlias": "bimat.thayvinhtoan.vn",
-  "baselineDeploymentId": "dpl_AoMnwgAfLzVXwW5F6o9w27db6r9w",
-  "baselineDeploymentUrl": "deploy-static-59mwadrwb-manhlifecom-7622s-projects.vercel.app",
-  "baselineSourceCommit": "ec0be07be69b888b294aea8f96355d2a68e4d14e",
-  "baselineThankYouSha256": "1ea7f180ff5ab0f87534dce3803f547c3a3cb1ecaa51c398f69858efb6fee632",
+  "baselineDeploymentId": "dpl_9Cvd6R3vJCzorob1T5yN4P7axM6Y",
+  "baselineDeploymentUrl": "deploy-static-avvpoa1hl-manhlifecom-7622s-projects.vercel.app",
+  "baselineSourceCommit": "5f3f90ec84fa03dea3303faef3945738d3162c6a",
+  "baselineThankYouSha256": "a7c45d255470f12383d62532153149ac9b8994eab464f50aab546edfd18f0669",
   "promotionPolicy": "candidate-only until contract, above-fold CTA, canonical CLB logo-only branding, preserved teacher portrait, desktop, 390px, Scheduler fail-closed and checkout-idempotency gates pass"
 }
