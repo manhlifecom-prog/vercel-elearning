@@ -31,13 +31,16 @@ const deployment = JSON.parse(run("vercel", [
   "--meta", `sourceCommit=${sourceCommit}`,
 ]));
 
-assert.ok(deployment.id && deployment.url, "Vercel did not return a candidate deployment identity");
+const deploymentUrl = String(deployment.url || deployment.deploymentUrl || "").replace(/^https?:\/\//, "");
+assert.ok(deploymentUrl, "Vercel did not return a candidate deployment URL");
+const candidate = JSON.parse(run("vercel", ["inspect", deploymentUrl, "--json"]));
+assert.ok(candidate.id && candidate.readyState === "READY", "Vercel candidate did not become READY");
 const aliasAfter = JSON.parse(run("vercel", ["inspect", baseline.productionAlias, "--json"]));
 assert.equal(aliasAfter.id, baseline.baselineDeploymentId, "Candidate deployment unexpectedly changed the production alias");
 
 console.log(JSON.stringify({
-  candidateDeploymentId: deployment.id,
-  candidateUrl: deployment.url.startsWith("http") ? deployment.url : `https://${deployment.url}`,
+  candidateDeploymentId: candidate.id,
+  candidateUrl: `https://${deploymentUrl}`,
   productionAliasStillPinnedTo: aliasAfter.id,
   sourceCommit,
 }, null, 2));
