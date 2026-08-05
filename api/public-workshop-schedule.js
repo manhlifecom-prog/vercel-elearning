@@ -80,6 +80,15 @@ function weeklyScheduleOwnsGroup(schedule, group) {
   });
 }
 
+function scheduledGroup(schedule) {
+  if (!isRecord(schedule) || !Array.isArray(schedule.assignedGroups)) return null;
+  for (const value of schedule.assignedGroups) {
+    const group = canonicalGroup(value);
+    if (group) return group;
+  }
+  return null;
+}
+
 function canonicalCurrentSelection(payload) {
   const current = isRecord(payload?.currentWorkshop) ? payload.currentWorkshop : null;
   if (!current || current.fallback === true || current.synchronized !== true) return null;
@@ -154,7 +163,14 @@ module.exports = async function handler(_request, response) {
       const automatic = activeGroup
         ? candidates.find((candidate) => weeklyScheduleOwnsGroup(candidate.raw, activeGroup)) || candidates[0]
         : null;
-      if (automatic) selected = { workshop: automatic.workshop, group: activeGroup, selection: "automatic_weekly" };
+      if (automatic) {
+        selected = { workshop: automatic.workshop, group: activeGroup, selection: "automatic_weekly" };
+      } else {
+        const scheduled = candidates
+          .map((candidate) => ({ ...candidate, group: scheduledGroup(candidate.raw) }))
+          .find((candidate) => candidate.group);
+        if (scheduled) selected = { workshop: scheduled.workshop, group: scheduled.group, selection: "scheduled_group" };
+      }
     }
     const upcoming = [];
     for (const workshop of [selected?.workshop, ...candidates.map((candidate) => candidate.workshop)]) {

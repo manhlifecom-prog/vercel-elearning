@@ -140,6 +140,35 @@ try {
   assert.deepEqual(schedulerActiveGroupResponse.body.group, currentGroup);
   assert.notEqual(schedulerActiveGroupResponse.body.group.url, "https://zalo.me/g/oldGroupMustNotReturn");
 
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    ok: true,
+    currentWorkshop: { fallback: false, synchronized: false, workshop: flexibleWorkshop, group: null },
+    activeGroup: null,
+    weeklySchedules: [
+      {
+        id: "weekly-mon",
+        enabled: true,
+        automationMode: "automatic",
+        scheduleKind: "fixed_weekly",
+        weekday: 1,
+        startTime: "19:30",
+        assignedGroups: [
+          { name: "02. CLB Toán Sơ Đồ - Thầy Vinh", url: "https://zalo.me/g/scheduledCurrent123", status: "open" },
+          { name: "Brisky Academy", url: "https://zalo.me/g/crossTenantMustNotReturn", status: "open" },
+        ],
+      },
+      { id: "weekly-tue", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 2, startTime: "19:30" },
+      { id: "weekly-wed", enabled: true, automationMode: "automatic", scheduleKind: "fixed_weekly", weekday: 3, startTime: "19:30" },
+    ],
+  }), { status: 200 });
+  const scheduledGroupResponse = responseRecorder();
+  await scheduleHandler({}, scheduledGroupResponse);
+  assert.equal(scheduledGroupResponse.body.synchronized, true);
+  assert.equal(scheduledGroupResponse.body.selection, "scheduled_group");
+  assert.equal(scheduledGroupResponse.body.workshop.scheduleId, "weekly-mon");
+  assert.equal(scheduledGroupResponse.body.group.name, "02. CLB Toán Sơ Đồ - Thầy Vinh");
+  assert.equal(scheduledGroupResponse.body.group.url, "https://zalo.me/g/scheduledCurrent123");
+
   process.env.BIMAT_TRIAL_INGEST_SECRET = "q".repeat(40);
   process.env.BIMAT_TRIAL_SUPABASE_URL = "https://qa-trial.supabase.co";
   process.env.BIMAT_TRIAL_SUPABASE_ANON_KEY = "a".repeat(120);

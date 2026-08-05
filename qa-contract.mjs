@@ -61,6 +61,8 @@ assert.match(api, /current\.synchronized !== true/);
 assert.match(api, /selection: "current_workshop"/);
 assert.match(api, /weeklyScheduleOwnsGroup/);
 assert.match(api, /selection: "automatic_weekly"/);
+assert.match(api, /scheduledGroup/);
+assert.match(api, /selection: "scheduled_group"/);
 assert.match(api, /CLB Toán Sơ Đồ\\s\*-\\s\*Thầy Vinh/);
 assert.doesNotMatch(api, /zalo\.me\/g\/[a-zA-Z0-9_-]{8,}/);
 assert.doesNotMatch(api, /weekday\s*===?\s*[123]/);
