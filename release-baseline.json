@@ -2,9 +2,9 @@
   "project": "deploy-static",
   "projectId": "prj_DZezJ6gZSAa5bDKh9gjwmuM9Dugr",
   "productionAlias": "bimat.thayvinhtoan.vn",
-  "baselineDeploymentId": "dpl_9Cvd6R3vJCzorob1T5yN4P7axM6Y",
-  "baselineDeploymentUrl": "deploy-static-avvpoa1hl-manhlifecom-7622s-projects.vercel.app",
-  "baselineSourceCommit": "5f3f90ec84fa03dea3303faef3945738d3162c6a",
-  "baselineThankYouSha256": "a7c45d255470f12383d62532153149ac9b8994eab464f50aab546edfd18f0669",
-  "promotionPolicy": "candidate-only until contract, above-fold CTA, canonical CLB logo-only branding, preserved teacher portrait, desktop, 390px, Scheduler fail-closed and checkout-idempotency gates pass"
+  "baselineDeploymentId": "dpl_7YtMecPupa4WWBUzLVKe6QcctAgV",
+  "baselineDeploymentUrl": "deploy-static-8u28ccdyr-manhlifecom-7622s-projects.vercel.app",
+  "baselineSourceCommit": "5cd3cc391def068cd2f1936445fe6bc9201bc7d9",
+  "baselineThankYouSha256": "122fc9f1e70a779a702d6eedf2d45b782f2a0c30cf0c5c4f36e93b5c7cefe964",
+  "promotionPolicy": "candidate-only until free registration, unbounded structured trial, Scheduler Zalo, canonical 199K quote, pending checkout idempotency and paid fulfillment fail-closed gates pass"
 }

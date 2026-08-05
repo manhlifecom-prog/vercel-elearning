@@ -480,6 +480,7 @@
               <li>Khóa video là sản phẩm riêng; không phải gói VIP hội thảo hay học phí Math Coaching.</li>
             </ul>
             <p class="offer-note">Sau khi chọn mua, hệ thống tạo đơn chuyển khoản riêng. Quyền học chỉ được kích hoạt khi SePay xác minh đúng khoản thanh toán và bài học đang sẵn sàng.</p>
+            <p class="offer-note" id="video-offer-readiness" role="status">Hệ thống đang xác minh giá và trạng thái mở bán của đúng sản phẩm.</p>
 
             <section class="choice-cluster" data-choice-cluster="top" aria-labelledby="video-choice-top-title">
               <div class="choice-heading">
@@ -492,7 +493,7 @@
               </section>
               <div class="js-pending-benefits" aria-label="Quà tặng sắp phát hành"></div>
               <div class="actions">
-                <button class="btn btn-video js-video-buy-button" type="button">Đồng ý mua Khóa Video Toán 199K</button>
+                <button class="btn btn-video js-video-buy-button" type="button" disabled aria-disabled="true">Đồng ý mua Khóa Video Toán 199K</button>
                 <a class="btn btn-primary js-zalo-link" href="#" hidden aria-disabled="true">Bỏ qua, vào nhóm Zalo</a>
               </div>
             </section>
@@ -572,7 +573,7 @@
             </section>
             <div class="js-pending-benefits" aria-label="Quà tặng sắp phát hành"></div>
             <div class="actions">
-              <button class="btn btn-video js-video-buy-button" type="button">Đồng ý mua Khóa Video Toán 199K</button>
+              <button class="btn btn-video js-video-buy-button" type="button" disabled aria-disabled="true">Đồng ý mua Khóa Video Toán 199K</button>
               <a class="btn btn-primary js-zalo-link" href="#" hidden aria-disabled="true">Bỏ qua, vào nhóm Zalo</a>
             </div>
           </section>
@@ -630,6 +631,7 @@
     const videoCheckoutPanel = document.getElementById("video-checkout-panel");
     const videoCheckoutMessage = document.getElementById("video-checkout-message");
     const videoPaymentDetails = document.getElementById("video-payment-details");
+    const videoOfferReadiness = document.getElementById("video-offer-readiness");
     const VIDEO_REGISTRATION_KEY = "bimat:free-registration:v1";
     const VIDEO_CHECKOUT_KEY = "bimat:video-checkout:v1";
     const VIDEO_QUOTE_API = "https://crm.thayvinhtoan.vn/api/integrations/public/math-coaching-quote";
@@ -650,6 +652,7 @@
     ]);
     let videoPaymentTimer = 0;
     let videoCheckoutRequest = null;
+    let videoOfferReady = false;
 
     function isRealZaloLink(url) {
       return Boolean(url && /^https:\/\/zalo\.me\/g\/[a-zA-Z0-9_-]+/.test(url));
@@ -753,17 +756,16 @@
         || quote.total !== 199000
         || quote.videoTotal !== 199000
         || quote.voucherText !== "Gói Toán Video 199.000đ"
+        || quote.allVouchersClaimed !== true
         || !/^math_coaching_quote_v\d+_/.test(String(quote.calculationVersion || ""))
-      ) return;
+      ) return false;
 
-      const canonicalValue = document.getElementById("video-canonical-value");
-      if (Number.isFinite(quote.displayTotal) && quote.displayTotal > quote.total) {
-        canonicalValue.textContent = `Báo giá canonical hiện tại ghi nhận giá trị hiển thị ${Number(quote.displayTotal).toLocaleString("vi-VN")}đ; số tiền cần thanh toán cho riêng khóa video là 199.000đ. Trang này không tự tạo thời hạn hoặc khan hiếm.`;
-        canonicalValue.hidden = false;
-      }
+      videoOfferReady = true;
+      videoOfferReadiness.textContent = "Giá 199.000đ đã được server xác minh cho đúng sản phẩm math_coaching_video_199k.";
+      updateVideoBuyButtons("Đồng ý mua Khóa Video Toán 199K", false);
 
       const benefits = verifiedVideoBenefits(payload);
-      if (!benefits.length) return;
+      if (!benefits.length) return true;
       document.querySelectorAll(".js-verified-benefits").forEach((section) => {
         const list = section.querySelector(".js-verified-benefits-list");
         list.replaceChildren(...benefits.map((item) => {
@@ -773,6 +775,7 @@
         }));
         section.hidden = false;
       });
+      return true;
     }
 
     function loadCanonicalVideoOffer() {
@@ -782,13 +785,20 @@
         body: JSON.stringify({
           source: "landingpage_math_coaching",
           checkout_mode: "video_199k",
+          purchase_type: "video_199k",
           course_plan: "short",
           student_count: 1
         })
       })
         .then((response) => response.ok ? response.json() : Promise.reject(new Error("HTTP " + response.status)))
-        .then(renderCanonicalVideoOffer)
-        .catch(() => {});
+        .then((payload) => {
+          if (!renderCanonicalVideoOffer(payload)) throw new Error("canonical quote mismatch");
+        })
+        .catch(() => {
+          videoOfferReady = false;
+          videoOfferReadiness.textContent = "Tạm thời chưa thể xác minh đúng giá sản phẩm; trang sẽ không tạo đơn chuyển khoản.";
+          updateVideoBuyButtons("Khóa Video 199K chưa sẵn sàng", true);
+        });
     }
 
     function newVideoCheckoutIdentity() {
@@ -840,6 +850,7 @@
       videoBuyButtons.forEach((button) => {
         button.textContent = label;
         button.disabled = disabled;
+        button.setAttribute("aria-disabled", disabled ? "true" : "false");
       });
     }
 
@@ -932,6 +943,10 @@
     }
 
     function beginVideoCheckout() {
+      if (!videoOfferReady) {
+        videoOfferReadiness.focus?.();
+        return Promise.resolve();
+      }
       if (videoCheckoutRequest) {
         videoCheckoutPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return videoCheckoutRequest;

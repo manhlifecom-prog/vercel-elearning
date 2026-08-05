@@ -1,5 +1,26 @@
+const CRM_QUOTE_URL = "https://crm.thayvinhtoan.vn/api/integrations/public/math-coaching-quote";
+const CRM_LEAD_URL = "https://crm.thayvinhtoan.vn/api/integrations/public/math-coaching-leads";
+
+function headerValue(request, name) {
+  const headers = request?.headers;
+  if (headers && typeof headers.get === "function") return String(headers.get(name) || "");
+  return String(headers?.[name] || headers?.[name.toLowerCase()] || "");
+}
+
+function canonicalVideoQuote(quote) {
+  return Boolean(
+    quote
+    && quote.total === 199000
+    && quote.videoTotal === 199000
+    && quote.voucherText === "Gói Toán Video 199.000đ"
+    && quote.allVouchersClaimed === true
+    && /^math_coaching_quote_v\d+_/.test(String(quote.calculationVersion || ""))
+  );
+}
+
 module.exports = async function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
+  response.setHeader("X-Content-Type-Options", "nosniff");
   if (request.method !== "POST") return response.status(405).json({ error: "Method not allowed" });
   if (String(process.env.VIDEO_199K_ASSETS_READY || "") !== "1") return response.status(503).json({ error: "Kho video chưa sẵn sàng" });
   const body = request.body && typeof request.body === "object" ? request.body : {};
@@ -10,7 +31,25 @@ module.exports = async function handler(request, response) {
   const orderCode = String(body.order_code || "").trim().toUpperCase();
   if (!/^0[35789]\d{8}$/.test(phone) || !/^\S+@\S+\.\S+$/.test(email) || parentName.length < 2) return response.status(400).json({ error: "Thông tin phụ huynh chưa hợp lệ" });
   if (!/^[A-Za-z0-9_-]{12,120}$/.test(checkoutSessionId) || !/^MC\d{6}-[A-Z0-9]{3,12}$/.test(orderCode)) return response.status(400).json({ error: "Mã checkout chưa hợp lệ" });
-  const upstream = await fetch("https://crm.thayvinhtoan.vn/api/integrations/public/math-coaching-leads", {
+  if (headerValue(request, "idempotency-key").trim() !== checkoutSessionId) return response.status(400).json({ error: "Mã chống tạo trùng không hợp lệ" });
+
+  const quoteResponse = await fetch(CRM_QUOTE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      source: "landingpage_math_coaching",
+      checkout_mode: "video_199k",
+      purchase_type: "video_199k",
+      course_plan: "short",
+      student_count: 1,
+    }),
+  });
+  const quotePayload = await quoteResponse.json().catch(() => ({}));
+  if (!quoteResponse.ok || !canonicalVideoQuote(quotePayload.quote)) {
+    return response.status(503).json({ error: "Khóa Video Toán 199K chưa vượt qua kiểm tra giá sản phẩm" });
+  }
+
+  const upstream = await fetch(CRM_LEAD_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Idempotency-Key": checkoutSessionId },
     body: JSON.stringify({
@@ -37,7 +76,7 @@ module.exports = async function handler(request, response) {
   const payload = await upstream.json().catch(() => ({}));
   if (!upstream.ok) return response.status(upstream.status).json({ error: String(payload.error || "CRM chưa tạo được đơn video") });
   const checkout = payload.checkout || payload.lead || {};
-  if (payload.quote?.total !== 199000 || checkout.checkout_session_id !== checkoutSessionId || checkout.order_code !== orderCode) return response.status(502).json({ error: "Đơn video không vượt qua kiểm tra server" });
+  if (!canonicalVideoQuote(payload.quote) || checkout.checkout_session_id !== checkoutSessionId || checkout.order_code !== orderCode) return response.status(502).json({ error: "Đơn video không vượt qua kiểm tra server" });
   const bankCode = String(process.env.VIDEO_PAYMENT_BANK_CODE || "");
   const bankName = String(process.env.VIDEO_PAYMENT_BANK_NAME || "");
   const accountNumber = String(process.env.VIDEO_PAYMENT_ACCOUNT || "");

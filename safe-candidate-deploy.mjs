@@ -18,6 +18,7 @@ const aliasBefore = JSON.parse(run("vercel", ["inspect", baseline.productionAlia
 assert.equal(aliasBefore.id, baseline.baselineDeploymentId, "Production alias changed from the pinned Bí Mật baseline");
 assert.equal(aliasBefore.readyState, "READY");
 run("node", ["qa-contract.mjs"], { stdio: ["ignore", "inherit", "inherit"] });
+run("node", ["qa-api.mjs"], { stdio: ["ignore", "inherit", "inherit"] });
 
 const sourceCommit = run("git", ["rev-parse", "HEAD"]);
 const deployment = JSON.parse(run("vercel", [

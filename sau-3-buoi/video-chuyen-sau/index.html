@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="description" content="Khóa Video Toán 199K trong 12 tháng của Thầy Vinh Toán. Thanh toán chuyển khoản và cấp quyền chỉ qua đối soát SePay đúng sản phẩm." />
+  <meta name="description" content="Khóa Video Toán 199K của Thầy Vinh Toán. Thanh toán chuyển khoản và cấp quyền chỉ qua đối soát SePay đúng sản phẩm." />
   <meta name="robots" content="noindex,nofollow" />
   <title>Khóa Video Toán 199K | Thầy Vinh Toán</title>
   <style>
@@ -13,13 +13,13 @@
 </head>
 <body>
   <div class="wrap">
-    <nav class="nav"><a class="brand" href="https://bimat.thayvinhtoan.vn/">THẦY VINH TOÁN</a><span class="pill">Khóa Video Toán 12 tháng</span></nav>
+    <nav class="nav"><a class="brand" href="https://bimat.thayvinhtoan.vn/">THẦY VINH TOÁN</a><span class="pill">Khóa Video Toán 199K</span></nav>
     <main>
       <section class="hero">
         <div>
           <span class="eyebrow">Tự học và ôn tập tại nhà</span>
           <h1>Khóa Video Toán <span>199K</span></h1>
-          <p class="lead">Sản phẩm <strong>math_coaching_video_199k</strong> cho học sinh xem bài giảng Toán đã xuất bản trong 12 tháng. Đây là khóa video độc lập, không phải học phí Math Coaching và không phải webinar VIP.</p>
+          <p class="lead">Sản phẩm <strong>math_coaching_video_199k</strong> cho học sinh xem các bài giảng Toán đã xuất bản thuộc đúng khóa trong thời hạn được hệ thống xác minh. Đây là khóa video độc lập, không phải học phí Math Coaching và không phải webinar VIP.</p>
           <div class="status"><strong>Đã mở đăng ký chuyển khoản</strong><p>Hệ thống tạo đơn video riêng. Quyền học chỉ được cấp sau khi SePay ghi nhận giao dịch vào, khớp đúng đơn ở trạng thái <strong>matched_paid</strong>.</p></div>
         </div>
         <aside class="card" aria-label="Quyền lợi dự kiến">
@@ -29,7 +29,7 @@
             <li><b>01</b><div><strong>Khóa video độc lập</strong><small>Không cộng vào học phí lớp Math Coaching.</small></div></li>
             <li><b>02</b><div><strong>Bài học đã xuất bản</strong><small>Chỉ cấp các course và lesson đang active, có media thật.</small></div></li>
             <li><b>03</b><div><strong>Học trên cổng Thầy Vinh Toán</strong><small>Tài khoản được tạo từ đúng email phụ huynh đăng ký.</small></div></li>
-            <li><b>12</b><div><strong>Quyền truy cập 12 tháng</strong><small>Bắt đầu sau khi thanh toán được đối soát.</small></div></li>
+            <li><b>04</b><div><strong>Thời hạn theo quyền đã xác minh</strong><small>Chỉ hiển thị và bắt đầu sau khi thanh toán cùng entitlement được xác minh.</small></div></li>
           </ul>
         </aside>
       </section>
@@ -69,12 +69,18 @@
       const button = document.getElementById("video-buy-button");
       const message = document.getElementById("checkout-message");
       const panel = document.getElementById("payment-panel");
+      const REGISTRATION_KEY = "bimat:free-registration:v1";
+      const CHECKOUT_KEY = "bimat:video-standalone-checkout:v1";
       let timer = 0;
       function normalizePhone(value) { const digits = String(value || "").replace(/\D/g, ""); return digits.startsWith("84") && digits.length === 11 ? `0${digits.slice(2)}` : digits; }
-      function identity() { const date = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Ho_Chi_Minh", year:"2-digit", month:"2-digit", day:"2-digit" }).format(new Date()).replaceAll("-", ""); const random = Math.random().toString(36).slice(2,10).toUpperCase(); return { checkout_session_id:`bimat_video_${Date.now().toString(36)}_${random.toLowerCase()}`, order_code:`MC${date}-${random}` }; }
+      function readStored(key) { try { return JSON.parse(sessionStorage.getItem(key) || "null"); } catch { return null; } }
+      function validRegistration(value) { if(!value||typeof value!=="object")return null; const parent_name=String(value.parent_name||"").trim(); const phone=normalizePhone(value.phone); const email=String(value.email||"").trim().toLowerCase(); return parent_name.length>=2&&/^0[35789]\d{8}$/.test(phone)&&/^\S+@\S+\.\S+$/.test(email)?{parent_name,phone,email}:null; }
+      function identity() { const current=readStored(CHECKOUT_KEY); if(current&&/^[A-Za-z0-9_-]{12,120}$/.test(String(current.checkout_session_id||""))&&/^MC\d{6}-[A-Z0-9]{3,12}$/.test(String(current.order_code||"")))return current; const date = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Ho_Chi_Minh", year:"2-digit", month:"2-digit", day:"2-digit" }).format(new Date()).replaceAll("-", ""); const random = Math.random().toString(36).slice(2,10).toUpperCase(); const created={ checkout_session_id:`bimat_video_${Date.now().toString(36)}_${random.toLowerCase()}`, order_code:`MC${date}-${random}` }; try{sessionStorage.setItem(CHECKOUT_KEY,JSON.stringify(created));}catch{} return created; }
       function show(text, error=false) { message.hidden=false; message.textContent=text; message.style.background=error?"#fff0ed":"#eef4ff"; }
-      async function poll(sessionId, orderCode) { try { const response=await fetch(`/api/video-payment-status?checkout_session_id=${encodeURIComponent(sessionId)}&order_code=${encodeURIComponent(orderCode)}`, {cache:"no-store"}); const payload=await response.json(); if(!response.ok)return; document.getElementById("payment-status").textContent=payload.statusLabel; if(payload.status==="paid"&&payload.fulfillment?.ready&&payload.product==="math_coaching_video_199k"&&/^https:\/\/zalo\.me\/g\//i.test(payload.fulfillment?.group?.url||"")){clearInterval(timer); const link=document.getElementById("paid-zalo-link"); link.href=payload.fulfillment.group.url; document.getElementById("fulfillment-next").hidden=false; show("Khóa Video Toán đã được kích hoạt. Email chúc mừng và hướng dẫn được xếp hàng transactional; cha mẹ có thể vào nhóm Zalo ngay.");} else if(payload.status==="paid"){show("SePay đã đối soát. Hệ thống đang hoàn tất quyền học; trang sẽ chỉ mở nhóm Zalo sau khi entitlement được xác nhận.");} } catch {} }
-      form.addEventListener("submit", async (event) => { event.preventDefault(); if(!form.checkValidity()){form.reportValidity();return;} const data=Object.fromEntries(new FormData(form)); data.phone=normalizePhone(data.phone); if(!/^0[35789]\d{8}$/.test(data.phone)){show("Số điện thoại chưa đúng định dạng Việt Nam.",true);return;} button.disabled=true; show("Đang tạo đơn Khóa Video Toán 199K..."); try { const id=identity(); const response=await fetch("/api/video-checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,...id})}); const payload=await response.json(); if(!response.ok)throw new Error(payload.error||"Chưa tạo được đơn video"); document.getElementById("payment-bank").textContent=`${payload.payment.bankName} • ${payload.payment.accountName}`; document.getElementById("payment-account").textContent=payload.payment.accountNumber; document.getElementById("payment-content").textContent=payload.orderCode; document.getElementById("payment-qr").src=payload.payment.qrUrl; panel.classList.add("open"); show("Đã tạo đơn video riêng. Vui lòng chuyển đúng 199.000đ và đúng nội dung."); timer=setInterval(()=>poll(payload.checkoutSessionId,payload.orderCode),4000); poll(payload.checkoutSessionId,payload.orderCode); } catch(error){show(error.message||"Chưa tạo được đơn video.",true); button.disabled=false;} });
+      async function poll(sessionId, orderCode) { try { const response=await fetch(`/api/video-payment-status?checkout_session_id=${encodeURIComponent(sessionId)}&order_code=${encodeURIComponent(orderCode)}`, {cache:"no-store"}); const payload=await response.json(); if(!response.ok)return; document.getElementById("payment-status").textContent=payload.statusLabel; if(payload.status==="paid"&&payload.fulfillment?.ready&&payload.product==="math_coaching_video_199k"&&/^https:\/\/zalo\.me\/g\//i.test(payload.fulfillment?.group?.url||"")){clearInterval(timer); const link=document.getElementById("paid-zalo-link"); link.href=payload.fulfillment.group.url; document.getElementById("fulfillment-next").hidden=false; show("SePay đã khớp đúng thanh toán và quyền học video đã sẵn sàng; cha mẹ có thể vào nhóm Zalo hiện hành.");} else if(payload.status==="paid"){show("SePay đã đối soát. Hệ thống đang hoàn tất quyền học; trang sẽ chỉ mở nhóm Zalo sau khi entitlement được xác nhận.");} } catch {} }
+      form.addEventListener("submit", async (event) => { event.preventDefault(); if(!form.checkValidity()){form.reportValidity();return;} const data=Object.fromEntries(new FormData(form)); data.phone=normalizePhone(data.phone); if(!/^0[35789]\d{8}$/.test(data.phone)){show("Số điện thoại chưa đúng định dạng Việt Nam.",true);return;} button.disabled=true; show("Đang tạo đơn Khóa Video Toán 199K..."); try { const id=identity(); const response=await fetch("/api/video-checkout",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":id.checkout_session_id},body:JSON.stringify({...data,...id})}); const payload=await response.json(); if(!response.ok)throw new Error(payload.error||"Chưa tạo được đơn video"); if(payload.product!=="math_coaching_video_199k"||payload.checkoutMode!=="video_199k"||payload.purchaseType!=="video_199k"||payload.amount!==199000||payload.checkoutSessionId!==id.checkout_session_id||payload.orderCode!==id.order_code)throw new Error("Đơn video không vượt qua kiểm tra sản phẩm"); document.getElementById("payment-bank").textContent=`${payload.payment.bankName} • ${payload.payment.accountName}`; document.getElementById("payment-account").textContent=payload.payment.accountNumber; document.getElementById("payment-content").textContent=payload.orderCode; document.getElementById("payment-qr").src=payload.payment.qrUrl; panel.classList.add("open"); show("Đã tạo đơn video riêng. Vui lòng chuyển đúng 199.000đ và đúng nội dung."); timer=setInterval(()=>poll(payload.checkoutSessionId,payload.orderCode),4000); poll(payload.checkoutSessionId,payload.orderCode); } catch(error){show(error.message||"Chưa tạo được đơn video.",true); button.disabled=false;} });
+      const registration=validRegistration(readStored(REGISTRATION_KEY));
+      if(!registration){button.disabled=true;show("Vui lòng hoàn tất đăng ký miễn phí trước khi tạo đơn Khóa Video Toán 199K.",true);}else{document.getElementById("parent-name").value=registration.parent_name;document.getElementById("parent-phone").value=registration.phone;document.getElementById("parent-email").value=registration.email;}
     })();
   </script>
 </body>

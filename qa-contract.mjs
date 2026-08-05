@@ -39,6 +39,8 @@ assert.equal((learningSectionMarkup.match(/data-choice-cluster="(?:top|bottom)"/
 const api = readFileSync(new URL("api/public-workshop-schedule.js", import.meta.url), "utf8");
 assert.match(landing, /WORKSHOP_ENDPOINT = "\/api\/public-workshop-schedule"/);
 assert.match(landing, /function isRealZaloLink\(url\)/);
+assert.match(landing, /function isCanonicalMathClubGroupName\(name\)/);
+assert.match(landing, /isCanonicalMathClubGroupName\(payload\.group\.name\)/);
 assert.match(confirmation, /ZALO_GROUP_API = "\/api\/public-workshop-schedule"/);
 assert.match(confirmation, /function isCanonicalMathClubGroupName\(name\)/);
 assert.match(confirmation, /isCanonicalMathClubGroupName\(payload\.group\.name\)/);
@@ -63,6 +65,8 @@ assert.match(landing, /Ngoài chương trình miễn phí, Thầy Vinh có lớp
 assert.match(landing, /class="btn js-open-trial"[^>]*>Đăng ký học thử<\/button>/);
 assert.match(landing, /TRIAL_REGISTRATION_ENDPOINT = "\/api\/trial-registration"/);
 assert.match(landing, /source_key: "bimat_math_trial"/);
+assert.match(landing, /request_id: freeRequestKey\(\)/);
+assert.match(landing, /headers\["Idempotency-Key"\] = String\(payload\.request_id\)/);
 for (const field of ["full_name", "class_or_birth_year", "goal", "child_note", "academic_note"]) {
   assert.match(landing, new RegExp(`data-student-field="${field}"`));
 }
@@ -76,6 +80,8 @@ assert.match(trialProxy, /BIMAT_TRIAL_SUPABASE_URL/);
 assert.match(trialProxy, /BIMAT_TRIAL_SUPABASE_ANON_KEY/);
 assert.match(trialProxy, /rpc\/create_public_bimat_trial_request/);
 assert.match(trialProxy, /ingest_secret: secret/);
+assert.match(trialProxy, /idempotencyKey !== body\.request_id/);
+assert.match(trialProxy, /Number\(child\.ordinal\) !== index \+ 1/);
 assert.doesNotMatch(trialProxy, /orders|bank_transactions|sepay|entitlement/i);
 assert.equal((confirmation.match(/data-choice-cluster="(?:top|bottom)"/g) || []).length, 2);
 assert.equal((confirmation.match(/class="btn btn-video js-video-buy-button"[^>]*>Đồng ý mua Khóa Video Toán 199K<\/button>/g) || []).length, 2);
@@ -96,6 +102,9 @@ assert.match(confirmation, /VIDEO_QUOTE_API = "https:\/\/crm\.thayvinhtoan\.vn\/
 assert.match(confirmation, /quote\.total !== 199000/);
 assert.match(confirmation, /quote\.videoTotal !== 199000/);
 assert.match(confirmation, /quote\.voucherText !== "Gói Toán Video 199\.000đ"/);
+assert.match(confirmation, /quote\.allVouchersClaimed !== true/);
+assert.match(confirmation, /let videoOfferReady = false/);
+assert.match(confirmation, /if \(!videoOfferReady\)/);
 assert.match(confirmation, /item\.entitlementProduct === VIDEO_PRODUCT/);
 assert.match(confirmation, /item\.assetReady === true/);
 assert.match(confirmation, /item\.entitlementMapped === true/);
@@ -159,7 +168,12 @@ assert.match(videoPage, /Tạo mã chuyển khoản 199\.000đ/);
 assert.match(videoCheckout, /checkout_mode: "video_199k"/);
 assert.match(videoCheckout, /purchase_type: "video_199k"/);
 assert.match(videoCheckout, /product: "math_coaching_video_199k"/);
-assert.match(videoCheckout, /payload\.quote\?\.total !== 199000/);
+assert.match(videoCheckout, /function canonicalVideoQuote\(quote\)/);
+assert.match(videoCheckout, /quote\.total === 199000/);
+assert.match(videoCheckout, /quote\.videoTotal === 199000/);
+assert.match(videoCheckout, /quote\.allVouchersClaimed === true/);
+assert.match(videoCheckout, /!canonicalVideoQuote\(quotePayload\.quote\)/);
+assert.match(videoCheckout, /Idempotency-Key": checkoutSessionId/);
 assert.doesNotMatch(videoCheckout, /exam-psychology-upcoming|Bí kíp làm chủ tâm lý phòng thi/);
 assert.doesNotMatch(videoCheckout, /course_plan: "option_3"/);
 assert.doesNotMatch(videoCheckout, /webinar_vip_199k/);
@@ -167,10 +181,15 @@ const videoStatus = readFileSync(new URL("api/video-payment-status.js", import.m
 assert.match(videoStatus, /upstreamFulfillment\.ready/);
 assert.match(videoStatus, /product === "math_coaching_video_199k"/);
 assert.match(videoStatus, /upstreamFulfillment\.ready === true/);
+assert.match(videoStatus, /upstreamFulfillment\.paymentVerified === true/);
+assert.match(videoStatus, /upstreamFulfillment\.entitlementSynced === true/);
+assert.match(videoStatus, /upstreamFulfillment\.schedulerGroupVerified === true/);
 assert.match(videoStatus, /status === "paid"/);
 assert.doesNotMatch(videoStatus, /exam-psychology-upcoming|Bí kíp làm chủ tâm lý phòng thi/);
 assert.match(videoPage, /Vào nhóm Zalo nhận lịch và hỗ trợ/);
 assert.match(videoPage, /payload\.product==="math_coaching_video_199k"/);
+assert.doesNotMatch(videoPage, /12 tháng|Quyền truy cập 12 tháng/i);
+assert.doesNotMatch(videoPage, /Email chúc mừng và hướng dẫn được xếp hàng/i);
 const canonicalGroupAvatar = readFileSync(new URL("assets/clb-toan-so-do-avatar.jpg", import.meta.url));
 assert.equal(
   createHash("sha256").update(canonicalGroupAvatar).digest("hex"),

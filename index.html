@@ -768,6 +768,7 @@
       const trialSuccess = document.getElementById("trial-success");
       let studentSerial = 0;
       let formMode = "free";
+      let freeRequestId = "";
       let trialRequestId = "";
       let lastFocused = null;
       let workshop = null;
@@ -796,12 +797,20 @@
         return Boolean(url && /^https:\/\/zalo\.me\/g\/[a-zA-Z0-9_-]+/.test(url));
       }
 
+      function isCanonicalMathClubGroupName(name) {
+        return /^\d+\.\s*CLB Toán Sơ Đồ\s*-\s*Thầy Vinh$/iu.test(String(name || "").trim());
+      }
+
       function applyWorkshop(next, group, synchronized) {
         const dateNode = document.getElementById("workshop-date-label");
         const modeNode = document.getElementById("workshop-mode-label");
         const finalNode = document.getElementById("final-event-label");
         const modalNode = document.getElementById("modal-event-label");
-        const hasVerifiedGroup = Boolean(group?.url && isRealZaloLink(group.url));
+        const hasVerifiedGroup = Boolean(
+          group?.url
+          && isRealZaloLink(group.url)
+          && isCanonicalMathClubGroupName(group.name)
+        );
         const hasVerifiedSchedule = Boolean(
           next?.startsAt
           && next?.startTime
@@ -863,6 +872,7 @@
           const verifiedGroup = response.ok
             && payload?.group
             && isRealZaloLink(payload.group.url)
+            && isCanonicalMathClubGroupName(payload.group.name)
             && payload?.fallback !== true
             && payload?.source !== "workshop_fallback";
           if (verifiedGroup) {
@@ -1061,9 +1071,13 @@
         const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
         let response;
         try {
+          const headers = { "Content-Type": "application/json" };
+          if (url === TRIAL_REGISTRATION_ENDPOINT && payload?.request_id) {
+            headers["Idempotency-Key"] = String(payload.request_id);
+          }
           response = await fetch(url, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers,
             body: JSON.stringify(payload),
             keepalive: true,
             signal: controller.signal
@@ -1155,6 +1169,7 @@
         return {
           ...data,
           ...identity,
+          request_id: freeRequestKey(),
           offer_type: offer,
           checkout_mode: "free",
           trial_interest: trialInterest,
@@ -1207,6 +1222,16 @@
         return trialRequestId;
       }
 
+      function freeRequestKey() {
+        if (freeRequestId) return freeRequestId;
+        try { freeRequestId = sessionStorage.getItem("bimat:free-request:v1") || ""; } catch {}
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(freeRequestId)) {
+          freeRequestId = createRequestId();
+          try { sessionStorage.setItem("bimat:free-request:v1", freeRequestId); } catch {}
+        }
+        return freeRequestId;
+      }
+
       function buildTrialPayload() {
         const data = Object.fromEntries(new FormData(form).entries());
         return {
@@ -1239,7 +1264,9 @@
             email: String(payload.email || "").trim().toLowerCase(),
             registered_at: Date.now()
           }));
+          sessionStorage.removeItem("bimat:free-request:v1");
           sessionStorage.removeItem("bimat:video-checkout:v1");
+          freeRequestId = "";
         } catch {}
       }
 

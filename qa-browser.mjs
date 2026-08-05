@@ -3,6 +3,7 @@ import { chromium } from "../crm-revenue-ops/node_modules/playwright/index.mjs";
 
 const baseUrl = process.env.BIMAT_QA_BASE_URL || "http://127.0.0.1:4178";
 const confirmationUrl = `${baseUrl}/confirmation-page-5749-8076-4974-9341.html`;
+const landingUrl = `${baseUrl}/index.html`;
 
 const browser = await chromium.launch({ headless: true });
 
@@ -15,6 +16,7 @@ async function installSafeRoutes(page, checkoutCounter) {
           total: 199000,
           videoTotal: 199000,
           voucherText: "Gói Toán Video 199.000đ",
+          allVouchersClaimed: true,
           calculationVersion: "math_coaching_quote_v3_qa",
         },
         videoBenefits: null,
@@ -276,12 +278,133 @@ async function verifyCanonicalAvatarFallback() {
   await page.close();
 }
 
+async function verifyLandingTrialWithTwelveChildren() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let attempts = 0;
+  const requests = [];
+  await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({
+      ok: true,
+      source: "zalo_scheduler",
+      fallback: false,
+      synchronized: true,
+      workshop: { startsAt: "2026-08-10T19:30:00+07:00", startTime: "19:30", weekdayLabel: "Thứ Hai", dateLabel: "10/08/2026" },
+      group: { id: "qa-group", name: "02. CLB Toán Sơ Đồ - Thầy Vinh", url: "https://zalo.me/g/qaCurrentScheduler123" },
+    }),
+  }));
+  await page.route("**/api/trial-registration", async (route) => {
+    attempts += 1;
+    const body = route.request().postDataJSON();
+    requests.push({ body, idempotencyKey: route.request().headers()["idempotency-key"] });
+    if (attempts === 1) {
+      await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false, error: "QA retry" }) });
+      return;
+    }
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, requestId: body.request_id, childCount: body.children.length, duplicate: true }),
+    });
+  });
+  await page.goto(landingUrl, { waitUntil: "networkidle" });
+  await page.locator(".js-open-trial").first().click();
+  await page.locator("#parent_name").fill("Phụ huynh QA");
+  await page.locator("#phone").fill("0900000000");
+  for (let index = 1; index < 12; index += 1) await page.locator("#add-student-btn").click();
+  assert.equal(await page.locator(".student-card").count(), 12, "Trial intake must not impose a five-child cap");
+  for (let index = 0; index < 12; index += 1) {
+    const card = page.locator(".student-card").nth(index);
+    await card.locator('[data-student-field="full_name"]').fill(`Con ${index + 1} QA`);
+    await card.locator('[data-student-field="class_or_birth_year"]').fill(`Lớp ${index % 12 + 1}`);
+    await card.locator('[data-student-field="goal"]').fill(`Mục tiêu ${index + 1}`);
+    await card.locator('[data-student-field="child_note"]').fill(`Ghi chú con ${index + 1}`);
+    await card.locator('[data-student-field="academic_note"]').fill(`Học lực ${index + 1}`);
+  }
+  await page.locator("#submit-btn").click();
+  await page.locator("#trial-success").waitFor({ state: "visible", timeout: 8_000 });
+  assert.equal(attempts, 2, "Retry must reuse one canonical trial identity");
+  assert.equal(requests[0].body.request_id, requests[1].body.request_id);
+  assert.equal(requests[0].idempotencyKey, requests[0].body.request_id);
+  assert.equal(requests[1].idempotencyKey, requests[1].body.request_id);
+  assert.equal(requests[1].body.source_key, "bimat_math_trial");
+  assert.equal(requests[1].body.children.length, 12);
+  requests[1].body.children.forEach((child, index) => {
+    assert.deepEqual(Object.keys(child).sort(), ["academic_note", "child_note", "class_or_birth_year", "full_name", "goal", "ordinal"]);
+    assert.equal(child.ordinal, index + 1);
+  });
+  assert.equal("amount" in requests[1].body, false);
+  assert.equal("order_code" in requests[1].body, false);
+  assert.match(await page.locator("#trial-success-message").textContent(), /chưa phải đơn hàng hoặc xác nhận thanh toán/i);
+  const layout = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth }));
+  assert.equal(layout.documentWidth <= layout.width, true, "Trial modal must not overflow at 390px");
+  await page.close();
+}
+
+async function verifyFreeRegistrationSingleSubmit() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const requests = [];
+  await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({
+      ok: true, source: "zalo_scheduler", fallback: false, synchronized: true,
+      workshop: { startsAt: "2026-08-10T19:30:00+07:00", startTime: "19:30", weekdayLabel: "Thứ Hai", dateLabel: "10/08/2026" },
+      group: { id: "qa-group", name: "02. CLB Toán Sơ Đồ - Thầy Vinh", url: "https://zalo.me/g/qaCurrentScheduler123" },
+    }),
+  }));
+  const captureRegistration = async (route, channel) => {
+    requests.push({ channel, body: route.request().postDataJSON() });
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  };
+  await page.route("https://crm.thayvinhtoan.vn/api/integrations/public/clb-toan-so-do-leads", (route) => captureRegistration(route, "crm"));
+  await page.route("https://twilight-cell-40d4.manhlife-com.workers.dev/lead", (route) => captureRegistration(route, "fallback"));
+  await page.goto(landingUrl, { waitUntil: "networkidle" });
+  await page.locator(".js-open-register").first().click();
+  await page.locator("#parent_name").fill("Phụ huynh QA");
+  await page.locator("#phone").fill("0900000000");
+  await page.locator("#email").fill("qa-no-send@example.test");
+  await page.locator("#lead-form").evaluate((form) => { form.requestSubmit(); form.requestSubmit(); });
+  await page.waitForFunction(() => sessionStorage.getItem("bimat:free-registration:v1"));
+  assert.equal(requests.length, 2, "One submit may call each configured registration channel exactly once");
+  assert.deepEqual(requests.map((item) => item.channel).sort(), ["crm", "fallback"]);
+  assert.equal(requests[0].body.request_id, requests[1].body.request_id, "Both channels must share one registration identity");
+  assert.match(requests[0].body.request_id, /^[0-9a-f-]{36}$/i);
+  assert.equal(requests[0].body.checkout_mode, "free");
+  assert.equal(requests[0].body.offer_type, "free");
+  assert.equal(requests[0].body.trial_opt_in, false);
+  assert.deepEqual(requests[0].body.students, []);
+  assert.equal(await page.locator("#student-section").getAttribute("data-open"), "false");
+  await page.close();
+}
+
+async function verifyVideoOfferFailsClosedWithoutCanonicalQuote() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  let checkoutCalls = 0;
+  await page.route("**/api/integrations/public/math-coaching-quote", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ quote: { total: 199000, videoTotal: 199000, voucherText: "Sai product", allVouchersClaimed: true, calculationVersion: "math_coaching_quote_v3_qa" } }),
+  }));
+  await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/video-checkout", (route) => { checkoutCalls += 1; return route.abort(); });
+  await page.goto(confirmationUrl, { waitUntil: "networkidle" });
+  assert.equal(await page.locator(".js-video-buy-button").first().isDisabled(), true);
+  assert.match(await page.locator("#video-offer-readiness").textContent(), /không tạo đơn chuyển khoản/i);
+  await page.locator(".js-video-buy-button").first().evaluate((button) => button.click());
+  await page.waitForTimeout(80);
+  assert.equal(checkoutCalls, 0);
+  await page.close();
+}
+
 try {
   await verifyViewport({ width: 1440, height: 1000 });
   await verifyViewport({ width: 390, height: 844 });
   await verifySchedulerFailClosed();
   await verifyCanonicalAvatarFallback();
-  console.log("PASS Bí Mật Thank You browser QA: CLB logo-only branding, preserved teacher portrait, above-fold decisions, Scheduler fail-closed, desktop + 390px");
+  await verifyFreeRegistrationSingleSubmit();
+  await verifyLandingTrialWithTwelveChildren();
+  await verifyVideoOfferFailsClosedWithoutCanonicalQuote();
+  console.log("PASS Bí Mật funnel browser QA: 12-child trial intake/idempotent retry, CLB branding, above-fold decisions, canonical quote and Scheduler fail-closed, desktop + 390px");
 } finally {
   await browser.close();
 }
