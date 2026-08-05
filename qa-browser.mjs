@@ -37,7 +37,7 @@ async function installSafeRoutes(page, checkoutCounter) {
         },
         group: {
           id: "qa-current-scheduler-group",
-          name: "Nhóm Scheduler QA hiện hành",
+          name: "02. CLB Toán Sơ Đồ - Thầy Vinh",
           url: "https://zalo.me/g/qaCurrentScheduler123",
         },
       }),
@@ -96,7 +96,10 @@ async function verifyViewport(viewport) {
   const clusters = page.locator("[data-choice-cluster]");
   assert.equal(await clusters.count(), 2, "Thank You must render exactly two choice clusters");
   assert.equal(await page.locator(".js-video-buy-button").count(), 2);
-  assert.equal(await page.locator(".js-zalo-link").count(), 2);
+  assert.equal(await page.locator(".js-zalo-link").count(), 3);
+  assert.equal(await page.locator(".success-card .hero-decision-cluster .btn").count(), 2, "Hero must show exactly two decisions");
+  assert.equal(await page.locator(".success-card .js-video-buy-button").count(), 0, "Hero learn-more action must not start checkout");
+  assert.equal(await page.locator("#hero-learn-more").getAttribute("href"), "#video-course-details");
   assert.equal(await page.locator("video").count(), 0, "Unapproved video must remain absent");
   assert.equal(await page.locator(".success-card .video-offer").count(), 0, "Optional learning must not remain inside the compact confirmation card");
   assert.equal(await page.locator(".learning-section .video-offer").count(), 1, "Optional learning must live in its own lower section");
@@ -107,7 +110,16 @@ async function verifyViewport(viewport) {
 
   await page.waitForFunction(() => [...document.querySelectorAll(".js-zalo-link")].every((link) => !link.hidden));
   const zaloHrefs = await page.locator(".js-zalo-link").evaluateAll((links) => links.map((link) => link.href));
-  assert.deepEqual(zaloHrefs, ["https://zalo.me/g/qaCurrentScheduler123", "https://zalo.me/g/qaCurrentScheduler123"]);
+  assert.deepEqual(zaloHrefs, [
+    "https://zalo.me/g/qaCurrentScheduler123",
+    "https://zalo.me/g/qaCurrentScheduler123",
+    "https://zalo.me/g/qaCurrentScheduler123",
+  ]);
+  assert.equal(await page.locator(".hero-decision-cluster .js-zalo-link").textContent(), "Vào nhóm Zalo");
+  assert.equal(await page.locator("#group-avatar").getAttribute("src"), "/assets/clb-toan-so-do-avatar.jpg");
+  assert.equal(await page.locator("#group-avatar").isVisible(), true);
+  assert.equal(await page.locator("#group-avatar-fallback").isHidden(), true);
+  assert.equal(await page.locator("#group-identity-name").textContent(), "02. CLB Toán Sơ Đồ - Thầy Vinh");
   await page.locator("#zalo-next").waitFor({ state: "visible" });
   const freeZaloQr = await page.locator("#zalo-qr").getAttribute("src");
   assert.match(freeZaloQr || "", /data=https%3A%2F%2Fzalo\.me%2Fg%2FqaCurrentScheduler123$/);
@@ -121,6 +133,7 @@ async function verifyViewport(viewport) {
     const success = document.querySelector(".success-card").getBoundingClientRect();
     const visual = document.querySelector(".success-card .visual").getBoundingClientRect();
     const learning = document.querySelector(".learning-section").getBoundingClientRect();
+    const heroDecision = document.querySelector(".hero-decision-cluster").getBoundingClientRect();
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
@@ -130,6 +143,7 @@ async function verifyViewport(viewport) {
       learningBelowSuccess: learning.top >= success.bottom,
       visualInsideSuccess: visual.top >= success.top - 1 && visual.bottom <= success.bottom + 1,
       visualHeight: visual.height,
+      heroDecisionAboveFold: heroDecision.top >= -1 && heroDecision.bottom <= window.innerHeight + 1,
     };
   });
   assert.equal(geometry.documentWidth <= geometry.viewportWidth, true, `Horizontal overflow at ${viewport.width}px`);
@@ -137,8 +151,14 @@ async function verifyViewport(viewport) {
   assert.equal(geometry.bottomAfterDetails, true);
   assert.equal(geometry.clustersInsideViewport, true);
   assert.equal(geometry.learningBelowSuccess, true, "Optional learning section must begin below confirmation card");
-  assert.equal(geometry.visualInsideSuccess, true, "Teacher image must stay inside compact upper confirmation card");
-  assert.equal(geometry.visualHeight <= (viewport.width >= 1000 ? 480 : 250), true, `Teacher image is too tall at ${viewport.width}px`);
+  assert.equal(geometry.visualInsideSuccess, true, "Canonical CLB avatar must stay inside compact upper confirmation card");
+  assert.equal(geometry.visualHeight <= (viewport.width >= 1000 ? 480 : 250), true, `CLB avatar area is too tall at ${viewport.width}px`);
+  assert.equal(geometry.heroDecisionAboveFold, true, `Hero decisions must be above the fold at ${viewport.width}px`);
+
+  await page.locator("#hero-learn-more").click();
+  await page.waitForFunction(() => document.activeElement?.id === "video-course-details");
+  assert.equal(checkoutCounter.count, 0, "Informational hero CTA must never create a checkout");
+  assert.equal(await page.locator("#video-course-details").evaluate((element) => element === document.activeElement), true);
 
   if (viewport.width >= 1000) {
     await page.evaluate(() => {
@@ -164,10 +184,61 @@ async function verifyViewport(viewport) {
   await page.close();
 }
 
+async function verifySchedulerFailClosed() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.route("**/api/integrations/public/math-coaching-quote", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ quote: null, videoBenefits: null }),
+  }));
+  await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({
+      ok: true,
+      source: "zalo_scheduler",
+      fallback: false,
+      synchronized: true,
+      workshop: { startsAt: "2026-08-10T19:30:00+07:00", startTime: "19:30", weekdayLabel: "Thứ Hai", dateLabel: "10/08/2026" },
+      group: { id: "wrong-tenant-group", name: "Nhóm khác", url: "https://zalo.me/g/crossTenantMustNotOpen" },
+    }),
+  }));
+  await page.goto(confirmationUrl, { waitUntil: "networkidle" });
+  const heroZalo = page.locator(".hero-decision-cluster .js-zalo-link");
+  assert.equal(await heroZalo.isVisible(), true, "Fail-closed Zalo decision should remain understandable");
+  assert.equal(await heroZalo.getAttribute("href"), null);
+  assert.equal(await heroZalo.getAttribute("aria-disabled"), "true");
+  assert.equal(await page.locator('.choice-cluster .js-zalo-link:not([hidden])').count(), 0);
+  assert.equal(await page.locator("#zalo-next").isHidden(), true);
+  await heroZalo.click();
+  assert.equal(new URL(page.url()).pathname.endsWith("confirmation-page-5749-8076-4974-9341.html"), true);
+  await page.close();
+}
+
+async function verifyCanonicalAvatarFallback() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.route("**/assets/clb-toan-so-do-avatar.jpg", (route) => route.abort());
+  await page.route("**/api/integrations/public/math-coaching-quote", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ quote: null, videoBenefits: null }),
+  }));
+  await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ ok: true, source: "zalo_scheduler", fallback: false, synchronized: false, workshop: null, group: null }),
+  }));
+  await page.goto(confirmationUrl, { waitUntil: "networkidle" });
+  assert.equal(await page.locator("#group-avatar").isHidden(), true);
+  assert.equal(await page.locator("#group-avatar-fallback").isVisible(), true);
+  assert.equal(await page.locator("#group-avatar-fallback").textContent(), "CLB ToánSơ Đồ");
+  assert.equal(await page.locator("#brand-avatar").isHidden(), true);
+  assert.equal(await page.locator("#brand-avatar-fallback").isVisible(), true);
+  await page.close();
+}
+
 try {
   await verifyViewport({ width: 1440, height: 1000 });
   await verifyViewport({ width: 390, height: 844 });
-  console.log("PASS Bí Mật Thank You browser QA: desktop + 390px, duplicated CTA, single pending checkout request");
+  await verifySchedulerFailClosed();
+  await verifyCanonicalAvatarFallback();
+  console.log("PASS Bí Mật Thank You browser QA: above-fold decisions, canonical CLB avatar, Scheduler fail-closed, desktop + 390px");
 } finally {
   await browser.close();
 }

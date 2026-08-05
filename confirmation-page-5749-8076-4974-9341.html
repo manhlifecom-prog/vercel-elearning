@@ -42,11 +42,14 @@
       place-items: center;
       width: 42px;
       height: 42px;
+      overflow: hidden;
       color: #fff;
       background: linear-gradient(145deg, var(--blue), var(--blue-dark));
       border-radius: 13px;
       box-shadow: 0 10px 25px rgba(36,99,255,.25);
     }
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-mark > span { font-size: .62rem; font-weight: 950; letter-spacing: -.02em; }
     .brand small { display: block; color: var(--muted); font-size: .7rem; font-weight: 700; }
     main { padding: 22px 0 58px; }
     .success-card {
@@ -59,12 +62,13 @@
       box-shadow: 0 28px 80px rgba(29,63,125,.16);
     }
     .copy { padding: clamp(28px, 5vw, 54px); }
-    .success-card .copy { padding: 28px 32px; }
-    .success-card .status { margin-bottom: 10px; }
-    .success-card h1 { font-size: clamp(1.9rem, 4vw, 2.55rem); }
-    .success-card .subtitle { margin-bottom: 12px; font-size: .93rem; }
-    .success-card .event { margin-bottom: 12px; padding: 10px 12px; }
-    .success-card .free-confirmation { margin-bottom: 0; padding: 12px 14px; }
+    .success-card .copy { padding: 22px 28px; }
+    .success-card .status { margin-bottom: 8px; }
+    .success-card h1 { margin-bottom: 10px; font-size: clamp(1.72rem, 3.5vw, 2.3rem); }
+    .success-card .subtitle { margin-bottom: 9px; font-size: .86rem; line-height: 1.45; }
+    .success-card .event { margin-bottom: 9px; padding: 8px 10px; }
+    .success-card .free-confirmation { margin-bottom: 0; padding: 10px 12px; }
+    .success-card .free-confirmation p { font-size: .78rem; line-height: 1.45; }
     .status {
       display: inline-flex;
       gap: 8px;
@@ -128,6 +132,19 @@
     }
     .free-confirmation strong { display: block; margin-bottom: 4px; color: #08714e; font-size: .94rem; }
     .free-confirmation p { margin: 0; color: #44675b; font-size: .84rem; }
+    .hero-decision-cluster {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .hero-decision-cluster strong { display: block; margin-bottom: 7px; font-size: .84rem; }
+    .hero-decision-cluster .actions { gap: 9px; }
+    .hero-decision-cluster .btn { min-height: 44px; padding: 9px 12px; font-size: .8rem; line-height: 1.32; }
+    .hero-decision-cluster [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: .58;
+      box-shadow: none;
+    }
     .learning-section {
       margin-top: 24px;
       padding: clamp(22px, 4vw, 34px);
@@ -157,6 +174,7 @@
     .offer-details {
       margin: 0 0 18px;
       padding: clamp(18px, 3vw, 24px);
+      scroll-margin-top: 22px;
       border: 1px solid var(--line);
       border-radius: 20px;
       background: #fff;
@@ -303,9 +321,22 @@
     .visual {
       position: relative;
       min-height: 390px;
-      background: linear-gradient(180deg, #dce8ff, #bcd0ff);
+      background: linear-gradient(180deg, #eef8f1, #d8eadf);
     }
-    .visual img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 24%; }
+    .visual > img { width: 100%; height: 100%; padding: 14px; object-fit: contain; object-position: center 26%; }
+    .group-avatar-fallback {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 28px;
+      color: #fff;
+      background: linear-gradient(145deg, #0b6a42, #063f2b);
+      text-align: center;
+      font-size: 1.65rem;
+      font-weight: 950;
+      line-height: 1.2;
+    }
     .teacher-note {
       position: absolute;
       right: 18px;
@@ -362,6 +393,8 @@
       .success-card { grid-template-columns: 1fr; border-radius: 24px; }
       .copy { padding: 26px 22px 24px; }
       .visual { min-height: 0; height: 230px; }
+      .visual > img { padding: 9px; }
+      .hero-decision-cluster .actions { grid-template-columns: 1fr; }
       .teacher-note { right: 12px; bottom: 12px; left: 12px; }
       .learning-section { margin-top: 18px; padding: 20px 16px; border-radius: 22px; }
       .learning-intro { grid-template-columns: 1fr; gap: 9px; margin-bottom: 16px; padding-bottom: 16px; }
@@ -385,7 +418,7 @@
   <header>
     <div class="wrap">
       <a class="brand" href="https://bimat.thayvinhtoan.vn/" aria-label="Thầy Vinh Toán">
-        <span class="brand-mark">TV</span>
+        <span class="brand-mark"><img id="brand-avatar" src="/assets/clb-toan-so-do-avatar.jpg" alt="" width="42" height="42" /><span id="brand-avatar-fallback" hidden>CLB</span></span>
         <span>Thầy Vinh Toán <small>CLB Toán Sơ Đồ</small></span>
       </a>
     </div>
@@ -411,11 +444,20 @@
             <strong>Phần đăng ký miễn phí của cha mẹ vẫn được giữ nguyên</strong>
             <p>Khóa Video Toán 199K là lựa chọn học thêm độc lập. Cha mẹ có thể bỏ qua mà không ảnh hưởng đến chỗ hội thảo; khi Scheduler xác minh nhóm hiện hành, nút Zalo bên dưới sẽ mở đúng nhóm đó.</p>
           </div>
+
+          <nav class="hero-decision-cluster" aria-label="Lựa chọn tiếp theo sau khi đăng ký">
+            <strong>Cha mẹ muốn tiếp tục theo hướng nào?</strong>
+            <div class="actions">
+              <a class="btn btn-video" id="hero-learn-more" href="#video-course-details">Tìm hiểu Khóa Video Toán 199K</a>
+              <a class="btn btn-primary js-zalo-link" data-zalo-label="Vào nhóm Zalo" aria-disabled="true">Vào nhóm Zalo</a>
+            </div>
+          </nav>
         </div>
 
         <div class="visual">
-          <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png" alt="Thầy Lã Quang Vinh" width="720" height="960" />
-          <div class="teacher-note"><strong>Thầy Lã Quang Vinh</strong>Đồng hành giúp con hiểu Toán từ gốc và học có phương pháp.</div>
+          <img id="group-avatar" src="/assets/clb-toan-so-do-avatar.jpg" alt="Logo chính thức CLB Toán Sơ Đồ" width="1024" height="1024" />
+          <div class="group-avatar-fallback" id="group-avatar-fallback" hidden>CLB Toán<br />Sơ Đồ</div>
+          <div class="teacher-note"><strong id="group-identity-name">CLB Toán Sơ Đồ</strong><span id="group-identity-meta">Nhận diện chính thức của chương trình.</span></div>
         </div>
       </section>
 
@@ -458,7 +500,7 @@
             </section>
           </div>
 
-          <section class="offer-details" aria-labelledby="video-course-details-title">
+          <section class="offer-details" id="video-course-details" aria-labelledby="video-course-details-title" tabindex="-1">
             <div class="offer-details-header">
               <span class="offer-eyebrow">Lựa chọn học thêm, không thay thế hội thảo</span>
               <h2 id="video-course-details-title">Khóa video giúp con có một nhịp ôn tập chủ động hơn</h2>
@@ -583,6 +625,11 @@
     const zaloQr = document.getElementById("zalo-qr");
     const zaloNext = document.getElementById("zalo-next");
     const toast = document.getElementById("toast");
+    const heroLearnMore = document.getElementById("hero-learn-more");
+    const brandAvatar = document.getElementById("brand-avatar");
+    const brandAvatarFallback = document.getElementById("brand-avatar-fallback");
+    const groupAvatar = document.getElementById("group-avatar");
+    const groupAvatarFallback = document.getElementById("group-avatar-fallback");
     const videoBuyButtons = Array.from(document.querySelectorAll(".js-video-buy-button"));
     const videoCheckoutPanel = document.getElementById("video-checkout-panel");
     const videoCheckoutMessage = document.getElementById("video-checkout-message");
@@ -610,6 +657,27 @@
 
     function isRealZaloLink(url) {
       return Boolean(url && /^https:\/\/zalo\.me\/g\/[a-zA-Z0-9_-]+/.test(url));
+    }
+
+    function isCanonicalMathClubGroupName(name) {
+      return /^\d+\.\s*CLB Toán Sơ Đồ\s*-\s*Thầy Vinh$/iu.test(String(name || "").trim());
+    }
+
+    function showGroupAvatarFallback() {
+      brandAvatar.hidden = true;
+      brandAvatarFallback.hidden = false;
+      groupAvatar.hidden = true;
+      groupAvatarFallback.hidden = false;
+    }
+
+    function applyGroupIdentity(group) {
+      const canonicalName = isCanonicalMathClubGroupName(group?.name)
+        ? String(group.name).trim()
+        : "CLB Toán Sơ Đồ";
+      document.getElementById("group-identity-name").textContent = canonicalName;
+      document.getElementById("group-identity-meta").textContent = isCanonicalMathClubGroupName(group?.name)
+        ? "Nhóm hiện hành được chọn từ Scheduler."
+        : "Nhận diện chính thức của chương trình.";
     }
 
     function showToast(message) {
@@ -897,7 +965,7 @@
         button.rel = "noopener";
         button.hidden = false;
         button.removeAttribute("aria-disabled");
-        button.textContent = "Bỏ qua, vào nhóm Zalo";
+        button.textContent = button.dataset.zaloLabel || "Bỏ qua, vào nhóm Zalo";
       });
       zaloQr.src = "https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=10&data=" + encodeURIComponent(url);
       zaloQr.alt = "QR code vào " + (name || "nhóm Zalo phụ huynh");
@@ -915,8 +983,29 @@
         : safeGroup
           ? `${safeGroup.name || "Nhóm Zalo phụ huynh"} • Nhóm hiện tại đã xác minh; lịch Zoom đang chờ cập nhật`
           : "Chưa có lịch và nhóm Zalo đã xác minh để hiển thị";
+      applyGroupIdentity(safeGroup);
       if (safeGroup) applyZaloGroup(safeGroup.url, safeGroup.name);
     }
+
+    brandAvatar.addEventListener("error", showGroupAvatarFallback, { once: true });
+    groupAvatar.addEventListener("error", showGroupAvatarFallback, { once: true });
+    if (
+      (brandAvatar.complete && brandAvatar.naturalWidth === 0)
+      || (groupAvatar.complete && groupAvatar.naturalWidth === 0)
+    ) showGroupAvatarFallback();
+    heroLearnMore.addEventListener("click", (event) => {
+      event.preventDefault();
+      const target = document.getElementById("video-course-details");
+      if (!target) return;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      target.focus({ preventScroll: true });
+    });
+    zaloButtons.forEach((button) => button.addEventListener("click", (event) => {
+      if (isRealZaloLink(button.href)) return;
+      event.preventDefault();
+      showToast("Nhóm Zalo hiện hành chưa được Scheduler xác minh. Phụ huynh vui lòng xem lại sau.");
+    }));
 
     applyWorkshop(null, null, false);
     renderPendingVideoBenefits();
@@ -938,6 +1027,7 @@
           && payload.fallback !== true
           && payload.source !== "workshop_fallback"
           && payload.group
+          && isCanonicalMathClubGroupName(payload.group.name)
           && isRealZaloLink(payload.group.url)
         );
         const verifiedSchedule = Boolean(verifiedGroup && payload.synchronized === true && payload.workshop);

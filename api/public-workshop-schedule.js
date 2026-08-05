@@ -64,6 +64,7 @@ module.exports = async function handler(_request, response) {
     const validGroup = active
       && active.status !== "full"
       && active.status !== "disabled"
+      && /^\d+\.\s*CLB Toán Sơ Đồ\s*-\s*Thầy Vinh$/iu.test(String(active.name || "").trim())
       && /^https:\/\/zalo\.me\/g\/[a-zA-Z0-9_-]+/.test(String(active.url || ""));
     const group = validGroup ? {
       id: String(active.id || "group"),

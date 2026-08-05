@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
@@ -20,6 +21,13 @@ const successCardMarkup = confirmationMarkup.slice(successCardStart, learningSec
 const learningSectionMarkup = confirmationMarkup.slice(learningSectionStart, zaloNextStart);
 assert.match(successCardMarkup, /class="visual"/);
 assert.doesNotMatch(successCardMarkup, /data-choice-cluster|class="video-offer"|id="video-checkout-panel"/);
+assert.match(successCardMarkup, /class="hero-decision-cluster"/);
+assert.match(successCardMarkup, /id="hero-learn-more" href="#video-course-details">Tìm hiểu Khóa Video Toán 199K<\/a>/);
+assert.match(successCardMarkup, /class="btn btn-primary js-zalo-link" data-zalo-label="Vào nhóm Zalo" aria-disabled="true">Vào nhóm Zalo<\/a>/);
+assert.equal((successCardMarkup.match(/class="btn /g) || []).length, 2, "Hero must expose exactly two decisions");
+assert.doesNotMatch(successCardMarkup, /js-video-buy-button|fetch\("\/api\/video-checkout"/);
+assert.match(successCardMarkup, /src="\/assets\/clb-toan-so-do-avatar\.jpg" alt="Logo chính thức CLB Toán Sơ Đồ"/);
+assert.doesNotMatch(successCardMarkup, /67683d0e46935195395443f5|Thầy Lã Quang Vinh/);
 assert.match(learningSectionMarkup, /Lựa chọn học thêm · Không bắt buộc/);
 assert.match(learningSectionMarkup, /class="video-offer"/);
 assert.match(learningSectionMarkup, /id="video-checkout-panel"/);
@@ -28,10 +36,17 @@ const api = readFileSync(new URL("api/public-workshop-schedule.js", import.meta.
 assert.match(landing, /WORKSHOP_ENDPOINT = "\/api\/public-workshop-schedule"/);
 assert.match(landing, /function isRealZaloLink\(url\)/);
 assert.match(confirmation, /ZALO_GROUP_API = "\/api\/public-workshop-schedule"/);
+assert.match(confirmation, /function isCanonicalMathClubGroupName\(name\)/);
+assert.match(confirmation, /isCanonicalMathClubGroupName\(payload\.group\.name\)/);
+assert.match(confirmation, /button\.dataset\.zaloLabel \|\| "Bỏ qua, vào nhóm Zalo"/);
+assert.match(confirmation, /heroLearnMore\.addEventListener\("click"/);
+assert.match(confirmation, /target\.scrollIntoView/);
+assert.match(confirmation, /target\.focus\(\{ preventScroll: true \}\)/);
 assert.match(api, /row\?\.enabled === true/);
 assert.match(api, /row\?\.automationMode === "automatic"/);
 assert.match(api, /row\?\.scheduleKind === "fixed_weekly"/);
 assert.match(api, /payload\.activeGroup/);
+assert.match(api, /CLB Toán Sơ Đồ\\s\*-\\s\*Thầy Vinh/);
 assert.doesNotMatch(api, /zalo\.me\/g\/[a-zA-Z0-9_-]{8,}/);
 assert.doesNotMatch(api, /weekday\s*===?\s*[123]/);
 assert.doesNotMatch(api, /startTime\s*[:=]\s*["']19:30/);
@@ -149,4 +164,10 @@ assert.match(videoStatus, /status === "paid"/);
 assert.doesNotMatch(videoStatus, /exam-psychology-upcoming|Bí kíp làm chủ tâm lý phòng thi/);
 assert.match(videoPage, /Vào nhóm Zalo nhận lịch và hỗ trợ/);
 assert.match(videoPage, /payload\.product==="math_coaching_video_199k"/);
+const canonicalGroupAvatar = readFileSync(new URL("assets/clb-toan-so-do-avatar.jpg", import.meta.url));
+assert.equal(
+  createHash("sha256").update(canonicalGroupAvatar).digest("hex"),
+  "3dfc1fc2fd5e113f8970ee66b3da616ec5a9789681a8a827830d262385e39245",
+  "Bí Mật must ship the exact Scheduler-configured CLB Toán Sơ Đồ avatar",
+);
 console.log("PASS isolated Bimat Scheduler release contract");
