@@ -2,7 +2,9 @@
   "project": "deploy-static",
   "projectId": "prj_DZezJ6gZSAa5bDKh9gjwmuM9Dugr",
   "productionAlias": "bimat.thayvinhtoan.vn",
-  "baselineDeploymentId": "dpl_5K5eb7qTdUfCbEa1qsTUzrAY5w5h",
-  "baselineThankYouSha256": "4c6c6db63debdcb056d42b91de7facf47b5619dc50b4c1486abc7faca11fe69e",
+  "baselineDeploymentId": "dpl_Btgi1XPetNqgyzaiLj5xzdbuUUSA",
+  "baselineDeploymentUrl": "deploy-static-8tes193ub-manhlifecom-7622s-projects.vercel.app",
+  "baselineSourceCommit": "14cedc84eed12bccd0105a7ac17c15f49ab9c02b",
+  "baselineThankYouSha256": "1bc7c2dcda134994789e63b02e1875977544e23bbabc200f8b4cdf3665df2f77",
   "promotionPolicy": "candidate-only until contract, desktop, 390px, Scheduler, exact-product and idempotency gates pass"
 }
