@@ -1,0 +1,16 @@
+{
+  "projectId": "prj_DZezJ6gZSAa5bDKh9gjwmuM9Dugr",
+  "orgId": "team_ta62R2RuSoqEf2Dcl9a13enV",
+  "projectName": "deploy-static",
+  "settings": {
+    "createdAt": 1782889568633,
+    "framework": null,
+    "devCommand": null,
+    "installCommand": null,
+    "buildCommand": null,
+    "outputDirectory": null,
+    "rootDirectory": null,
+    "directoryListing": false,
+    "nodeVersion": "24.x"
+  }
+}

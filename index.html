@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1738a8" />
+  <meta name="description" content="Chuỗi 3 buổi Zoom Toán Sơ Đồ miễn phí cùng Thầy Vinh. Lịch học và nhóm Zalo được đồng bộ từ hệ thống Thầy Vinh Toán." />
+  <meta property="og:title" content="3 buổi Zoom Toán Sơ Đồ miễn phí cùng Thầy Vinh" />
+  <meta property="og:description" content="Ba buổi học trực tuyến giúp con xác định điểm nghẽn, biết cách phân tích bài lạ và xây lộ trình học Toán phù hợp." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/676832267e6211ee44b0be4a.jpeg" />
+  <meta name="facebook-domain-verification" content="z8tcfwuxzhi9r69p4a523u9yyjc30p" />
+  <title>3 buổi Zoom Toán Sơ Đồ miễn phí | Thầy Vinh Toán</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://assets.cdn.filesafe.space" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      var META_PIXEL_ID = "925804666693820";
+      if (!window.fbq) {
+        !function(f,b,e,v,n,t,s){
+          if(f.fbq)return;
+          n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;
+          n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];
+          t=b.createElement(e);t.async=!0;t.src=v;
+          s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s);
+        }(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+      }
+      if (typeof window.fbq === "function" && !window.__CLB_META_PIXEL_PAGEVIEW_SENT__) {
+        window.fbq("init", META_PIXEL_ID);
+        window.fbq("track", "PageView");
+        window.__CLB_META_PIXEL_PAGEVIEW_SENT__ = true;
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --blue: #2463ff;
+      --blue-dark: #1738a8;
+      --navy: #10213b;
+      --teal: #0b7b76;
+      --gold: #ffca55;
+      --coral: #ef6b55;
+      --paper: #fff;
+      --soft: #f4f8ff;
+      --ink: #162b45;
+      --muted: #5f7085;
+      --line: #dbe5f2;
+      --green: #0f9f6e;
+      --shadow: 0 22px 55px rgba(27, 61, 124, .14);
+      --wrap: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body.modal-open { overflow: hidden; }
+    img, video { display: block; width: 100%; height: auto; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .wrap { width: min(calc(100% - 32px), var(--wrap)); margin: 0 auto; }
+    .section { padding: 76px 0; }
+    .section-soft { background: var(--soft); }
+    .section-dark { color: #fff; background: linear-gradient(145deg, #10213b, #1738a8 70%, #2463ff); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin: 14px 0 18px;
+      max-width: 720px;
+      font-size: clamp(2.35rem, 4.6vw, 4rem);
+      line-height: 1.04;
+      letter-spacing: -.055em;
+      font-weight: 900;
+      text-wrap: balance;
+    }
+    h2 {
+      margin-bottom: 14px;
+      font-size: clamp(1.9rem, 3.6vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+      font-weight: 900;
+      text-wrap: balance;
+    }
+    h3 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+      line-height: 1.35;
+      letter-spacing: -.02em;
+      font-weight: 850;
+    }
+    p { color: var(--muted); }
+    strong { font-weight: 850; }
+    .section-dark p { color: rgba(255,255,255,.82); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 8px 12px;
+      color: var(--blue-dark);
+      background: #e9f0ff;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 850;
+      letter-spacing: .025em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 5px rgba(239,107,85,.13);
+    }
+    .section-head { max-width: 760px; margin: 0 auto 32px; text-align: center; }
+    .section-head p { margin-bottom: 0; font-size: 1.05rem; }
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 850;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.02); }
+    .btn-primary { color: #fff; background: linear-gradient(135deg, var(--blue), var(--blue-dark)); box-shadow: 0 14px 28px rgba(36,99,255,.25); }
+    .btn-light { color: var(--blue-dark); background: #fff; border: 1px solid rgba(23,56,168,.14); box-shadow: 0 10px 25px rgba(23,56,168,.1); }
+    .btn-ghost { color: var(--blue-dark); background: #edf3ff; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(255,255,255,.94);
+      border-bottom: 1px solid rgba(219,229,242,.9);
+      backdrop-filter: blur(16px);
+    }
+    .header-inner { display: flex; align-items: center; gap: 18px; min-height: 72px; }
+    .brand { display: flex; align-items: center; gap: 11px; margin-right: auto; color: var(--navy); text-decoration: none; font-weight: 900; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      color: #fff;
+      border-radius: 13px;
+      background: linear-gradient(145deg, var(--blue), var(--blue-dark));
+      box-shadow: 0 9px 20px rgba(36,99,255,.25);
+    }
+    .brand small { display: block; color: var(--muted); font-size: .67rem; font-weight: 650; }
+    .nav { display: flex; gap: 24px; font-size: .88rem; font-weight: 750; }
+    .nav a { text-decoration: none; }
+
+    .hero {
+      position: relative;
+      padding: 64px 0 52px;
+      background:
+        radial-gradient(circle at 8% 20%, rgba(255,202,85,.22), transparent 28%),
+        radial-gradient(circle at 92% 8%, rgba(36,99,255,.15), transparent 28%),
+        linear-gradient(180deg, #fbfdff, #fff);
+      overflow: hidden;
+    }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(380px, .96fr); gap: 48px; align-items: center; }
+    .hero-sub { max-width: 660px; margin-bottom: 16px; font-size: clamp(1.02rem, 1.8vw, 1.18rem); font-weight: 600; }
+    .hero-points { display: grid; gap: 10px; margin: 0 0 22px; padding: 0; list-style: none; }
+    .hero-points li { display: flex; gap: 10px; align-items: flex-start; font-weight: 650; }
+    .hero-points li::before {
+      content: "✓";
+      display: grid;
+      place-items: center;
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      color: #fff;
+      background: var(--green);
+      border-radius: 50%;
+      font-size: .78rem;
+      font-weight: 900;
+    }
+    .event-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      max-width: 610px;
+      margin: 0 0 16px;
+      padding: 16px;
+      border: 1px solid #bfd1ff;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 14px 36px rgba(36,99,255,.12);
+    }
+    .event-icon { display: grid; place-items: center; width: 52px; height: 52px; color: #fff; background: var(--coral); border-radius: 15px; font-size: 1.45rem; }
+    .event-card span { display: block; color: var(--muted); font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .035em; }
+    .event-card strong { display: block; margin-top: 2px; color: var(--navy); font-size: clamp(1rem, 2vw, 1.22rem); line-height: 1.35; }
+    .event-card small { display: block; margin-top: 4px; color: var(--teal); font-weight: 750; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero-actions-note { width: 100%; color: var(--muted); font-size: .82rem; }
+    .hero-media { position: relative; min-height: 570px; }
+    .hero-main-photo {
+      position: absolute;
+      inset: 0 74px 70px 0;
+      margin: 0;
+      overflow: hidden;
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+    }
+    .hero-main-photo img { height: 100%; object-fit: cover; object-position: center 25%; }
+    .hero-small-photo {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 48%;
+      margin: 0;
+      padding: 8px;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      transform: rotate(2deg);
+    }
+    .hero-small-photo img { aspect-ratio: 1.18; object-fit: cover; border-radius: 16px; }
+    .hero-badge {
+      position: absolute;
+      top: 24px;
+      right: 4px;
+      max-width: 180px;
+      padding: 13px 15px;
+      color: #fff;
+      background: var(--navy);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      font-size: .83rem;
+      font-weight: 750;
+    }
+
+    .quick-strip {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      margin-top: -18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--line);
+      box-shadow: 0 16px 45px rgba(26,53,103,.11);
+    }
+    .quick-strip article { padding: 22px; background: #fff; }
+    .quick-strip span { display: block; margin-bottom: 6px; color: var(--blue); font-weight: 900; }
+    .quick-strip strong { display: block; line-height: 1.4; }
+
+    .learn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .learn-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 14px 38px rgba(31,64,116,.08);
+    }
+    .learn-card img { aspect-ratio: 1.45; object-fit: cover; }
+    .learn-card div { padding: 20px; }
+    .learn-card .num { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 12px; color: #fff; border-radius: 11px; background: var(--blue); font-weight: 900; }
+    .learn-card p { margin-bottom: 0; font-size: .93rem; }
+
+    .fit-grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: 36px; align-items: center; }
+    .photo-collage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .photo-collage img { height: 220px; object-fit: cover; border-radius: 20px; }
+    .photo-collage img:first-child { grid-row: span 2; height: 452px; }
+    .check-list { display: grid; gap: 13px; margin: 22px 0; padding: 0; list-style: none; }
+    .check-list li { padding: 14px 16px 14px 46px; background: #fff; border: 1px solid var(--line); border-radius: 15px; position: relative; font-weight: 650; }
+    .check-list li::before { content: "✓"; position: absolute; left: 16px; top: 14px; color: var(--green); font-weight: 900; }
+
+    .upsell-preview {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 34px;
+      align-items: center;
+      padding: 34px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #fff6dd, #fff 52%, #eef4ff);
+      border: 1px solid #f0dca4;
+      box-shadow: var(--shadow);
+    }
+    .upsell-preview p { max-width: 640px; }
+    .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 16px 0; }
+    .price-row del { color: #8b97a7; }
+    .price-row strong { color: var(--coral); font-size: 2.25rem; line-height: 1; }
+    .video-cover {
+      min-height: 290px;
+      padding: 24px;
+      color: #fff;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(16,33,59,.08), rgba(16,33,59,.9)),
+        url("https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png") center/cover;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .video-cover span { width: max-content; padding: 6px 9px; color: var(--navy); background: var(--gold); border-radius: 8px; font-size: .75rem; font-weight: 900; }
+    .video-cover strong { margin-top: 9px; font-size: 1.35rem; }
+
+    .proof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .proof-card { padding: 10px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 12px 32px rgba(30,60,110,.08); }
+    .proof-card video { aspect-ratio: 16/9; object-fit: cover; border-radius: 15px; background: #0e1c31; }
+    .proof-card p { margin: 12px 8px 6px; color: var(--ink); font-size: .9rem; font-weight: 700; }
+
+    .final-grid { display: grid; grid-template-columns: 1fr minmax(290px, 360px); gap: 34px; align-items: center; }
+    .final-grid h2 { margin-bottom: 10px; }
+    .final-grid p { max-width: 720px; margin-bottom: 0; }
+    .final-actions { display: grid; gap: 12px; }
+    .trial-invite { padding: 16px; border: 1px solid rgba(255,255,255,.22); border-radius: 18px; background: rgba(255,255,255,.1); }
+    .trial-invite p { margin: 0 0 12px; color: rgba(255,255,255,.9); font-size: .88rem; line-height: 1.55; }
+    .trial-invite .btn { width: 100%; color: #fff; border: 1px solid rgba(255,255,255,.34); background: rgba(255,255,255,.12); box-shadow: none; }
+    .faq { max-width: 820px; margin: 0 auto; }
+    details { padding: 18px 20px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    details + details { margin-top: 10px; }
+    summary { cursor: pointer; font-weight: 800; }
+    details p { margin: 12px 0 0; }
+    footer { padding: 28px 0 90px; color: var(--muted); text-align: center; font-size: .84rem; border-top: 1px solid var(--line); }
+
+    .sticky-cta { display: none; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(7,18,38,.72);
+      backdrop-filter: blur(8px);
+    }
+    .modal[data-open="true"] { display: grid; }
+    .modal-card {
+      position: relative;
+      width: min(100%, 760px);
+      max-height: min(92vh, 860px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      border-radius: 26px;
+      background: #fff;
+      box-shadow: 0 32px 90px rgba(0,0,0,.3);
+    }
+    .modal-head { padding: 26px 28px 20px; color: #fff; background: linear-gradient(135deg, var(--blue-dark), var(--blue)); }
+    .modal-head .eyebrow { color: #fff; background: rgba(255,255,255,.14); }
+    .modal-head h2 { margin: 12px 48px 8px 0; font-size: clamp(1.6rem, 4vw, 2.25rem); }
+    .modal-head p { margin: 0; color: rgba(255,255,255,.82); }
+    .modal-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 40px; height: 40px; color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; background: rgba(255,255,255,.12); font-size: 1.3rem; }
+    .lead-form { padding: 24px 28px 28px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: grid; min-width: 0; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: var(--navy); font-size: .86rem; font-weight: 800; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 50px;
+      padding: 11px 13px;
+      color: var(--ink);
+      border: 1px solid #cfdbea;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .field textarea { min-height: 82px; resize: vertical; line-height: 1.45; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(36,99,255,.1); outline: 0; }
+    .trial-choice { position: relative; display: block; margin-top: 16px; cursor: pointer; }
+    .trial-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; clip-path: inset(50%); }
+    .trial-choice-box {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      color: var(--navy);
+      border: 2px solid #cfdbea;
+      border-radius: 15px;
+      background: #fff;
+      transition: .16s ease;
+    }
+    .trial-choice-box::before {
+      content: "✓";
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      color: transparent;
+      border: 2px solid #aac0df;
+      border-radius: 9px;
+      font-weight: 900;
+    }
+    .trial-choice input:checked + .trial-choice-box { border-color: var(--teal); background: #effbf8; box-shadow: 0 10px 26px rgba(13,148,136,.11); }
+    .trial-choice input:checked + .trial-choice-box::before { color: #fff; border-color: var(--teal); background: var(--teal); }
+    .trial-choice input:focus-visible + .trial-choice-box { outline: 3px solid rgba(13,148,136,.22); outline-offset: 2px; }
+    .trial-choice-box strong, .trial-choice-box small { display: block; }
+    .trial-choice-box small { margin-top: 2px; color: var(--muted); line-height: 1.45; }
+    .student-section { display: none; margin-top: 16px; padding: 16px; border: 1px solid #cfe0f3; border-radius: 17px; background: #f7faff; }
+    .student-section[data-open="true"] { display: block; }
+    .student-section-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+    .student-section-head strong { display: block; color: var(--navy); }
+    .student-section-head small { display: block; max-width: 490px; margin-top: 3px; color: var(--muted); line-height: 1.45; }
+    .add-student-btn, .remove-student-btn {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      color: var(--blue-dark);
+      border: 1px solid #bfd1ee;
+      border-radius: 10px;
+      background: #fff;
+      font-size: .76rem;
+      font-weight: 850;
+    }
+    .add-student-btn:disabled { opacity: .48; cursor: not-allowed; }
+    .student-list { display: grid; gap: 12px; }
+    .student-card { padding: 14px; border: 1px solid #d4e0ef; border-radius: 14px; background: #fff; }
+    .student-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; color: var(--navy); }
+    .remove-student-btn { display: none; color: #9b4134; border-color: #f0c8c1; }
+    .student-card:not(:only-child) .remove-student-btn { display: inline-flex; }
+    .trial-detail-fields { display: none; grid-column: 1 / -1; }
+    .student-section[data-trial="true"] .trial-detail-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .video-student-choice { display: none; grid-column: 1 / -1; cursor: pointer; }
+    .student-section[data-video="true"] .video-student-choice { display: flex; align-items: center; gap: 9px; padding: 10px 12px; color: var(--navy); border: 1px solid #d3def0; border-radius: 11px; background: #f7faff; font-size: .82rem; font-weight: 800; }
+    .video-student-choice input { width: 18px; min-height: 18px; accent-color: var(--blue); }
+    .offer-title { margin: 22px 0 10px; font-weight: 850; }
+    .offer-options { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 12px; }
+    .offer-option { position: relative; display: flex; min-width: 0; cursor: pointer; }
+    .offer-option input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; clip-path: inset(50%); pointer-events: none; }
+    .offer-box { display: block; flex: 1; width: 100%; min-height: 136px; box-sizing: border-box; padding: 16px; border: 2px solid var(--line); border-radius: 16px; background: #fff; transition: .16s ease; }
+    .offer-option input:checked + .offer-box { border-color: var(--blue); background: #f2f6ff; box-shadow: 0 10px 28px rgba(36,99,255,.12); }
+    .offer-option input:focus-visible + .offer-box { outline: 3px solid rgba(36,99,255,.24); outline-offset: 2px; }
+    .offer-badge { display: inline-flex; padding: 4px 8px; color: var(--blue-dark); border-radius: 999px; background: #dfe9ff; font-size: .7rem; font-weight: 900; text-transform: uppercase; }
+    .offer-badge.hot { color: #8a3d2c; background: #ffe4d8; }
+    .offer-box strong { display: block; margin: 8px 0 5px; }
+    .offer-box small { display: block; color: var(--muted); line-height: 1.5; }
+    .offer-price { color: var(--coral); font-size: 1.28rem; }
+    .form-note { margin: 14px 0; color: var(--muted); font-size: .79rem; }
+    .submit-btn { width: 100%; min-height: 56px; color: #fff; border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--blue), var(--blue-dark)); box-shadow: 0 14px 28px rgba(36,99,255,.23); font-weight: 900; }
+    .submit-btn:disabled { opacity: .6; cursor: wait; }
+    .form-alert { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: .86rem; }
+    .form-alert[data-show="true"] { display: block; }
+    .form-alert.error { color: #8c2f28; background: #fff0ee; border: 1px solid #ffd0cb; }
+    .form-alert.success { color: #0a6a4a; background: #eafaf4; border: 1px solid #b8ead7; }
+    .form-alert.progress { color: #174d92; background: #eef5ff; border: 1px solid #cbdcff; }
+    .trial-success { margin: 24px 28px 28px; padding: 22px; color: #0a5c44; border: 1px solid #b8ead7; border-radius: 18px; background: #eafaf4; }
+    .trial-success h3 { margin-bottom: 8px; color: #07513c; }
+    .trial-success p { margin: 0; color: #236b58; }
+    .trial-success .btn { margin-top: 16px; }
+
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .hero-grid, .fit-grid, .upsell-preview { grid-template-columns: 1fr; }
+      .hero-media { min-height: 500px; }
+      .learn-grid { grid-template-columns: 1fr 1fr; }
+      .upsell-preview .video-cover { min-height: 330px; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: min(calc(100% - 24px), var(--wrap)); }
+      .section { padding: 56px 0; }
+      .site-header .btn { display: none; }
+      .header-inner { min-height: 62px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .hero { padding: 38px 0 44px; }
+      .hero-grid { gap: 32px; }
+      h1 { font-size: clamp(2.1rem, 12vw, 3.25rem); }
+      .hero-media { min-height: 405px; }
+      .hero-main-photo { inset: 0 40px 55px 0; border-radius: 22px; }
+      .hero-small-photo { width: 55%; border-radius: 17px; }
+      .hero-badge { top: 14px; right: 0; max-width: 145px; padding: 10px 12px; font-size: .72rem; }
+      .quick-strip, .learn-grid, .proof-grid { grid-template-columns: 1fr; }
+      .quick-strip { margin-top: -10px; }
+      .photo-collage img { height: 150px; }
+      .photo-collage img:first-child { height: 312px; }
+      .upsell-preview { padding: 24px 20px; }
+      .final-grid { grid-template-columns: 1fr; }
+      .final-grid .btn { width: 100%; }
+      .sticky-cta {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 90;
+        display: block;
+      }
+      .sticky-cta .btn { width: 100%; box-shadow: 0 16px 38px rgba(23,56,168,.35); }
+      .modal { padding: 0; place-items: end center; }
+      .modal-card { width: 100%; max-height: 94vh; border-radius: 24px 24px 0 0; }
+      .modal-head, .lead-form { padding-left: 18px; padding-right: 18px; }
+      .trial-success { margin: 20px 18px 24px; }
+      .form-grid, .offer-options, .student-section[data-trial="true"] .trial-detail-fields { grid-template-columns: 1fr; }
+      .student-section-head { display: grid; }
+      .add-student-btn { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=925804666693820&ev=PageView&noscript=1" /></noscript>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Thầy Vinh Toán">
+        <span class="brand-mark">TV</span>
+        <span>Thầy Vinh Toán <small>CLB Toán Sơ Đồ</small></span>
+      </a>
+      <nav class="nav" aria-label="Điều hướng">
+        <a href="#noi-dung">Nội dung</a>
+        <a href="#phu-hop">Phù hợp</a>
+        <a href="#cam-nhan">Cảm nhận</a>
+      </nav>
+      <button class="btn btn-primary js-open-register" type="button">Đăng ký 3 buổi miễn phí</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Chuỗi 3 buổi Zoom miễn phí cùng Thầy Vinh</p>
+          <h1>Ba buổi để con nhìn ra cách học Toán có chiến lược</h1>
+          <p class="hero-sub">Con được học trực tuyến cùng Thầy Vinh qua Zoom: xác định điểm đang vướng, làm quen cách phân tích bài lạ và hiểu lộ trình phù hợp với năng lực hiện tại.</p>
+
+          <div class="event-card" aria-live="polite">
+            <div class="event-icon">📅</div>
+            <div>
+              <span>Lịch bắt đầu chuỗi 3 buổi Zoom</span>
+              <strong id="workshop-date-label">Lịch sẽ được cập nhật từ hệ thống Thầy Vinh</strong>
+              <small id="workshop-mode-label">Đang đồng bộ lịch và đúng nhóm Zalo của chương trình</small>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary js-open-register" type="button">Đăng ký 3 buổi Zoom miễn phí</button>
+            <a class="btn btn-light" href="#noi-dung">Xem nội dung 3 buổi</a>
+            <span class="hero-actions-note">Ba buổi đều miễn phí • Không gắn sản phẩm trả phí</span>
+          </div>
+
+          <ul class="hero-points">
+            <li>Xác định con đang hổng nền tảng hay kẹt ở tư duy vận dụng, bài lạ.</li>
+            <li>Biết cách hệ thống kiến thức, phân tích đề và xây chiến lược giải bài.</li>
+            <li>Định hướng lộ trình từ chắc nền tảng đến nâng cao, phù hợp mục tiêu của con.</li>
+          </ul>
+        </div>
+
+        <div class="hero-media" aria-label="Hình ảnh Thầy Vinh và học sinh">
+          <figure class="hero-main-photo">
+            <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/676832267e6211ee44b0be4a.jpeg" alt="Thầy Lã Quang Vinh chia sẻ phương pháp học Toán" width="950" height="960" />
+          </figure>
+          <figure class="hero-small-photo">
+            <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d207e62118368b0c6b9.png" alt="Thầy Vinh chia sẻ trực tiếp cùng học sinh" width="1280" height="960" />
+          </figure>
+          <div class="hero-badge">Hơn 10 năm đồng hành cùng học sinh từ mất gốc đến thi chuyên</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap quick-strip" aria-label="Quyền lợi đăng ký">
+      <article><span>01</span><strong>Đăng ký trọn 3 buổi Zoom miễn phí</strong></article>
+      <article><span>02</span><strong>Nhận lịch học và tài liệu đi cùng</strong></article>
+      <article><span>03</span><strong>Vào đúng nhóm Zalo Thầy Vinh nhận link</strong></article>
+    </div>
+
+    <section class="section section-soft" id="noi-dung">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Nội dung chuỗi Zoom</p>
+          <h2>Ba trọng tâm để con tiến bộ đúng năng lực</h2>
+          <p>Không học dàn trải: xác định đúng điểm nghẽn, đúng phương pháp và đúng đích đến.</p>
+        </div>
+        <div class="learn-grid">
+          <article class="learn-card">
+            <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683cdfe3599e4a1eb6d738.png" alt="Học sinh tham gia hoạt động truyền cảm hứng học Toán" width="1280" height="960" loading="lazy" />
+            <div><span class="num">1</span><h3>Xác định đúng tầng năng lực</h3><p>Phân biệt con đang hổng kiến thức, thiếu kỹ năng trình bày hay đã vững cơ bản nhưng chưa vượt được bài vận dụng.</p></div>
+          </article>
+          <article class="learn-card">
+            <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d09e3599e06c0b6d745.png" alt="Thầy Vinh hướng dẫn học sinh tư duy Toán" width="1280" height="960" loading="lazy" />
+            <div><span class="num">2</span><h3>Biết cách xử lý bài lạ</h3><p>Dùng sơ đồ để kết nối dữ kiện, nhận diện cấu trúc và tìm hướng giải thay vì phụ thuộc vào bài mẫu.</p></div>
+          </article>
+          <article class="learn-card">
+            <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67663d6c469351da20525be9.jpeg" alt="Phụ huynh và học sinh tham gia chương trình cùng Thầy Vinh" width="1200" height="1200" loading="lazy" />
+            <div><span class="num">3</span><h3>Lộ trình từ nền tảng đến bứt phá</h3><p>Biết phần nào cần củng cố trước, khi nào chuyển sang nâng cao và cách đồng hành theo mục tiêu lớp chọn, thi chuyên.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="phu-hop">
+      <div class="wrap fit-grid">
+        <div class="photo-collage" aria-label="Hoạt động học tập thực tế">
+          <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683da0fb63bccdee6bfa82.jpeg" alt="Học sinh nhận thành tích trong chương trình" width="1200" height="1500" loading="lazy" />
+          <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/675e28266876bd09c0e0e64c.jpeg" alt="Học sinh tham gia hoạt động Toán" width="1200" height="900" loading="lazy" />
+          <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/675e2826ea029a94c6a2d5d7.jpeg" alt="Thầy Vinh giao lưu cùng học sinh" width="1200" height="900" loading="lazy" />
+        </div>
+        <div>
+          <p class="eyebrow">Chuỗi 3 buổi phù hợp nếu</p>
+          <h2>Dù con cần lấy lại nền tảng hay muốn vươn lên nhóm đầu</h2>
+          <ul class="check-list">
+            <li>Con đang hổng một số phần, học thiếu hệ thống hoặc chưa thật sự chắc kiến thức.</li>
+            <li>Con nắm kiến thức cơ bản nhưng gặp đề biến đổi hoặc bài lạ còn lúng túng.</li>
+            <li>Con muốn nâng điểm 8–9–10, rèn tư duy bài khó và vươn lên nhóm đầu.</li>
+            <li>Con hướng tới học sinh giỏi, lớp chọn hoặc trường chuyên nhưng chưa có lộ trình rõ ràng.</li>
+          </ul>
+          <button class="btn btn-primary js-open-register" type="button">Đăng ký cho con ngay</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cam-nhan">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Cảm nhận học sinh</p>
+          <h2>Học sinh thay đổi khi biết phân tích và học có hệ thống</h2>
+        </div>
+        <div class="proof-grid">
+          <article class="proof-card">
+            <video controls playsinline preload="metadata" src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/68bc12fa1ff6eac77c26faa2.mp4"></video>
+            <p>Con hiểu bài rõ hơn, chủ động phân tích và tự tin hơn khi gặp dạng bài mới.</p>
+          </article>
+          <article class="proof-card">
+            <video controls playsinline preload="metadata" src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/68bc12fa0f0b06bb7263664f.mp4"></video>
+            <p>Phương pháp dễ nhớ, biết phân tích đề thay vì học thuộc lời giải.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="dang-ky">
+      <div class="wrap final-grid">
+        <div>
+          <p class="eyebrow">Bước đầu tiên cho con</p>
+          <h2>Đăng ký trọn 3 buổi Zoom miễn phí cùng Thầy Vinh</h2>
+          <p id="final-event-label">Lịch bắt đầu sẽ được đồng bộ từ hệ thống Thầy Vinh. Điền 3 thông tin ngắn để nhận xác nhận và vào đúng nhóm Zalo của chương trình.</p>
+        </div>
+        <div class="final-actions">
+          <button class="btn btn-light js-open-register" type="button">Đăng ký miễn phí</button>
+          <aside class="trial-invite" aria-label="Đăng ký học thử lớp Toán kèm cặp">
+            <p>Ngoài chương trình miễn phí, Thầy Vinh có lớp Toán kèm cặp chuyên sâu. Nếu phụ huynh muốn cho con học thử, hãy bấm Đăng ký học thử.</p>
+            <button class="btn js-open-trial" type="button">Đăng ký học thử</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap faq">
+        <div class="section-head">
+          <h2>Câu hỏi thường gặp</h2>
+        </div>
+        <details>
+          <summary>Cả 3 buổi Zoom có thật sự miễn phí không?</summary>
+          <p>Có. Đăng ký này dành trọn 3 buổi Zoom miễn phí và không phát sinh thanh toán.</p>
+        </details>
+        <details>
+          <summary>Đăng ký xong tôi nhận link học ở đâu?</summary>
+          <p>Trang xác nhận dẫn cha mẹ vào đúng nhóm Zalo Thầy Vinh. Lịch và link Zoom của chuỗi 3 buổi được cập nhật trong nhóm đó.</p>
+        </details>
+        <details>
+          <summary>Con học khá, muốn thi chuyên hoặc lớp chọn có phù hợp không?</summary>
+          <p>Có. Chuỗi 3 buổi giúp con nhận diện điểm nghẽn ở bài vận dụng, bài lạ và định hướng lộ trình từ chắc nền tảng đến nâng cao theo mục tiêu của con.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© Thầy Vinh Toán • CLB Toán Sơ Đồ • Thông tin đăng ký chỉ dùng để xác nhận chuỗi 3 buổi Zoom và hỗ trợ phụ huynh.</div>
+  </footer>
+
+  <div class="sticky-cta">
+    <button class="btn btn-primary js-open-register" type="button">Đăng ký 3 buổi Zoom miễn phí</button>
+  </div>
+
+  <div class="modal" id="register-modal" data-open="false" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="register-title">
+      <button class="modal-close js-close-register" type="button" aria-label="Đóng">×</button>
+      <div class="modal-head">
+        <p class="eyebrow" id="register-eyebrow">Đăng ký trong khoảng 30 giây</p>
+        <h2 id="register-title">Đăng ký 3 buổi Zoom miễn phí</h2>
+        <p id="modal-event-label">Lịch bắt đầu đang được đồng bộ • Link Zoom được gửi trong đúng nhóm Zalo Thầy Vinh</p>
+      </div>
+
+      <form class="lead-form" id="lead-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="parent_name">Tên phụ huynh *</label>
+            <input id="parent_name" name="parent_name" autocomplete="name" required placeholder="Ví dụ: Nguyễn Thu Hà" />
+          </div>
+          <div class="field">
+            <label for="phone">Số điện thoại/Zalo *</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xxxxxxxx" />
+          </div>
+          <div class="field full">
+            <label for="email" id="email-label">Email nhận xác nhận *</label>
+            <input id="email" name="email" type="email" autocomplete="email" required placeholder="Email phụ huynh thường dùng" />
+          </div>
+        </div>
+
+        <section class="student-section" id="student-section" data-open="false" data-trial="true">
+          <div class="student-section-head">
+            <div>
+              <strong>Hồ sơ từng con đăng ký học thử</strong>
+              <small>Mỗi con được lưu thành một hồ sơ riêng. Cha mẹ có thể thêm nhiều con; hệ thống không gộp nội dung giữa các con.</small>
+            </div>
+            <button class="add-student-btn" id="add-student-btn" type="button">+ Thêm con</button>
+          </div>
+          <div class="student-list" id="student-list"></div>
+        </section>
+
+        <input type="hidden" name="offer_type" value="free" />
+
+        <input type="hidden" name="workshop_starts_at" />
+        <input type="hidden" name="workshop_label" />
+        <input type="hidden" name="utm_source" />
+        <input type="hidden" name="utm_medium" />
+        <input type="hidden" name="utm_campaign" />
+        <input type="hidden" name="utm_content" />
+        <input type="hidden" name="utm_term" />
+        <input type="hidden" name="gclid" />
+        <input type="hidden" name="fbclid" />
+        <input type="hidden" name="ttclid" />
+        <input type="hidden" name="referrer" />
+        <input type="hidden" name="landing_url" />
+
+        <p class="form-note" id="form-note">Bằng việc đăng ký, cha mẹ đồng ý nhận thông tin xác nhận, lịch 3 buổi Zoom và link đúng nhóm Zalo của chương trình.</p>
+        <button class="submit-btn" id="submit-btn" type="submit">Đăng ký 3 buổi Zoom miễn phí</button>
+        <div class="form-alert" id="form-alert" aria-live="polite"></div>
+      </form>
+
+      <section class="trial-success" id="trial-success" hidden aria-live="polite">
+        <h3>Đã nhận đăng ký học thử</h3>
+        <p id="trial-success-message"></p>
+        <button class="btn btn-primary js-close-register" type="button">Hoàn tất</button>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const CRM_LEAD_ENDPOINT = "https://crm.thayvinhtoan.vn/api/integrations/public/clb-toan-so-do-leads";
+      const LARK_GHL_LEAD_ENDPOINT = "https://twilight-cell-40d4.manhlife-com.workers.dev/lead";
+      const WORKSHOP_ENDPOINT = "/api/public-workshop-schedule";
+      const TRIAL_REGISTRATION_ENDPOINT = "/api/trial-registration";
+      const THANK_YOU_URL = "https://bimat.thayvinhtoan.vn/confirmation-page-5749-8076-4974-9341";
+
+      const modal = document.getElementById("register-modal");
+      const form = document.getElementById("lead-form");
+      const submitBtn = document.getElementById("submit-btn");
+      const alertBox = document.getElementById("form-alert");
+      const studentSection = document.getElementById("student-section");
+      const studentList = document.getElementById("student-list");
+      const addStudentBtn = document.getElementById("add-student-btn");
+      const trialSuccess = document.getElementById("trial-success");
+      let studentSerial = 0;
+      let formMode = "free";
+      let trialRequestId = "";
+      let lastFocused = null;
+      let workshop = null;
+      let workshopGroup = null;
+      let workshopSynchronized = false;
+      const CRM_REQUEST_TIMEOUT_MS = 9000;
+      const FALLBACK_REQUEST_TIMEOUT_MS = 6500;
+
+      function vietnamDateParts(date) {
+        return new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Ho_Chi_Minh",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23"
+        }).formatToParts(date).reduce((result, part) => {
+          if (part.type !== "literal") result[part.type] = part.value;
+          return result;
+        }, {});
+      }
+
+      function isRealZaloLink(url) {
+        return Boolean(url && /^https:\/\/zalo\.me\/g\/[a-zA-Z0-9_-]+/.test(url));
+      }
+
+      function applyWorkshop(next, group, synchronized) {
+        const dateNode = document.getElementById("workshop-date-label");
+        const modeNode = document.getElementById("workshop-mode-label");
+        const finalNode = document.getElementById("final-event-label");
+        const modalNode = document.getElementById("modal-event-label");
+        const hasVerifiedGroup = Boolean(group?.url && isRealZaloLink(group.url));
+        const hasVerifiedSchedule = Boolean(
+          next?.startsAt
+          && next?.startTime
+          && next?.dateLabel
+          && synchronized === true
+        );
+        workshopGroup = hasVerifiedGroup ? group : null;
+        workshopSynchronized = hasVerifiedSchedule;
+        if (!hasVerifiedSchedule) {
+          workshop = null;
+          const pendingLabel = "Lịch 3 buổi Zoom sẽ được cập nhật từ hệ thống Thầy Vinh";
+          if (dateNode) dateNode.textContent = pendingLabel;
+          if (modeNode) modeNode.textContent = hasVerifiedGroup
+            ? `Đúng nhóm Zalo hiện tại: ${workshopGroup.name || "Nhóm phụ huynh"} • Lịch Zoom đang chờ xác nhận`
+            : "Lịch và nhóm Zalo chưa được xác minh; hệ thống không hiển thị dữ liệu dự đoán";
+          if (finalNode) finalNode.textContent = hasVerifiedGroup
+            ? `${pendingLabel}. Sau khi đăng ký, cha mẹ có thể vào đúng nhóm Zalo hiện tại để nhận cập nhật.`
+            : `${pendingLabel}. Cha mẹ vẫn có thể để lại thông tin để nhận xác nhận khi lịch được công bố.`;
+          if (modalNode && formMode === "free") modalNode.textContent = hasVerifiedGroup
+            ? `${pendingLabel} • Sau đăng ký sẽ hiện đúng nhóm Zalo hiện tại`
+            : `${pendingLabel} • Không dùng lịch hoặc nhóm cũ`;
+          if (form) {
+            const startField = form.querySelector('[name="workshop_starts_at"]');
+            const labelField = form.querySelector('[name="workshop_label"]');
+            if (startField) startField.value = "";
+            if (labelField) labelField.value = pendingLabel;
+          }
+          return;
+        }
+        const safeNext = next;
+        workshop = {
+          startsAt: String(safeNext.startsAt),
+          weekdayLabel: String(safeNext.weekdayLabel || "Hội thảo"),
+          startTime: String(safeNext.startTime || "19:30"),
+          dateLabel: String(safeNext.dateLabel || "")
+        };
+        const label = `Buổi 1 bắt đầu lúc ${workshop.startTime}, ${workshop.weekdayLabel}, ngày ${workshop.dateLabel}`;
+        if (dateNode) dateNode.textContent = label;
+        if (modeNode) {
+          modeNode.textContent = workshopSynchronized
+            ? `Đúng nhóm Zalo: ${workshopGroup.name || "Nhóm phụ huynh"} • Lịch và nhóm đã đồng bộ`
+            : "Lịch và nhóm Zalo chưa đồng bộ; hệ thống không dùng nhầm nhóm khác";
+        }
+        if (finalNode) finalNode.textContent = `${label}. Điền 3 thông tin ngắn để nhận xác nhận và vào đúng nhóm Zalo của chuỗi 3 buổi.`;
+        if (modalNode && formMode === "free") modalNode.textContent = `${label} • Link Zoom của cả 3 buổi được gửi trong đúng nhóm Zalo`;
+        if (form) {
+          const startField = form.querySelector('[name="workshop_starts_at"]');
+          const labelField = form.querySelector('[name="workshop_label"]');
+          if (startField) startField.value = workshop.startsAt;
+          if (labelField) labelField.value = label;
+        }
+      }
+
+      async function loadWorkshop() {
+        applyWorkshop(null, null, false);
+        try {
+          const response = await fetch(WORKSHOP_ENDPOINT, { headers: { Accept: "application/json" }, cache: "no-store" });
+          const payload = await response.json();
+          const verifiedGroup = response.ok
+            && payload?.group
+            && isRealZaloLink(payload.group.url)
+            && payload?.fallback !== true
+            && payload?.source !== "workshop_fallback";
+          if (verifiedGroup) {
+            applyWorkshop(payload.workshop || null, payload.group, payload.synchronized === true);
+          } else {
+            applyWorkshop(null, null, false);
+          }
+        } catch {}
+      }
+
+      function createRequestId() {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+          const random = Math.floor(Math.random() * 16);
+          const value = character === "x" ? random : (random & 0x3) | 0x8;
+          return value.toString(16);
+        });
+      }
+
+      function setFormMode(mode) {
+        formMode = mode === "trial" ? "trial" : "free";
+        form.dataset.mode = formMode;
+        const trial = formMode === "trial";
+        const email = document.getElementById("email");
+        document.getElementById("register-eyebrow").textContent = trial
+          ? "Đăng ký học thử lớp Toán kèm cặp"
+          : "Đăng ký trong khoảng 30 giây";
+        document.getElementById("register-title").textContent = trial
+          ? "Đăng ký học thử cho con"
+          : "Đăng ký 3 buổi Zoom miễn phí";
+        document.getElementById("email-label").textContent = trial
+          ? "Email phụ huynh (không bắt buộc)"
+          : "Email nhận xác nhận *";
+        email.required = !trial;
+        document.getElementById("form-note").textContent = trial
+          ? "Thông tin này chỉ dùng để tiếp nhận yêu cầu học thử và liên hệ tư vấn; chưa tạo đơn hàng, thanh toán, lịch học, suất học hay quyền học."
+          : "Bằng việc đăng ký, cha mẹ đồng ý nhận thông tin xác nhận, lịch 3 buổi Zoom và link đúng nhóm Zalo của chương trình.";
+        if (trial) {
+          document.getElementById("modal-event-label").textContent = "Cha mẹ điền riêng thông tin của từng con để đội ngũ Thầy Vinh hiểu đúng nhu cầu.";
+          if (!studentList.children.length) addStudent(false);
+        } else {
+          applyWorkshop(workshop, workshopGroup, workshopSynchronized);
+        }
+        syncStudentSectionVisibility();
+        updateSubmitLabel();
+      }
+
+      function openModal(event, mode = "free") {
+        if (event) event.preventDefault();
+        lastFocused = document.activeElement;
+        setFormMode(mode);
+        form.hidden = false;
+        trialSuccess.hidden = true;
+        alertBox.dataset.show = "false";
+        modal.dataset.open = "true";
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        fillTracking();
+        setTimeout(() => document.getElementById("parent_name")?.focus(), 80);
+      }
+
+      function closeModal(event) {
+        if (event) event.preventDefault();
+        modal.dataset.open = "false";
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        if (lastFocused && typeof lastFocused.focus === "function") setTimeout(() => lastFocused.focus(), 40);
+      }
+
+      function showAlert(type, message) {
+        alertBox.className = `form-alert ${type}`;
+        alertBox.dataset.show = "true";
+        alertBox.textContent = String(message || "");
+      }
+
+      function normalizePhone(value) {
+        const digits = String(value || "").replace(/\D/g, "");
+        if (/^84\d{9}$/.test(digits)) return "0" + digits.slice(2);
+        return digits;
+      }
+
+      function studentCardHtml(studentId) {
+        return `
+          <article class="student-card" data-student-id="${studentId}">
+            <div class="student-card-head">
+              <strong data-student-title>Con 1</strong>
+              <button class="remove-student-btn" data-remove-student type="button">Xóa con này</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Họ tên con *</label>
+                <input data-student-field="full_name" autocomplete="off" maxlength="160" required placeholder="Ví dụ: Nguyễn Minh An" />
+              </div>
+              <div class="field">
+                <label>Lớp hoặc năm sinh *</label>
+                <input data-student-field="class_or_birth_year" maxlength="80" required placeholder="Ví dụ: Lớp 7 hoặc sinh năm 2013" />
+              </div>
+              <div class="trial-detail-fields">
+                <div class="field">
+                  <label>Mục tiêu *</label>
+                  <textarea data-student-field="goal" maxlength="1500" required placeholder="Ví dụ: chắc nền tảng, đạt 9+, thi HSG, lớp chọn hoặc trường chuyên"></textarea>
+                </div>
+                <div class="field">
+                  <label>Vấn đề / ghi chú về con *</label>
+                  <textarea data-student-field="child_note" maxlength="2000" required placeholder="Ví dụ: hổng kiến thức, thiếu cẩn thận hoặc chưa xử lý tốt bài lạ, bài khó"></textarea>
+                </div>
+                <div class="field full">
+                  <label>Ghi chú về học lực *</label>
+                  <textarea data-student-field="academic_note" maxlength="2000" required placeholder="Ví dụ: điểm gần đây, phần kiến thức con đang chắc hoặc còn yếu"></textarea>
+                </div>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function addStudent(shouldFocus = true) {
+        studentSerial += 1;
+        const studentId = `child_${studentSerial}`;
+        studentList.insertAdjacentHTML("beforeend", studentCardHtml(studentId));
+        refreshStudentCards();
+        syncStudentSectionVisibility();
+        if (shouldFocus) studentList.lastElementChild?.querySelector('[data-student-field="full_name"]')?.focus();
+      }
+
+      function refreshStudentCards() {
+        const cards = [...studentList.querySelectorAll(".student-card")];
+        cards.forEach((card, index) => {
+          const title = card.querySelector("[data-student-title]");
+          if (title) title.textContent = `Con ${index + 1}`;
+        });
+        addStudentBtn.disabled = false;
+        addStudentBtn.textContent = `+ Thêm con thứ ${cards.length + 1}`;
+      }
+
+      function selectedOffer() {
+        return "free";
+      }
+
+      function needsStudentProfiles() {
+        return formMode === "trial";
+      }
+
+      function syncStudentSectionVisibility() {
+        studentSection.dataset.open = needsStudentProfiles() ? "true" : "false";
+        studentSection.querySelectorAll("input, textarea, select").forEach((field) => {
+          field.disabled = !needsStudentProfiles();
+        });
+      }
+
+      function collectStudentProfiles() {
+        if (!needsStudentProfiles()) return [];
+        return [...studentList.querySelectorAll(".student-card")].map((card, index) => {
+          const read = (field) => String(card.querySelector(`[data-student-field="${field}"]`)?.value || "").trim();
+          return {
+            ordinal: index + 1,
+            full_name: read("full_name"),
+            class_or_birth_year: read("class_or_birth_year"),
+            goal: read("goal"),
+            child_note: read("child_note"),
+            academic_note: read("academic_note")
+          };
+        });
+      }
+
+      function updateSubmitLabel() {
+        submitBtn.textContent = formMode === "trial"
+          ? "Gửi đăng ký học thử"
+          : "Đăng ký 3 buổi Zoom miễn phí";
+        syncStudentSectionVisibility();
+      }
+
+      function getTracking() {
+        const query = new URLSearchParams(location.search);
+        const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid", "ttclid"];
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem("clbToanTracking") || "{}"); } catch {}
+        const result = {};
+        keys.forEach((key) => result[key] = query.get(key) || saved[key] || "");
+        result.referrer = saved.referrer || document.referrer || "";
+        result.landing_url = location.href;
+        try { localStorage.setItem("clbToanTracking", JSON.stringify({ ...saved, ...result })); } catch {}
+        return result;
+      }
+
+      function fillTracking() {
+        const values = getTracking();
+        Object.entries(values).forEach(([key, value]) => {
+          const field = form.querySelector(`[name="${key}"]`);
+          if (field) field.value = value || "";
+        });
+        applyWorkshop(workshop, workshopGroup, workshopSynchronized);
+      }
+
+      async function postJson(url, payload, label, timeoutMs = CRM_REQUEST_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+        let response;
+        try {
+          response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            signal: controller.signal
+          });
+        } catch (error) {
+          const requestError = new Error(
+            error?.name === "AbortError"
+              ? `${label} đang phản hồi chậm. Thông tin vẫn còn trong form, cha mẹ không cần nhập lại.`
+              : `${label} đang kết nối lại. Thông tin vẫn còn trong form, cha mẹ không cần nhập lại.`
+          );
+          requestError.retryable = true;
+          throw requestError;
+        } finally {
+          window.clearTimeout(timeout);
+        }
+        const text = await response.text();
+        let result = {};
+        try { result = text ? JSON.parse(text) : {}; } catch { result = { raw: text }; }
+        const isHtmlResponse = /<(?:!doctype|html|body|head)\b/i.test(text);
+        if (!response.ok || isHtmlResponse || result.error || result.ok === false) {
+          const rawMessage = String(result.message || result.error || result.raw || "");
+          const retryable = response.status >= 500
+            || response.status === 408
+            || response.status === 429
+            || /(?:522|connection timed out|cloudflare|fetch failed|timeout)/i.test(rawMessage);
+          const error = new Error(
+            retryable
+              ? "Hệ thống đang kết nối lại máy chủ. Đăng ký của cha mẹ chưa bị mất, vui lòng giữ nguyên màn hình."
+              : (rawMessage && !/<(?:!doctype|html|body|head)\b/i.test(rawMessage)
+                ? rawMessage.slice(0, 240)
+                : `${label} chưa nhận được thông tin.`)
+          );
+          error.retryable = retryable;
+          throw error;
+        }
+        return result;
+      }
+
+      async function postJsonWithRetry(url, payload, label, attempts = 1, timeoutMs = CRM_REQUEST_TIMEOUT_MS) {
+        let lastError = null;
+        for (let attempt = 1; attempt <= attempts; attempt += 1) {
+          try {
+            return await postJson(url, payload, label, timeoutMs);
+          } catch (error) {
+            lastError = error;
+            if (!error?.retryable || attempt === attempts) throw error;
+            showAlert("error", `Máy chủ đang kết nối lại. Hệ thống tự thử lại lần ${attempt + 1}/${attempts}...`);
+            await new Promise((resolve) => window.setTimeout(resolve, attempt * 1500));
+          }
+        }
+        throw lastError;
+      }
+
+      function channelRequest(channel, url, payload, label, timeoutMs) {
+        return postJsonWithRetry(url, payload, label, 1, timeoutMs).then(
+          (result) => ({ channel, error: null, result }),
+          (error) => ({ channel, error, result: null })
+        );
+      }
+
+      function firstSuccessful(channelPromises) {
+        return new Promise((resolve, reject) => {
+          let pending = channelPromises.length;
+          const errors = [];
+          channelPromises.forEach((promise) => {
+            promise.then((outcome) => {
+              if (!outcome.error) {
+                resolve(outcome);
+                return;
+              }
+              errors.push(outcome.error);
+              pending -= 1;
+              if (pending === 0) reject(errors[0] || new Error("Chưa lưu được đăng ký."));
+            });
+          });
+        });
+      }
+
+      function buildPayload() {
+        const data = Object.fromEntries(new FormData(form).entries());
+        const phone = normalizePhone(data.phone);
+        const offer = "free";
+        const trialInterest = false;
+        const students = [];
+        const selectedStudentId = "";
+        const primaryStudent = students.find((student) => student.client_student_id === selectedStudentId) || students[0] || {};
+        const identity = {};
+        const coachingChoice = "Đăng ký chuỗi 3 buổi Zoom miễn phí";
+        return {
+          ...data,
+          ...identity,
+          offer_type: offer,
+          checkout_mode: "free",
+          trial_interest: trialInterest,
+          trial_opt_in: false,
+          trial_students: [],
+          students,
+          student_profiles: students,
+          student_count: students.length,
+          selected_student_client_id: selectedStudentId,
+          primary_student_client_id: selectedStudentId,
+          phone,
+          parent_phone: phone,
+          parent_email: data.email,
+          student_name: primaryStudent.student_name || "",
+          student_grade: primaryStudent.student_class || "",
+          student_grade_select: primaryStudent.student_class || "",
+          student_grade_text: primaryStudent.student_class || "",
+          student_birth_year: primaryStudent.birth_year || "",
+          student_status: primaryStudent.student_status || "",
+          math_goal: primaryStudent.math_goal || "",
+          math_difficulty: primaryStudent.math_difficulty || "",
+          coaching_choice: coachingChoice,
+          coaching_choice_select: coachingChoice,
+          status: trialInterest ? "1.8 🆓 Đăng ký học thử" : "1.2 🎁 Đăng ký nhận quà",
+          status_select: trialInterest ? "1.8 🆓 Đăng ký học thử" : "1.2 🎁 Đăng ký nhận quà",
+          course_plan: "",
+          source: "Landing CLB Toán Sơ Đồ",
+          source_key: "clb_toan_so_do",
+          form_name: "CLB Toán Sơ Đồ - 3 buổi Zoom miễn phí",
+          form_version: "v46_three_free_zoom_verified_schedule_only",
+          event_name: "clb_toan_so_do_lead_submitted",
+          lark_table: "CRM Tổng",
+          sync_targets: ["lark", "ghl", "crm"],
+          tags: [
+            "CLB_TOAN_SO_DO_LEAD",
+            "FREE_WORKSHOP",
+            trialInterest ? "TRIAL_INTEREST" : "NO_TRIAL",
+            students.length > 1 ? "MULTI_STUDENT" : "SINGLE_OR_NO_STUDENT"
+          ]
+        };
+      }
+
+      function trialRequestKey() {
+        if (trialRequestId) return trialRequestId;
+        try { trialRequestId = sessionStorage.getItem("bimat:trial-request:v1") || ""; } catch {}
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(trialRequestId)) {
+          trialRequestId = createRequestId();
+          try { sessionStorage.setItem("bimat:trial-request:v1", trialRequestId); } catch {}
+        }
+        return trialRequestId;
+      }
+
+      function buildTrialPayload() {
+        const data = Object.fromEntries(new FormData(form).entries());
+        return {
+          request_id: trialRequestKey(),
+          source_key: "bimat_math_trial",
+          parent: {
+            full_name: String(data.parent_name || "").trim(),
+            phone: normalizePhone(data.phone),
+            email: String(data.email || "").trim().toLowerCase()
+          },
+          children: collectStudentProfiles(),
+          tracking: getTracking()
+        };
+      }
+
+      function thankYouUrl() {
+        const url = new URL(THANK_YOU_URL);
+        ["utm_source", "utm_medium", "utm_campaign", "fbclid"].forEach((key) => {
+          const value = new URLSearchParams(location.search).get(key);
+          if (value) url.searchParams.set(key, value);
+        });
+        return url.toString();
+      }
+
+      function rememberSuccessfulRegistration(payload) {
+        try {
+          sessionStorage.setItem("bimat:free-registration:v1", JSON.stringify({
+            parent_name: String(payload.parent_name || "").trim(),
+            phone: String(payload.phone || "").trim(),
+            email: String(payload.email || "").trim().toLowerCase(),
+            registered_at: Date.now()
+          }));
+          sessionStorage.removeItem("bimat:video-checkout:v1");
+        } catch {}
+      }
+
+      async function trackRegistration(payload) {
+        if (typeof window.fbq !== "function") return;
+        try {
+          window.fbq("track", "CompleteRegistration", {
+            content_name: "3 buổi Zoom CLB Toán Sơ Đồ miễn phí",
+            content_category: "Three free Zoom sessions",
+            status: "free",
+            value: 0,
+            currency: "VND"
+          });
+        } catch {}
+      }
+
+      async function handleSubmit(event) {
+        event.preventDefault();
+        if (form.dataset.submitting === "true") return;
+        fillTracking();
+        syncStudentSectionVisibility();
+        alertBox.dataset.show = "false";
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        const payload = formMode === "trial" ? buildTrialPayload() : buildPayload();
+        const phone = formMode === "trial" ? payload.parent.phone : payload.phone;
+        if (!/^0(3|5|7|8|9)\d{8}$/.test(phone)) {
+          showAlert("error", "Số điện thoại chưa đúng. Cha mẹ vui lòng nhập số di động Việt Nam gồm 10 số.");
+          return;
+        }
+        if (formMode === "trial") {
+          const payloadBytes = new TextEncoder().encode(JSON.stringify(payload)).byteLength;
+          if (payloadBytes > 240 * 1024) {
+            showAlert("error", "Thông tin đăng ký quá dài. Cha mẹ vui lòng rút gọn phần ghi chú rồi gửi lại.");
+            return;
+          }
+        }
+        form.dataset.submitting = "true";
+        submitBtn.disabled = true;
+        submitBtn.textContent = formMode === "trial" ? "Đang gửi yêu cầu..." : "Đang giữ chỗ...";
+        showAlert("progress", formMode === "trial"
+          ? "Đang lưu riêng hồ sơ từng con. Cha mẹ vui lòng chờ trong giây lát..."
+          : "Đang lưu đăng ký. Cha mẹ vui lòng chờ trong giây lát...");
+        let completed = false;
+        try {
+          if (formMode === "trial") {
+            const result = await postJsonWithRetry(
+              TRIAL_REGISTRATION_ENDPOINT,
+              payload,
+              "Hệ thống đăng ký học thử",
+              2,
+              12_000
+            );
+            completed = true;
+            form.hidden = true;
+            trialSuccess.hidden = false;
+            document.getElementById("trial-success-message").textContent =
+              `Đã nhận ${Number(result.childCount || payload.children.length)} hồ sơ con để đội ngũ Thầy Vinh liên hệ tư vấn. ` +
+              "Đây chưa phải đơn hàng hoặc xác nhận thanh toán; hệ thống chưa tạo lịch học, suất học hay quyền học.";
+            try { sessionStorage.removeItem("bimat:trial-request:v1"); } catch {}
+            trialRequestId = "";
+            form.dataset.submitting = "false";
+            submitBtn.disabled = false;
+            trialSuccess.querySelector("button")?.focus();
+            return;
+          }
+          const crmSyncPromise = channelRequest(
+            "crm",
+            CRM_LEAD_ENDPOINT,
+            payload,
+            "CRM",
+            CRM_REQUEST_TIMEOUT_MS
+          );
+          const larkSyncPromise = channelRequest(
+            "lark",
+            LARK_GHL_LEAD_ENDPOINT,
+            payload,
+            "Hệ thống dự phòng",
+            FALLBACK_REQUEST_TIMEOUT_MS
+          );
+          void trackRegistration(payload);
+
+          const saved = await firstSuccessful([crmSyncPromise, larkSyncPromise]);
+          completed = true;
+          rememberSuccessfulRegistration(payload);
+          showAlert("success", saved.channel === "lark"
+            ? "Đã nhận đăng ký qua hệ thống dự phòng. Đang mở trang xác nhận và nhóm Zalo..."
+            : (payload.trial_interest
+              ? `Đã giữ chỗ và lưu riêng ${payload.student_count} hồ sơ học sinh. Đang mở nhóm Zalo...`
+              : "Đã đăng ký 3 buổi Zoom thành công. Đang mở trang xác nhận và đúng nhóm Zalo..."));
+          window.setTimeout(() => { location.href = thankYouUrl(); }, 180);
+        } catch (error) {
+          const message = error?.message || "Máy chủ đang phản hồi chậm.";
+          showAlert(
+            "error",
+            `${message} Cha mẹ vui lòng bấm đăng ký lại sau vài giây; toàn bộ thông tin vẫn còn nguyên.`
+          );
+        } finally {
+          if (!completed) {
+            form.dataset.submitting = "false";
+            submitBtn.disabled = false;
+            updateSubmitLabel();
+          }
+        }
+      }
+
+      async function copyValue(value, button) {
+        try {
+          await navigator.clipboard.writeText(String(value || ""));
+          const original = button.textContent;
+          button.textContent = "Đã sao chép";
+          window.setTimeout(() => button.textContent = original, 1200);
+        } catch {
+          window.prompt("Sao chép nội dung:", String(value || ""));
+        }
+      }
+
+      document.addEventListener("click", (event) => {
+        const openTrial = event.target.closest(".js-open-trial");
+        if (openTrial) {
+          openModal({ ...event, currentTarget: openTrial, preventDefault: () => event.preventDefault() }, "trial");
+          return;
+        }
+        const open = event.target.closest(".js-open-register");
+        if (open) {
+          openModal({ ...event, currentTarget: open, preventDefault: () => event.preventDefault() }, "free");
+          return;
+        }
+        if (event.target.closest(".js-close-register") || event.target === modal) {
+          closeModal(event);
+          return;
+        }
+        const copy = event.target.closest("[data-copy-value]");
+        if (copy) copyValue(copy.dataset.copyValue, copy);
+        if (event.target.closest("#add-student-btn")) {
+          addStudent();
+          return;
+        }
+        const removeStudent = event.target.closest("[data-remove-student]");
+        if (removeStudent) {
+          removeStudent.closest(".student-card")?.remove();
+          refreshStudentCards();
+          syncStudentSectionVisibility();
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.dataset.open === "true") closeModal(event);
+      });
+      form.addEventListener("submit", handleSubmit);
+      loadWorkshop();
+      fillTracking();
+      updateSubmitLabel();
+    })();
+  </script>
+</body>
+</html>
