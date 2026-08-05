@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+const baseline = JSON.parse(readFileSync(new URL("./release-baseline.json", import.meta.url), "utf8"));
+const run = (command, args, options = {}) => {
+  const output = execFileSync(command, args, {
+    cwd: new URL(".", import.meta.url),
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+    ...options,
+  });
+  return typeof output === "string" ? output.trim() : "";
+};
+
+assert.equal(run("git", ["status", "--porcelain"]), "", "Refusing to deploy a dirty Bí Mật candidate");
+const aliasBefore = JSON.parse(run("vercel", ["inspect", baseline.productionAlias, "--json"]));
+assert.equal(aliasBefore.id, baseline.baselineDeploymentId, "Production alias changed from the pinned Bí Mật baseline");
+assert.equal(aliasBefore.readyState, "READY");
+run("node", ["qa-contract.mjs"], { stdio: ["ignore", "inherit", "inherit"] });
+
+const sourceCommit = run("git", ["rev-parse", "HEAD"]);
+const deployment = JSON.parse(run("vercel", [
+  "deploy",
+  "--target=production",
+  "--skip-domain",
+  "--yes",
+  "--format=json",
+  "--meta", `releaseScope=bimat-thankyou-cta-duplicate`,
+  "--meta", `baselineDeploymentId=${baseline.baselineDeploymentId}`,
+  "--meta", `sourceCommit=${sourceCommit}`,
+]));
+
+assert.ok(deployment.id && deployment.url, "Vercel did not return a candidate deployment identity");
+const aliasAfter = JSON.parse(run("vercel", ["inspect", baseline.productionAlias, "--json"]));
+assert.equal(aliasAfter.id, baseline.baselineDeploymentId, "Candidate deployment unexpectedly changed the production alias");
+
+console.log(JSON.stringify({
+  candidateDeploymentId: deployment.id,
+  candidateUrl: deployment.url.startsWith("http") ? deployment.url : `https://${deployment.url}`,
+  productionAliasStillPinnedTo: aliasAfter.id,
+  sourceCommit,
+}, null, 2));

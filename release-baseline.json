@@ -1,0 +1,8 @@
+{
+  "project": "deploy-static",
+  "projectId": "prj_DZezJ6gZSAa5bDKh9gjwmuM9Dugr",
+  "productionAlias": "bimat.thayvinhtoan.vn",
+  "baselineDeploymentId": "dpl_5K5eb7qTdUfCbEa1qsTUzrAY5w5h",
+  "baselineThankYouSha256": "4c6c6db63debdcb056d42b91de7facf47b5619dc50b4c1486abc7faca11fe69e",
+  "promotionPolicy": "candidate-only until contract, desktop, 390px, Scheduler, exact-product and idempotency gates pass"
+}
