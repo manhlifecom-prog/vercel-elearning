@@ -321,22 +321,9 @@
     .visual {
       position: relative;
       min-height: 390px;
-      background: linear-gradient(180deg, #eef8f1, #d8eadf);
+      background: linear-gradient(180deg, #dce8ff, #bcd0ff);
     }
-    .visual > img { width: 100%; height: 100%; padding: 14px; object-fit: contain; object-position: center 26%; }
-    .group-avatar-fallback {
-      display: grid;
-      place-items: center;
-      width: 100%;
-      height: 100%;
-      padding: 28px;
-      color: #fff;
-      background: linear-gradient(145deg, #0b6a42, #063f2b);
-      text-align: center;
-      font-size: 1.65rem;
-      font-weight: 950;
-      line-height: 1.2;
-    }
+    .visual img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 24%; }
     .teacher-note {
       position: absolute;
       right: 18px;
@@ -393,7 +380,6 @@
       .success-card { grid-template-columns: 1fr; border-radius: 24px; }
       .copy { padding: 26px 22px 24px; }
       .visual { min-height: 0; height: 230px; }
-      .visual > img { padding: 9px; }
       .hero-decision-cluster .actions { grid-template-columns: 1fr; }
       .teacher-note { right: 12px; bottom: 12px; left: 12px; }
       .learning-section { margin-top: 18px; padding: 20px 16px; border-radius: 22px; }
@@ -455,9 +441,8 @@
         </div>
 
         <div class="visual">
-          <img id="group-avatar" src="/assets/clb-toan-so-do-avatar.jpg" alt="Logo chính thức CLB Toán Sơ Đồ" width="1024" height="1024" />
-          <div class="group-avatar-fallback" id="group-avatar-fallback" hidden>CLB Toán<br />Sơ Đồ</div>
-          <div class="teacher-note"><strong id="group-identity-name">CLB Toán Sơ Đồ</strong><span id="group-identity-meta">Nhận diện chính thức của chương trình.</span></div>
+          <img src="https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png" alt="Thầy Lã Quang Vinh" width="720" height="960" />
+          <div class="teacher-note"><strong>Thầy Lã Quang Vinh</strong>Đồng hành giúp con hiểu Toán từ gốc và học có phương pháp.</div>
         </div>
       </section>
 
@@ -628,8 +613,6 @@
     const heroLearnMore = document.getElementById("hero-learn-more");
     const brandAvatar = document.getElementById("brand-avatar");
     const brandAvatarFallback = document.getElementById("brand-avatar-fallback");
-    const groupAvatar = document.getElementById("group-avatar");
-    const groupAvatarFallback = document.getElementById("group-avatar-fallback");
     const videoBuyButtons = Array.from(document.querySelectorAll(".js-video-buy-button"));
     const videoCheckoutPanel = document.getElementById("video-checkout-panel");
     const videoCheckoutMessage = document.getElementById("video-checkout-message");
@@ -663,21 +646,9 @@
       return /^\d+\.\s*CLB Toán Sơ Đồ\s*-\s*Thầy Vinh$/iu.test(String(name || "").trim());
     }
 
-    function showGroupAvatarFallback() {
+    function showBrandAvatarFallback() {
       brandAvatar.hidden = true;
       brandAvatarFallback.hidden = false;
-      groupAvatar.hidden = true;
-      groupAvatarFallback.hidden = false;
-    }
-
-    function applyGroupIdentity(group) {
-      const canonicalName = isCanonicalMathClubGroupName(group?.name)
-        ? String(group.name).trim()
-        : "CLB Toán Sơ Đồ";
-      document.getElementById("group-identity-name").textContent = canonicalName;
-      document.getElementById("group-identity-meta").textContent = isCanonicalMathClubGroupName(group?.name)
-        ? "Nhóm hiện hành được chọn từ Scheduler."
-        : "Nhận diện chính thức của chương trình.";
     }
 
     function showToast(message) {
@@ -983,16 +954,11 @@
         : safeGroup
           ? `${safeGroup.name || "Nhóm Zalo phụ huynh"} • Nhóm hiện tại đã xác minh; lịch Zoom đang chờ cập nhật`
           : "Chưa có lịch và nhóm Zalo đã xác minh để hiển thị";
-      applyGroupIdentity(safeGroup);
       if (safeGroup) applyZaloGroup(safeGroup.url, safeGroup.name);
     }
 
-    brandAvatar.addEventListener("error", showGroupAvatarFallback, { once: true });
-    groupAvatar.addEventListener("error", showGroupAvatarFallback, { once: true });
-    if (
-      (brandAvatar.complete && brandAvatar.naturalWidth === 0)
-      || (groupAvatar.complete && groupAvatar.naturalWidth === 0)
-    ) showGroupAvatarFallback();
+    brandAvatar.addEventListener("error", showBrandAvatarFallback, { once: true });
+    if (brandAvatar.complete && brandAvatar.naturalWidth === 0) showBrandAvatarFallback();
     heroLearnMore.addEventListener("click", (event) => {
       event.preventDefault();
       const target = document.getElementById("video-course-details");

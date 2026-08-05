@@ -116,10 +116,15 @@ async function verifyViewport(viewport) {
     "https://zalo.me/g/qaCurrentScheduler123",
   ]);
   assert.equal(await page.locator(".hero-decision-cluster .js-zalo-link").textContent(), "Vào nhóm Zalo");
-  assert.equal(await page.locator("#group-avatar").getAttribute("src"), "/assets/clb-toan-so-do-avatar.jpg");
-  assert.equal(await page.locator("#group-avatar").isVisible(), true);
-  assert.equal(await page.locator("#group-avatar-fallback").isHidden(), true);
-  assert.equal(await page.locator("#group-identity-name").textContent(), "02. CLB Toán Sơ Đồ - Thầy Vinh");
+  assert.equal(await page.locator("#brand-avatar").getAttribute("src"), "/assets/clb-toan-so-do-avatar.jpg");
+  assert.equal(await page.locator("#brand-avatar").isVisible(), true);
+  assert.equal(await page.locator("#brand-avatar-fallback").isHidden(), true);
+  const teacherPortrait = page.locator(".success-card .visual > img");
+  assert.equal(await teacherPortrait.getAttribute("src"), "https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png");
+  assert.equal(await teacherPortrait.getAttribute("alt"), "Thầy Lã Quang Vinh");
+  assert.equal(await teacherPortrait.isVisible(), true);
+  assert.equal(await teacherPortrait.evaluate((image) => image.complete && image.naturalWidth > 0), true);
+  assert.equal(await page.locator(".success-card #group-avatar, .success-card #group-avatar-fallback").count(), 0);
   await page.locator("#zalo-next").waitFor({ state: "visible" });
   const freeZaloQr = await page.locator("#zalo-qr").getAttribute("src");
   assert.match(freeZaloQr || "", /data=https%3A%2F%2Fzalo\.me%2Fg%2FqaCurrentScheduler123$/);
@@ -151,8 +156,8 @@ async function verifyViewport(viewport) {
   assert.equal(geometry.bottomAfterDetails, true);
   assert.equal(geometry.clustersInsideViewport, true);
   assert.equal(geometry.learningBelowSuccess, true, "Optional learning section must begin below confirmation card");
-  assert.equal(geometry.visualInsideSuccess, true, "Canonical CLB avatar must stay inside compact upper confirmation card");
-  assert.equal(geometry.visualHeight <= (viewport.width >= 1000 ? 480 : 250), true, `CLB avatar area is too tall at ${viewport.width}px`);
+  assert.equal(geometry.visualInsideSuccess, true, "Teacher portrait must stay inside compact upper confirmation card");
+  assert.equal(geometry.visualHeight <= (viewport.width >= 1000 ? 480 : 250), true, `Teacher portrait area is too tall at ${viewport.width}px`);
   assert.equal(geometry.heroDecisionAboveFold, true, `Hero decisions must be above the fold at ${viewport.width}px`);
 
   await page.locator("#hero-learn-more").click();
@@ -225,11 +230,12 @@ async function verifyCanonicalAvatarFallback() {
     body: JSON.stringify({ ok: true, source: "zalo_scheduler", fallback: false, synchronized: false, workshop: null, group: null }),
   }));
   await page.goto(confirmationUrl, { waitUntil: "networkidle" });
-  assert.equal(await page.locator("#group-avatar").isHidden(), true);
-  assert.equal(await page.locator("#group-avatar-fallback").isVisible(), true);
-  assert.equal(await page.locator("#group-avatar-fallback").textContent(), "CLB ToánSơ Đồ");
   assert.equal(await page.locator("#brand-avatar").isHidden(), true);
   assert.equal(await page.locator("#brand-avatar-fallback").isVisible(), true);
+  const teacherPortrait = page.locator(".success-card .visual > img");
+  assert.equal(await teacherPortrait.getAttribute("src"), "https://assets.cdn.filesafe.space/Pviksab6nabv4MOTIApM/media/67683d0e46935195395443f5.png");
+  assert.equal(await teacherPortrait.getAttribute("alt"), "Thầy Lã Quang Vinh");
+  assert.equal(await teacherPortrait.isVisible(), true);
   await page.close();
 }
 
@@ -238,7 +244,7 @@ try {
   await verifyViewport({ width: 390, height: 844 });
   await verifySchedulerFailClosed();
   await verifyCanonicalAvatarFallback();
-  console.log("PASS Bí Mật Thank You browser QA: above-fold decisions, canonical CLB avatar, Scheduler fail-closed, desktop + 390px");
+  console.log("PASS Bí Mật Thank You browser QA: CLB logo-only branding, preserved teacher portrait, above-fold decisions, Scheduler fail-closed, desktop + 390px");
 } finally {
   await browser.close();
 }

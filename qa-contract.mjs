@@ -26,8 +26,10 @@ assert.match(successCardMarkup, /id="hero-learn-more" href="#video-course-detail
 assert.match(successCardMarkup, /class="btn btn-primary js-zalo-link" data-zalo-label="Vào nhóm Zalo" aria-disabled="true">Vào nhóm Zalo<\/a>/);
 assert.equal((successCardMarkup.match(/class="btn /g) || []).length, 2, "Hero must expose exactly two decisions");
 assert.doesNotMatch(successCardMarkup, /js-video-buy-button|fetch\("\/api\/video-checkout"/);
-assert.match(successCardMarkup, /src="\/assets\/clb-toan-so-do-avatar\.jpg" alt="Logo chính thức CLB Toán Sơ Đồ"/);
-assert.doesNotMatch(successCardMarkup, /67683d0e46935195395443f5|Thầy Lã Quang Vinh/);
+assert.match(confirmationMarkup, /id="brand-avatar" src="\/assets\/clb-toan-so-do-avatar\.jpg"/);
+assert.match(successCardMarkup, /src="https:\/\/assets\.cdn\.filesafe\.space\/Pviksab6nabv4MOTIApM\/media\/67683d0e46935195395443f5\.png" alt="Thầy Lã Quang Vinh"/);
+assert.match(successCardMarkup, /<div class="teacher-note"><strong>Thầy Lã Quang Vinh<\/strong>Đồng hành giúp con hiểu Toán từ gốc và học có phương pháp\.<\/div>/);
+assert.doesNotMatch(successCardMarkup, /\/assets\/clb-toan-so-do-avatar\.jpg|group-avatar|group-avatar-fallback/);
 assert.match(learningSectionMarkup, /Lựa chọn học thêm · Không bắt buộc/);
 assert.match(learningSectionMarkup, /class="video-offer"/);
 assert.match(learningSectionMarkup, /id="video-checkout-panel"/);
