@@ -1,0 +1,11 @@
+{
+  "candidateDeploymentId": "dpl_GYHk5UkkhFjAQcJMvoV85ogcJrzE",
+  "candidateUrl": "https://deploy-static-qwozk7426-manhlifecom-7622s-projects.vercel.app",
+  "productionAliasStillPinnedTo": "dpl_EwEv1dtgawmrZSyUpY3TRKbiprPx",
+  "sourceCommit": "12d3717",
+  "browserQa": "passed",
+  "browserQaViewports": [
+    "1440x1000",
+    "390x844"
+  ]
+}
