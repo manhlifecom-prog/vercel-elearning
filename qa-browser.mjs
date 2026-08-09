@@ -322,6 +322,80 @@ async function verifySchedulerSelectedFlexibleWorkshop() {
   await page.close();
 }
 
+async function verifyImmediateWorkshopContextSurvivesTransientRefresh() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const cachedPayload = {
+    storedAt: Date.now(),
+    source: "zalo_scheduler",
+    fallback: false,
+    synchronized: true,
+    workshop: {
+      startsAt: "2026-08-11T19:30:00+07:00",
+      startTime: "19:30",
+      weekdayLabel: "Thứ Ba",
+      dateLabel: "11/08/2026",
+    },
+    group: {
+      id: "cached-current-group",
+      name: "02. CLB Toán Sơ Đồ - Thầy Vinh",
+      url: "https://zalo.me/g/cachedCurrent123",
+    },
+  };
+  await page.addInitScript((payload) => {
+    sessionStorage.setItem("bimat:workshop-context:v1", JSON.stringify(payload));
+  }, cachedPayload);
+  await page.route("**/api/integrations/public/math-coaching-quote", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({ quote: null, videoBenefits: null }),
+  }));
+  let scheduleCalls = 0;
+  await page.route("**/api/public-workshop-schedule", async (route) => {
+    scheduleCalls += 1;
+    if (scheduleCalls < 3) {
+      await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+      return;
+    }
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        source: "zalo_scheduler",
+        fallback: false,
+        synchronized: true,
+        workshop: {
+          startsAt: "2026-08-12T20:00:00+07:00",
+          startTime: "20:00",
+          weekdayLabel: "Thứ Tư",
+          dateLabel: "12/08/2026",
+        },
+        group: {
+          id: "refreshed-current-group",
+          name: "03. CLB Toán Sơ Đồ - Thầy Vinh",
+          url: "https://zalo.me/g/refreshedCurrent456",
+        },
+      }),
+    });
+  });
+
+  await page.goto(confirmationUrl, { waitUntil: "domcontentloaded" });
+  assert.equal(
+    await page.locator("#event-label").textContent(),
+    "Bắt đầu lúc 19:30, Thứ Ba, ngày 11/08/2026",
+    "Verified landing context must render before the Scheduler refresh completes",
+  );
+  assert.equal(
+    await page.locator(".hero-decision-cluster .js-zalo-link").getAttribute("href"),
+    "https://zalo.me/g/cachedCurrent123",
+  );
+  await page.waitForFunction(() => document.querySelector("#event-label")?.textContent?.includes("12/08/2026"), null, { timeout: 6000 });
+  assert.equal(scheduleCalls, 3, "Transient Scheduler failures must retry before replacing the cached context");
+  assert.equal(
+    await page.locator(".hero-decision-cluster .js-zalo-link").getAttribute("href"),
+    "https://zalo.me/g/refreshedCurrent456",
+  );
+  await page.close();
+}
+
 async function verifyCanonicalAvatarFallback() {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.route("**/assets/clb-toan-so-do-avatar.jpg", (route) => route.abort());
@@ -553,6 +627,7 @@ try {
   await verifyViewport({ width: 1440, height: 1000 });
   await verifyViewport({ width: 390, height: 844 });
   await verifySchedulerSelectedFlexibleWorkshop();
+  await verifyImmediateWorkshopContextSurvivesTransientRefresh();
   await verifySchedulerFailClosed();
   await verifyCanonicalAvatarFallback();
   await verifyFreeRegistrationSingleSubmit();

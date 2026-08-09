@@ -765,6 +765,8 @@
       const CRM_LEAD_ENDPOINT = "https://crm.thayvinhtoan.vn/api/integrations/public/clb-toan-so-do-leads";
       const LARK_GHL_LEAD_ENDPOINT = "https://twilight-cell-40d4.manhlife-com.workers.dev/lead";
       const WORKSHOP_ENDPOINT = "/api/public-workshop-schedule";
+      const WORKSHOP_CONTEXT_KEY = "bimat:workshop-context:v1";
+      const WORKSHOP_CONTEXT_MAX_AGE_MS = 10 * 60 * 1000;
       const TRIAL_REGISTRATION_ENDPOINT = "/api/trial-registration";
       const THANK_YOU_URL = "https://bimat.thayvinhtoan.vn/confirmation-page-5749-8076-4974-9341";
 
@@ -813,7 +815,59 @@
         return /^\d+\.\s*CLB Toán Sơ Đồ\s*-\s*Thầy Vinh$/iu.test(String(name || "").trim());
       }
 
-      function applyWorkshop(next, group, synchronized) {
+      function verifiedWorkshopContext(next, group, synchronized, storedAt = Date.now()) {
+        const startsAt = Date.parse(String(next?.startsAt || ""));
+        const age = Date.now() - Number(storedAt || 0);
+        if (
+          synchronized !== true
+          || !Number.isFinite(startsAt)
+          || !isRealZaloLink(group?.url)
+          || !isCanonicalMathClubGroupName(group?.name)
+          || !Number.isFinite(age)
+          || age < 0
+          || age > WORKSHOP_CONTEXT_MAX_AGE_MS
+        ) return null;
+        return {
+          storedAt: Number(storedAt),
+          source: "zalo_scheduler",
+          fallback: false,
+          synchronized: true,
+          workshop: {
+            startsAt: String(next.startsAt),
+            startTime: String(next.startTime || ""),
+            dateLabel: String(next.dateLabel || ""),
+            weekdayLabel: String(next.weekdayLabel || "Hội thảo")
+          },
+          group: {
+            id: String(group.id || "group"),
+            name: String(group.name),
+            url: String(group.url)
+          }
+        };
+      }
+
+      function readWorkshopContext() {
+        try {
+          const value = JSON.parse(sessionStorage.getItem(WORKSHOP_CONTEXT_KEY) || "null");
+          const context = verifiedWorkshopContext(value?.workshop, value?.group, value?.synchronized, value?.storedAt);
+          if (!context) sessionStorage.removeItem(WORKSHOP_CONTEXT_KEY);
+          return context;
+        } catch {
+          try { sessionStorage.removeItem(WORKSHOP_CONTEXT_KEY); } catch {}
+          return null;
+        }
+      }
+
+      function rememberWorkshopContext(next, group, synchronized) {
+        const context = verifiedWorkshopContext(next, group, synchronized, Date.now());
+        try {
+          if (context) sessionStorage.setItem(WORKSHOP_CONTEXT_KEY, JSON.stringify(context));
+          else sessionStorage.removeItem(WORKSHOP_CONTEXT_KEY);
+        } catch {}
+        return context;
+      }
+
+      function applyWorkshop(next, group, synchronized, persist = true) {
         const dateNode = document.getElementById("workshop-date-label");
         const modeNode = document.getElementById("workshop-mode-label");
         const finalNode = document.getElementById("final-event-label");
@@ -859,6 +913,7 @@
           startTime: String(safeNext.startTime || "19:30"),
           dateLabel: String(safeNext.dateLabel || "")
         };
+        if (persist) rememberWorkshopContext(safeNext, workshopGroup, true);
         const label = `Buổi 1 bắt đầu lúc ${workshop.startTime}, ${workshop.weekdayLabel}, ngày ${workshop.dateLabel}`;
         if (dateNode) dateNode.textContent = label;
         if (modeNode) {
@@ -877,7 +932,9 @@
       }
 
       async function loadWorkshop() {
-        applyWorkshop(null, null, false);
+        const cachedContext = readWorkshopContext();
+        if (cachedContext) applyWorkshop(cachedContext.workshop, cachedContext.group, true, false);
+        else applyWorkshop(null, null, false);
         try {
           const response = await fetch(WORKSHOP_ENDPOINT, { headers: { Accept: "application/json" }, cache: "no-store" });
           const payload = await response.json();
@@ -890,9 +947,12 @@
           if (verifiedGroup) {
             applyWorkshop(payload.workshop || null, payload.group, payload.synchronized === true);
           } else {
+            rememberWorkshopContext(null, null, false);
             applyWorkshop(null, null, false);
           }
-        } catch {}
+        } catch {
+          if (!cachedContext) applyWorkshop(null, null, false);
+        }
       }
 
       function createRequestId() {
@@ -1056,7 +1116,7 @@
       function updateSubmitLabel() {
         submitBtn.textContent = formMode === "trial"
           ? "Gửi đăng ký học thử"
-          : (trialToggle.checked ? "Đăng ký 3 buổi Zoom + học thử" : "Đăng ký 3 buổi Zoom miễn phí");
+          : (trialToggle.checked ? "Đăng ký 3 buổi Zoom + nhận 1 buổi học thử Toán" : "Đăng ký 3 buổi Zoom miễn phí");
         syncStudentSectionVisibility();
       }
 

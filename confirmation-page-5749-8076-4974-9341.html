@@ -434,8 +434,8 @@
           <div class="event">
             <span>📅</span>
             <div>
-              <strong id="event-label">Lịch 3 buổi Zoom đang chờ Thầy Vinh xác nhận</strong>
-              <small id="event-meta">Chưa có lịch và nhóm Zalo đã xác minh để hiển thị</small>
+              <strong id="event-label">Đang tải lịch 3 buổi Zoom…</strong>
+              <small id="event-meta">Đang kết nối lịch và đúng nhóm Zalo hiện hành</small>
             </div>
           </div>
 
@@ -593,7 +593,7 @@
             <div class="paid-next" id="video-paid-next" hidden>
               <img id="video-paid-zalo-qr" alt="QR nhóm Zalo hỗ trợ sau khi thanh toán và quyền học đã được xác minh" />
               <div>
-                <h3>Thanh toán và quyền học đã được xác minh</h3>
+                <h3>Đã mua: Khóa Video Toán 199K</h3>
                 <p id="video-paid-group-name">Quét QR hoặc bấm nút để vào đúng nhóm Zalo hiện hành.</p>
                 <a class="btn btn-primary" id="video-paid-zalo" href="#">Vào nhóm Zalo nhận lịch và hỗ trợ</a>
               </div>
@@ -620,6 +620,9 @@
   <script>
     let ZALO_GROUP_URL = "";
     const ZALO_GROUP_API = "/api/public-workshop-schedule";
+    const WORKSHOP_CONTEXT_KEY = "bimat:workshop-context:v1";
+    const WORKSHOP_CONTEXT_MAX_AGE_MS = 10 * 60 * 1000;
+    const WORKSHOP_RETRY_DELAYS_MS = [500, 1500, 3000];
     const zaloButtons = document.querySelectorAll(".js-zalo-link");
     const zaloQr = document.getElementById("zalo-qr");
     const zaloNext = document.getElementById("zalo-next");
@@ -660,6 +663,55 @@
 
     function isCanonicalMathClubGroupName(name) {
       return /^\d+\.\s*CLB Toán Sơ Đồ\s*-\s*Thầy Vinh$/iu.test(String(name || "").trim());
+    }
+
+    function verifiedWorkshopContext(payload, storedAt = Date.now()) {
+      const startsAt = Date.parse(String(payload?.workshop?.startsAt || ""));
+      const age = Date.now() - Number(storedAt || 0);
+      if (
+        !payload
+        || payload.fallback === true
+        || payload.source === "workshop_fallback"
+        || payload.synchronized !== true
+        || !Number.isFinite(startsAt)
+        || !isCanonicalMathClubGroupName(payload.group?.name)
+        || !isRealZaloLink(payload.group?.url)
+        || !Number.isFinite(age)
+        || age < 0
+        || age > WORKSHOP_CONTEXT_MAX_AGE_MS
+      ) return null;
+      return {
+        storedAt: Number(storedAt),
+        source: "zalo_scheduler",
+        fallback: false,
+        synchronized: true,
+        workshop: {
+          startsAt: String(payload.workshop.startsAt),
+          startTime: String(payload.workshop.startTime || ""),
+          dateLabel: String(payload.workshop.dateLabel || ""),
+          weekdayLabel: String(payload.workshop.weekdayLabel || "Hội thảo")
+        },
+        group: {
+          id: String(payload.group.id || "group"),
+          name: String(payload.group.name),
+          url: String(payload.group.url)
+        }
+      };
+    }
+
+    function readWorkshopContext() {
+      const value = readStored(WORKSHOP_CONTEXT_KEY);
+      const context = verifiedWorkshopContext(value, value?.storedAt);
+      if (!context) {
+        try { sessionStorage.removeItem(WORKSHOP_CONTEXT_KEY); } catch {}
+      }
+      return context;
+    }
+
+    function rememberWorkshopContext(payload) {
+      const context = verifiedWorkshopContext(payload, Date.now());
+      if (context) writeStored(WORKSHOP_CONTEXT_KEY, context);
+      return context;
     }
 
     function showBrandAvatarFallback() {
@@ -908,7 +960,7 @@
           qr.alt = "QR code vào " + groupName;
           document.getElementById("video-paid-group-name").textContent = `Quét QR hoặc bấm nút để vào ${groupName}.`;
           document.getElementById("video-paid-next").hidden = false;
-          videoCheckoutMessage.textContent = "SePay đã khớp đúng thanh toán và quyền học video đã đồng bộ. Cha mẹ có thể tiếp tục vào nhóm Zalo.";
+          videoCheckoutMessage.textContent = "Đã mua sản phẩm Khóa Video Toán 199K. SePay đã khớp đúng thanh toán và quyền học video đã đồng bộ; cha mẹ có thể tiếp tục vào nhóm Zalo.";
         } else if (payload.status === "paid" && payload.paymentVerified === true) {
           document.getElementById("video-paid-next").hidden = true;
           document.getElementById("video-paid-zalo-qr").removeAttribute("src");
@@ -1024,7 +1076,10 @@
       showToast("Nhóm Zalo hiện hành chưa được Scheduler xác minh. Phụ huynh vui lòng xem lại sau.");
     }));
 
-    applyWorkshop(null, null, false);
+    const cachedWorkshopContext = readWorkshopContext();
+    if (cachedWorkshopContext) {
+      applyWorkshop(cachedWorkshopContext.workshop, cachedWorkshopContext.group, true);
+    }
     renderPendingVideoBenefits();
     loadCanonicalVideoOffer();
 
@@ -1036,9 +1091,11 @@
       startVideoPaymentPolling(storedCheckout);
     }
 
-    fetch(ZALO_GROUP_API, { headers: { Accept: "application/json" }, cache: "no-store" })
-      .then((response) => response.ok ? response.json() : Promise.reject(new Error("HTTP " + response.status)))
-      .then((payload) => {
+    async function refreshWorkshopContext(attempt = 0) {
+      try {
+        const response = await fetch(ZALO_GROUP_API, { headers: { Accept: "application/json" }, cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const payload = await response.json();
         const verifiedGroup = Boolean(
           payload
           && payload.fallback !== true
@@ -1047,10 +1104,28 @@
           && isCanonicalMathClubGroupName(payload.group.name)
           && isRealZaloLink(payload.group.url)
         );
-        const verifiedSchedule = Boolean(verifiedGroup && payload.synchronized === true && payload.workshop);
-        applyWorkshop(verifiedSchedule ? payload.workshop : null, verifiedGroup ? payload.group : null, verifiedSchedule);
-      })
-      .catch(() => {});
+        if (!verifiedGroup) {
+          try { sessionStorage.removeItem(WORKSHOP_CONTEXT_KEY); } catch {}
+          applyWorkshop(null, null, false);
+          return;
+        }
+        const context = rememberWorkshopContext(payload);
+        if (context) {
+          applyWorkshop(context.workshop, context.group, true);
+          return;
+        }
+        try { sessionStorage.removeItem(WORKSHOP_CONTEXT_KEY); } catch {}
+        applyWorkshop(null, payload.group, false);
+      } catch {
+        if (attempt < WORKSHOP_RETRY_DELAYS_MS.length) {
+          window.setTimeout(() => refreshWorkshopContext(attempt + 1), WORKSHOP_RETRY_DELAYS_MS[attempt]);
+          return;
+        }
+        if (!ZALO_GROUP_URL) applyWorkshop(null, null, false);
+      }
+    }
+
+    refreshWorkshopContext();
 
   </script>
   <script src="/assets/site-admin-universal-v1.js?v=20260721-direct-edit"></script>
