@@ -409,6 +409,7 @@ async function verifyLandingTrialWithTwelveChildren() {
 async function verifyFreeRegistrationSingleSubmit() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const requests = [];
+  let trialCalls = 0;
   await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({
     contentType: "application/json",
     body: JSON.stringify({
@@ -424,8 +425,14 @@ async function verifyFreeRegistrationSingleSubmit() {
   };
   await page.route("https://crm.thayvinhtoan.vn/api/integrations/public/clb-toan-so-do-leads", (route) => captureRegistration(route, "crm"));
   await page.route("https://twilight-cell-40d4.manhlife-com.workers.dev/lead", (route) => captureRegistration(route, "fallback"));
+  await page.route("**/api/trial-registration", (route) => {
+    trialCalls += 1;
+    return route.abort();
+  });
   await page.goto(landingUrl, { waitUntil: "networkidle" });
-  await page.locator(".js-open-register").first().click();
+  await page.locator(".js-open-register:visible").first().click();
+  assert.equal(await page.locator("#trial_interest").isChecked(), false, "Trial checkbox must default to unchecked");
+  assert.equal(await page.locator("#student-section").getAttribute("data-open"), "false");
   await page.locator("#parent_name").fill("Phụ huynh QA");
   await page.locator("#phone").fill("0900000000");
   await page.locator("#email").fill("qa-no-send@example.test");
@@ -439,7 +446,88 @@ async function verifyFreeRegistrationSingleSubmit() {
   assert.equal(requests[0].body.offer_type, "free");
   assert.equal(requests[0].body.trial_opt_in, false);
   assert.deepEqual(requests[0].body.students, []);
+  assert.equal(trialCalls, 0, "Unchecked free registration must not call trial intake");
   assert.equal(await page.locator("#student-section").getAttribute("data-open"), "false");
+  await page.close();
+}
+
+async function verifyCombinedTrialRegistration() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const events = [];
+  const freeRequests = [];
+  const trialRequests = [];
+  await page.route("**/api/public-workshop-schedule", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify({
+      ok: true, source: "zalo_scheduler", fallback: false, synchronized: true,
+      workshop: { startsAt: "2026-08-10T19:30:00+07:00", startTime: "19:30", weekdayLabel: "Thứ Hai", dateLabel: "10/08/2026" },
+      group: { id: "qa-group", name: "02. CLB Toán Sơ Đồ - Thầy Vinh", url: "https://zalo.me/g/qaCurrentScheduler123" },
+    }),
+  }));
+  await page.route("**/api/trial-registration", async (route) => {
+    events.push("trial");
+    const body = route.request().postDataJSON();
+    trialRequests.push({ body, idempotencyKey: route.request().headers()["idempotency-key"] });
+    await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, requestId: body.request_id, childCount: body.children.length }) });
+  });
+  const captureFree = async (route, channel) => {
+    events.push(channel);
+    freeRequests.push({ channel, body: route.request().postDataJSON() });
+    const firstAttempt = freeRequests.length <= 2;
+    await route.fulfill({
+      status: firstAttempt ? 503 : 201,
+      contentType: "application/json",
+      body: JSON.stringify(firstAttempt ? { ok: false, error: "QA free retry" } : { ok: true }),
+    });
+  };
+  await page.route("https://crm.thayvinhtoan.vn/api/integrations/public/clb-toan-so-do-leads", (route) => captureFree(route, "crm"));
+  await page.route("https://twilight-cell-40d4.manhlife-com.workers.dev/lead", (route) => captureFree(route, "fallback"));
+  await page.goto(landingUrl, { waitUntil: "networkidle" });
+  await page.locator(".js-open-register:visible").first().click();
+  await page.locator("#parent_name").fill("Phụ huynh QA");
+  await page.locator("#phone").fill("0900000000");
+  await page.locator("#email").fill("qa-combined-no-send@example.test");
+  await page.locator("#trial-choice").click();
+  assert.equal(await page.locator("#trial_interest").isChecked(), true);
+  assert.equal(await page.locator("#student-section").getAttribute("data-open"), "true");
+  assert.equal(await page.locator("#submit-btn").textContent(), "Đăng ký 3 buổi Zoom + học thử");
+  assert.equal(await page.locator(".student-card").count(), 1);
+  await page.locator('[data-student-field="full_name"]').first().fill("Con Một QA");
+  await page.locator("#trial-choice").click();
+  assert.equal(await page.locator("#trial_interest").isChecked(), false);
+  assert.equal(await page.locator("#student-section").getAttribute("data-open"), "false");
+  await page.locator("#trial-choice").click();
+  assert.equal(await page.locator('[data-student-field="full_name"]').first().inputValue(), "Con Một QA", "Toggle off/on must preserve entered child data");
+  const first = page.locator(".student-card").first();
+  await first.locator('[data-student-field="class_or_birth_year"]').fill("Lớp 7");
+  await first.locator('[data-student-field="goal"]').fill("Chắc nền tảng");
+  await first.locator('[data-student-field="child_note"]').fill("Cần luyện bài lạ");
+  await first.locator('[data-student-field="academic_note"]').fill("Điểm gần đây 7");
+  await page.locator("#add-student-btn").click();
+  const second = page.locator(".student-card").nth(1);
+  await second.locator('[data-student-field="full_name"]').fill("Con Hai QA");
+  await second.locator('[data-student-field="class_or_birth_year"]').fill("Lớp 5");
+  await second.locator('[data-student-field="goal"]').fill("Tự tin hơn");
+  await second.locator('[data-student-field="child_note"]').fill("Thiếu cẩn thận");
+  await second.locator('[data-student-field="academic_note"]').fill("Điểm gần đây 8");
+  const layout = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth }));
+  assert.equal(layout.documentWidth <= layout.width, true, "Combined modal must not overflow at 390px");
+  await page.locator("#lead-form").evaluate((form) => { form.requestSubmit(); form.requestSubmit(); });
+  await page.waitForFunction(() => document.querySelector("#lead-form")?.dataset.submitting === "false");
+  assert.equal(trialRequests.length, 1);
+  assert.equal(freeRequests.length, 2);
+  assert.equal(await page.locator('[data-student-field="full_name"]').first().inputValue(), "Con Một QA", "Failed free save must retain child data");
+  await page.locator("#lead-form").evaluate((form) => { form.requestSubmit(); form.requestSubmit(); });
+  await page.waitForFunction(() => sessionStorage.getItem("bimat:free-registration:v1"));
+  assert.equal(trialRequests.length, 2, "Combined retry must repeat idempotent trial intake exactly once");
+  assert.equal(freeRequests.length, 4, "Each combined attempt must call each free registration channel once");
+  assert.equal(events[0], "trial", "Trial intake must complete before free registration channels start");
+  assert.equal(trialRequests[0].idempotencyKey, trialRequests[0].body.request_id);
+  assert.equal(trialRequests[1].body.request_id, trialRequests[0].body.request_id, "Combined retry must reuse the same trial identity");
+  assert.equal(trialRequests[1].idempotencyKey, trialRequests[0].idempotencyKey);
+  assert.equal(trialRequests[0].body.children.length, 2);
+  assert.equal(freeRequests[0].body.trial_opt_in, false, "Dedicated trial intake owns child profiles");
+  assert.deepEqual(freeRequests[0].body.students, []);
   await page.close();
 }
 
@@ -468,6 +556,7 @@ try {
   await verifySchedulerFailClosed();
   await verifyCanonicalAvatarFallback();
   await verifyFreeRegistrationSingleSubmit();
+  await verifyCombinedTrialRegistration();
   await verifyLandingTrialWithTwelveChildren();
   await verifyVideoOfferFailsClosedWithoutCanonicalQuote();
   console.log("PASS Bí Mật funnel browser QA: Scheduler-selected flexible/current workshop, 12-child trial intake/idempotent retry, CLB branding, above-fold decisions, canonical quote and fail-closed group, desktop + 390px");

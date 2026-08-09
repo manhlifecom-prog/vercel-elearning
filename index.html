@@ -710,6 +710,16 @@
           </div>
         </div>
 
+        <label class="trial-choice" id="trial-choice" for="trial_interest">
+          <input id="trial_interest" name="trial_interest" type="checkbox" value="true" />
+          <span class="trial-choice-box">
+            <span>
+              <strong>Đăng ký học thử cho con</strong>
+              <small>Tích vào để điền riêng hồ sơ từng con. Cha mẹ có thể thêm nhiều con.</small>
+            </span>
+          </span>
+        </label>
+
         <section class="student-section" id="student-section" data-open="false" data-trial="true">
           <div class="student-section-head">
             <div>
@@ -765,6 +775,8 @@
       const studentSection = document.getElementById("student-section");
       const studentList = document.getElementById("student-list");
       const addStudentBtn = document.getElementById("add-student-btn");
+      const trialChoice = document.getElementById("trial-choice");
+      const trialToggle = document.getElementById("trial_interest");
       const trialSuccess = document.getElementById("trial-success");
       let studentSerial = 0;
       let formMode = "free";
@@ -896,6 +908,8 @@
         formMode = mode === "trial" ? "trial" : "free";
         form.dataset.mode = formMode;
         const trial = formMode === "trial";
+        trialChoice.hidden = trial;
+        trialToggle.checked = trial;
         const email = document.getElementById("email");
         document.getElementById("register-eyebrow").textContent = trial
           ? "Đăng ký học thử lớp Toán kèm cặp"
@@ -1012,14 +1026,16 @@
       }
 
       function needsStudentProfiles() {
-        return formMode === "trial";
+        return formMode === "trial" || trialToggle.checked;
       }
 
       function syncStudentSectionVisibility() {
-        studentSection.dataset.open = needsStudentProfiles() ? "true" : "false";
+        const visible = needsStudentProfiles();
+        studentSection.dataset.open = visible ? "true" : "false";
         studentSection.querySelectorAll("input, textarea, select").forEach((field) => {
-          field.disabled = !needsStudentProfiles();
+          field.disabled = !visible;
         });
+        if (visible && !studentList.children.length) addStudent(false);
       }
 
       function collectStudentProfiles() {
@@ -1040,7 +1056,7 @@
       function updateSubmitLabel() {
         submitBtn.textContent = formMode === "trial"
           ? "Gửi đăng ký học thử"
-          : "Đăng ký 3 buổi Zoom miễn phí";
+          : (trialToggle.checked ? "Đăng ký 3 buổi Zoom + học thử" : "Đăng ký 3 buổi Zoom miễn phí");
         syncStudentSectionVisibility();
       }
 
@@ -1270,6 +1286,11 @@
         } catch {}
       }
 
+      function rememberSuccessfulTrialRegistration() {
+        try { sessionStorage.removeItem("bimat:trial-request:v1"); } catch {}
+        trialRequestId = "";
+      }
+
       async function trackRegistration(payload) {
         if (typeof window.fbq !== "function") return;
         try {
@@ -1293,14 +1314,17 @@
           form.reportValidity();
           return;
         }
-        const payload = formMode === "trial" ? buildTrialPayload() : buildPayload();
-        const phone = formMode === "trial" ? payload.parent.phone : payload.phone;
+        const isTrialOnly = formMode === "trial";
+        const isCombinedTrial = formMode === "free" && trialToggle.checked;
+        const payload = isTrialOnly ? buildTrialPayload() : buildPayload();
+        const trialPayload = isTrialOnly ? payload : (isCombinedTrial ? buildTrialPayload() : null);
+        const phone = isTrialOnly ? payload.parent.phone : payload.phone;
         if (!/^0(3|5|7|8|9)\d{8}$/.test(phone)) {
           showAlert("error", "Số điện thoại chưa đúng. Cha mẹ vui lòng nhập số di động Việt Nam gồm 10 số.");
           return;
         }
-        if (formMode === "trial") {
-          const payloadBytes = new TextEncoder().encode(JSON.stringify(payload)).byteLength;
+        if (trialPayload) {
+          const payloadBytes = new TextEncoder().encode(JSON.stringify(trialPayload)).byteLength;
           if (payloadBytes > 240 * 1024) {
             showAlert("error", "Thông tin đăng ký quá dài. Cha mẹ vui lòng rút gọn phần ghi chú rồi gửi lại.");
             return;
@@ -1308,16 +1332,18 @@
         }
         form.dataset.submitting = "true";
         submitBtn.disabled = true;
-        submitBtn.textContent = formMode === "trial" ? "Đang gửi yêu cầu..." : "Đang giữ chỗ...";
-        showAlert("progress", formMode === "trial"
+        submitBtn.textContent = isTrialOnly ? "Đang gửi yêu cầu..." : "Đang giữ chỗ...";
+        showAlert("progress", isTrialOnly
           ? "Đang lưu riêng hồ sơ từng con. Cha mẹ vui lòng chờ trong giây lát..."
-          : "Đang lưu đăng ký. Cha mẹ vui lòng chờ trong giây lát...");
+          : (isCombinedTrial
+            ? "Đang lưu hồ sơ học thử trước, sau đó giữ chỗ 3 buổi Zoom. Cha mẹ vui lòng chờ trong giây lát..."
+            : "Đang lưu đăng ký. Cha mẹ vui lòng chờ trong giây lát..."));
         let completed = false;
         try {
-          if (formMode === "trial") {
+          if (isTrialOnly) {
             const result = await postJsonWithRetry(
               TRIAL_REGISTRATION_ENDPOINT,
-              payload,
+              trialPayload,
               "Hệ thống đăng ký học thử",
               2,
               12_000
@@ -1326,14 +1352,23 @@
             form.hidden = true;
             trialSuccess.hidden = false;
             document.getElementById("trial-success-message").textContent =
-              `Đã nhận ${Number(result.childCount || payload.children.length)} hồ sơ con để đội ngũ Thầy Vinh liên hệ tư vấn. ` +
+              `Đã nhận ${Number(result.childCount || trialPayload.children.length)} hồ sơ con để đội ngũ Thầy Vinh liên hệ tư vấn. ` +
               "Đây chưa phải đơn hàng hoặc xác nhận thanh toán; hệ thống chưa tạo lịch học, suất học hay quyền học.";
-            try { sessionStorage.removeItem("bimat:trial-request:v1"); } catch {}
-            trialRequestId = "";
+            rememberSuccessfulTrialRegistration();
             form.dataset.submitting = "false";
             submitBtn.disabled = false;
             trialSuccess.querySelector("button")?.focus();
             return;
+          }
+          if (isCombinedTrial) {
+            await postJsonWithRetry(
+              TRIAL_REGISTRATION_ENDPOINT,
+              trialPayload,
+              "Hệ thống đăng ký học thử",
+              2,
+              12_000
+            );
+            showAlert("progress", "Đã lưu hồ sơ học thử. Đang giữ chỗ 3 buổi Zoom miễn phí...");
           }
           const crmSyncPromise = channelRequest(
             "crm",
@@ -1354,10 +1389,13 @@
           const saved = await firstSuccessful([crmSyncPromise, larkSyncPromise]);
           completed = true;
           rememberSuccessfulRegistration(payload);
+          if (isCombinedTrial) rememberSuccessfulTrialRegistration();
           showAlert("success", saved.channel === "lark"
-            ? "Đã nhận đăng ký qua hệ thống dự phòng. Đang mở trang xác nhận và nhóm Zalo..."
-            : (payload.trial_interest
-              ? `Đã giữ chỗ và lưu riêng ${payload.student_count} hồ sơ học sinh. Đang mở nhóm Zalo...`
+            ? (isCombinedTrial
+              ? "Đã lưu học thử và nhận đăng ký Zoom qua hệ thống dự phòng. Đang mở trang xác nhận và nhóm Zalo..."
+              : "Đã nhận đăng ký qua hệ thống dự phòng. Đang mở trang xác nhận và nhóm Zalo...")
+            : (isCombinedTrial
+              ? `Đã đăng ký 3 buổi Zoom và lưu riêng ${trialPayload.children.length} hồ sơ con. Đang mở đúng nhóm Zalo...`
               : "Đã đăng ký 3 buổi Zoom thành công. Đang mở trang xác nhận và đúng nhóm Zalo..."));
           window.setTimeout(() => { location.href = thankYouUrl(); }, 180);
         } catch (error) {
@@ -1418,6 +1456,7 @@
         if (event.key === "Escape" && modal.dataset.open === "true") closeModal(event);
       });
       form.addEventListener("submit", handleSubmit);
+      trialToggle.addEventListener("change", updateSubmitLabel);
       loadWorkshop();
       fillTracking();
       updateSubmitLabel();
