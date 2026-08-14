@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Thầy Vinh Elearning - Vercel
 
-## Getting Started
+Next.js app thay cho bản Google Apps Script. UI giữ phong cách màn học hiện tại giống YouTube: video lớn, playlist bên phải, mobile vuốt playlist bên dưới.
 
-First, run the development server:
+## Chạy local
 
 ```bash
+cd "/Users/manhsandbox/Documents/Codex/Thầy Vinh Toán/vercel-elearning"
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Nếu chưa có Supabase env, app tự chạy demo:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Admin: `admin@demo.com` / `admin123`
+- Student: `student@demo.com` / `student123`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Cấu hình Supabase thật
 
-## Learn More
+1. Tạo Supabase project.
+2. Mở SQL editor và chạy `supabase/schema.sql`.
+3. Chạy thêm `supabase/seed-content.sql` nếu muốn có khóa mẫu.
+4. Copy `.env.example` thành `.env.local` và điền:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+CLOUDFLARE_ACCOUNT_ID=...
+CLOUDFLARE_API_TOKEN=...
+CLOUDFLARE_R2_BUCKET=...
+CLOUDFLARE_R2_ACCESS_KEY_ID=...
+CLOUDFLARE_R2_SECRET_ACCESS_KEY=...
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`SUPABASE_SERVICE_ROLE_KEY` chỉ dùng server-side cho admin CRUD, không được expose ra client.
+Cloudflare token và R2 secret cũng chỉ để trong Vercel env, không đưa ra browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Upload video Cloudflare
 
-## Deploy on Vercel
+- Admin mở `/admin/studio/[courseId]`.
+- Bật `Chỉnh sửa`, chọn bài học rồi upload file video.
+- Browser PUT file trực tiếp lên Cloudflare R2 bằng signed URL.
+- Server gọi Cloudflare Stream copy từ R2 để encode và phát bằng player Cloudflare.
+- R2 giữ file gốc để admin tải lại; học viên chỉ thấy nút tải khi bài học bật `Cho học viên tải video gốc`.
+- R2 bucket cần CORS cho domain Vercel với method `PUT`, `GET` và header `Content-Type`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+vercel
+vercel --prod
+```
+
+Trong Vercel Project Settings, thêm đủ Supabase env và Cloudflare env giống `.env.example`.
+
+## Routes
+
+- `/login`: đăng nhập.
+- `/courses`: khóa học được gán.
+- `/learn/[courseId]`: giao diện học video.
+- `/admin`: quản lý khóa học, video, học viên, phân quyền.
+- `/admin/studio/[courseId]`: Course Studio, chỉnh sửa bài học ngay trên giao diện giống trang học.
+
+## Video links
+
+Hỗ trợ YouTube/youtu.be/embed, Loom, Wistia, direct mp4/webm/ogg, GHL/filesafe media và fallback mở link ngoài cho GHL page không nhúng được.
