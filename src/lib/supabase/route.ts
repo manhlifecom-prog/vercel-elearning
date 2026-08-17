@@ -37,7 +37,7 @@ export function createRouteSupabaseClient(request: NextRequest) {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error("Supabase chưa được cấu hình.");
 
-  const cookieJar = createPreferredCookieJar(request.cookies.getAll());
+  const cookieJar = createPreferredCookieJar(request.headers.get("cookie"));
   const pendingCookies = new Map<string, PendingCookie>();
   const pendingHeaders = new Map<string, string>();
 

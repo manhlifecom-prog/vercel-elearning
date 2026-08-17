@@ -13,8 +13,8 @@ const recoveryVerify = readFileSync(new URL("../app/auth/recovery/verify/route.t
 const proxy = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
 
 test("route auth buffers Supabase cookies and applies them to the returned response", () => {
-  assert.match(routeCookies, /request\.cookies\.getAll\(\)/);
-  assert.match(routeCookies, /createPreferredCookieJar\(request\.cookies\.getAll\(\)\)/);
+  assert.match(routeCookies, /request\.headers\.get\("cookie"\)/);
+  assert.match(routeCookies, /createPreferredCookieJar\(request\.headers\.get\("cookie"\)\)/);
   assert.match(routeCookies, /setAll\(cookiesToSet, headers\)/);
   assert.match(routeCookies, /response\.cookies\.set\(name, value, options\)/);
   assert.match(routeCookies, /private, no-cache, no-store, must-revalidate/);
