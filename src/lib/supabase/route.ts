@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 import { TVT_MEMBERSHIP_BASE_PATH } from "@/lib/app-origin";
+import { createPreferredCookieJar } from "@/lib/supabase/cookie-precedence";
 import { TVT_SUPABASE_AUTH_COOKIE, TVT_SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/config";
 
 type RouteCookieOptions = {
@@ -36,7 +37,7 @@ export function createRouteSupabaseClient(request: NextRequest) {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error("Supabase chưa được cấu hình.");
 
-  const cookieJar = new Map(request.cookies.getAll().map(({ name, value }) => [name, value]));
+  const cookieJar = createPreferredCookieJar(request.cookies.getAll());
   const pendingCookies = new Map<string, PendingCookie>();
   const pendingHeaders = new Map<string, string>();
 
