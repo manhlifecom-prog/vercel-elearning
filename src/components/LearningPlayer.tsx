@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock, Download, ExternalLink, Play, Save } from "lucide-react";
+import { BookOpen, CheckCircle2, Clock, Download, ExternalLink, Play, Save } from "lucide-react";
 import { getVideoDownloadUrlAction, saveProgressAction } from "@/app/actions";
 import { BrandedVideo, SafeBrandImage } from "@/components/BrandedMedia";
 import type { AppUser, CourseDetail, Lesson, ProgressSummary, Section } from "@/lib/types";
@@ -186,8 +186,10 @@ export function LearningPlayer({ course: initialCourse, user }: Props) {
   }
 
   return (
-    <main className="learning-layout">
-      <section className="video-card">
+    <main className="learning-page">
+      <div className="learning-page-title"><BookOpen size={23} /><span>Tiếp tục học</span></div>
+      <div className="learning-layout">
+        <section className="video-card">
         <VideoFrame lesson={lesson} watermark={user.email} onTime={onVideoTime} onEnded={markComplete} />
         <MobilePlaylist
           sections={course.sections}
@@ -247,8 +249,8 @@ export function LearningPlayer({ course: initialCourse, user }: Props) {
             </section>
           ) : null}
         </div>
-      </section>
-      <aside className="sidebar">
+        </section>
+        <aside className="sidebar">
         <div className="playlist-card">
           <div className="playlist-top">
             <div>
@@ -300,7 +302,8 @@ export function LearningPlayer({ course: initialCourse, user }: Props) {
             })}
           </div>
         </div>
-      </aside>
+        </aside>
+      </div>
     </main>
   );
 }
