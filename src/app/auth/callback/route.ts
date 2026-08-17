@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AuthProfileConflictError, getAuthenticatedProfileFromClient } from "@/lib/auth";
-import { membershipUrl, publicAccountUrl } from "@/lib/app-origin";
+import { freeGiftLearningUrl, publicAccountUrl } from "@/lib/app-origin";
 import { PUBLIC_AUTH_FLOW_COOKIE } from "@/lib/public-auth";
 import { activatePublicLearningSession } from "@/lib/public-auth-server";
 import { createRouteSupabaseClient } from "@/lib/supabase/route";
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     return routeAuth.apply(trace.apply(loginRedirect("not_authorized"), "not_authorized"));
   }
 
-  const response = NextResponse.redirect(membershipUrl("/courses"));
+  const response = NextResponse.redirect(freeGiftLearningUrl());
   if (user.role === "student") {
     try {
       await activatePublicLearningSession(user, requestId, response.cookies);

@@ -11,7 +11,7 @@ const registerRoute = readFileSync(new URL("../app/auth/register/route.ts", impo
 const googleRoute = readFileSync(new URL("../app/auth/google/route.ts", import.meta.url), "utf8");
 
 test("onthi root has no competing introduction or login experience", () => {
-  assert.match(portalRoot, /user \? membershipUrl\("\/courses"\) : publicAccountUrl/);
+  assert.match(portalRoot, /user \? freeGiftLearningUrl\(\) : publicAccountUrl/);
   assert.doesNotMatch(portalRoot, /<main|membership-site|Math Coaching/);
   assert.match(loginCompatibility, /publicAccountUrl/);
   assert.doesNotMatch(loginCompatibility, /LoginForm|<main/);

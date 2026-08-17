@@ -30,7 +30,7 @@ import {
 import { clearSupabaseAuthCookies, createServerSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { listMemberAccounts, manageMemberAccount, provisionMemberAccess } from "@/lib/members";
 import { ensureFreeMembershipAccess } from "@/lib/membership";
-import { membershipUrl, publicAccountUrl } from "@/lib/app-origin";
+import { freeGiftLearningUrl, membershipUrl, publicAccountUrl } from "@/lib/app-origin";
 import type { LessonInlineInput, LessonInput, MemberProvisionInput, VideoUploadMeta } from "@/lib/types";
 
 export type ActionState = {
@@ -76,7 +76,7 @@ export async function loginAction(_state: ActionState, formData: FormData): Prom
     }
   }
 
-  redirect(membershipUrl("/courses"));
+  redirect(freeGiftLearningUrl());
 }
 
 export async function loginWithGoogleAction() {

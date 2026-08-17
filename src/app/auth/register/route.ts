@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AuthProfileConflictError, getAuthenticatedProfileFromClient } from "@/lib/auth";
-import { membershipUrl, publicAccountUrl } from "@/lib/app-origin";
+import { freeGiftLearningUrl, membershipUrl, publicAccountUrl } from "@/lib/app-origin";
 import {
   isAcceptablePublicPassword,
   normalizePublicEmail,
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     await supabase.auth.signOut({ scope: "local" });
     return routeAuth.apply(trace.apply(redirectPublic("not_authorized"), "not_authorized"));
   }
-  const response = NextResponse.redirect(membershipUrl("/courses"), 303);
+  const response = NextResponse.redirect(freeGiftLearningUrl(), 303);
   try {
     await activatePublicLearningSession(user, requestCheck.requestId, response.cookies);
     trace.mark("session");

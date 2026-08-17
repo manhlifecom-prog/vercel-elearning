@@ -1,10 +1,11 @@
 import "server-only";
 
 import type { AppUser, PublicCourse } from "./types";
+import { TVT_FREE_GIFT_COURSE_ID } from "./app-origin";
 import { createAdminSupabaseClient, isSupabaseConfigured } from "./supabase/server";
 
 export const TVT_MEMBERSHIP_TENANT = "thay-vinh-toan";
-export const TVT_FREE_GIFT_COURSE_ID = "tvt-free-secret-gifts";
+export { TVT_FREE_GIFT_COURSE_ID };
 
 function isSchemaPending(message: string) {
   return /access_model|catalog_visibility|tenant_key|entitlement_basis|payment_evidence_id/i.test(message);

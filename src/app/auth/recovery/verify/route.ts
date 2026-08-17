@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthenticatedProfileFromClient } from "@/lib/auth";
-import { membershipUrl, passwordRecoveryUrl } from "@/lib/app-origin";
+import { freeGiftLearningUrl, passwordRecoveryUrl } from "@/lib/app-origin";
 import {
   isAcceptablePublicPassword,
   normalizeRecoveryOtp,
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
   }
 
   await supabase.auth.signOut({ scope: "others" });
-  const response = NextResponse.redirect(`${membershipUrl("/courses")}?password=updated`, 303);
+  const response = NextResponse.redirect(`${freeGiftLearningUrl()}?password=updated`, 303);
   clearPasswordRecoveryCookie(response);
   try {
     await activatePublicLearningSession(user, requestCheck.requestId, response.cookies);
