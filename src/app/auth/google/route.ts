@@ -6,6 +6,7 @@ import {
 } from "@/lib/public-auth";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { createRouteSupabaseClient } from "@/lib/supabase/route";
+import { createAuthTrace } from "@/lib/auth-observability";
 
 function redirectPublic(mode: PublicAuthMode, reason: string) {
   const response = NextResponse.redirect(publicAccountUrl({ mode, reason }), 303);
@@ -30,7 +31,8 @@ export async function POST(request: NextRequest) {
   const intent = String(formData.get("intent") || "") === "register" ? "register" : "login";
   const requestCheck = validatePublicAuthRequest(request, formData, intent);
   if (!requestCheck.ok) return reject(requestCheck.status);
-  if (!isSupabaseConfigured()) return redirectPublic(intent, "oauth_unavailable");
+  const trace = createAuthTrace(requestCheck.requestId);
+  if (!isSupabaseConfigured()) return trace.apply(redirectPublic(intent, "oauth_unavailable"), "unconfigured");
 
   const routeAuth = createRouteSupabaseClient(request);
   routeAuth.clearAuthCookies();
@@ -42,7 +44,8 @@ export async function POST(request: NextRequest) {
       queryParams: { prompt: "select_account" },
     },
   });
-  if (error || !data.url) return routeAuth.apply(redirectPublic(intent, "google_error"));
+  trace.mark("auth");
+  if (error || !data.url) return routeAuth.apply(trace.apply(redirectPublic(intent, "google_error"), "oauth_start_failed"));
   const response = NextResponse.redirect(data.url, 303);
   response.cookies.set(PUBLIC_AUTH_FLOW_COOKIE, requestCheck.requestId, {
     httpOnly: true,
@@ -52,5 +55,5 @@ export async function POST(request: NextRequest) {
     maxAge: 10 * 60,
     priority: "high",
   });
-  return routeAuth.apply(response);
+  return routeAuth.apply(trace.apply(response, "oauth_redirect"));
 }

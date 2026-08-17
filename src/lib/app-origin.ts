@@ -24,14 +24,17 @@ const PASSWORD_RECOVERY_STATUSES = new Set([
 ]);
 
 const PUBLIC_AUTH_REASONS = new Set([
+  "account_link_conflict",
   "auth_required",
   "check_email",
   "concurrent",
+  "email_not_confirmed",
   "gift_unavailable",
   "google_error",
   "invalid_credentials",
   "not_authorized",
   "oauth_unavailable",
+  "rate_limited",
   "register_unavailable",
   "recovery_invalid",
   "session_unavailable",

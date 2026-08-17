@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAuthenticatedProfileFromClient } from "@/lib/auth";
+import { AuthProfileConflictError, getAuthenticatedProfileFromClient } from "@/lib/auth";
 import { membershipUrl, publicAccountUrl } from "@/lib/app-origin";
 import {
   isAcceptableExistingPassword,
   normalizePublicEmail,
+  publicAuthErrorReason,
   validatePublicAuthRequest,
 } from "@/lib/public-auth";
 import { activatePublicLearningSession } from "@/lib/public-auth-server";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { createRouteSupabaseClient } from "@/lib/supabase/route";
+import { createAuthTrace } from "@/lib/auth-observability";
 
 function redirectPublic(reason: string) {
   const response = NextResponse.redirect(publicAccountUrl({ mode: "login", reason }), 303);
@@ -32,31 +34,44 @@ export async function POST(request: NextRequest) {
   }
   const requestCheck = validatePublicAuthRequest(request, formData, "login");
   if (!requestCheck.ok) return reject(requestCheck.status);
+  const trace = createAuthTrace(requestCheck.requestId);
 
   const email = normalizePublicEmail(formData.get("email"));
   const password = String(formData.get("password") || "");
-  if (!email || !isAcceptableExistingPassword(password)) return redirectPublic("invalid_credentials");
-  if (!isSupabaseConfigured()) return redirectPublic("session_unavailable");
+  if (!email || !isAcceptableExistingPassword(password)) return trace.apply(redirectPublic("invalid_credentials"), "invalid_input");
+  if (!isSupabaseConfigured()) return trace.apply(redirectPublic("session_unavailable"), "unconfigured");
 
   const routeAuth = createRouteSupabaseClient(request);
   routeAuth.clearAuthCookies();
   const supabase = routeAuth.client;
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return routeAuth.apply(redirectPublic("invalid_credentials"));
+  trace.mark("auth");
+  if (error) return routeAuth.apply(trace.apply(redirectPublic(publicAuthErrorReason(error, "invalid_credentials")), "sign_in_failed"));
 
-  const user = await getAuthenticatedProfileFromClient(supabase);
+  let user;
+  try {
+    user = await getAuthenticatedProfileFromClient(supabase);
+  } catch (error) {
+    if (error instanceof AuthProfileConflictError) {
+      await supabase.auth.signOut({ scope: "local" });
+      return routeAuth.apply(trace.apply(redirectPublic("account_link_conflict"), "account_link_conflict"));
+    }
+    throw error;
+  }
+  trace.mark("profile");
   if (!user) {
     await supabase.auth.signOut({ scope: "local" });
-    return routeAuth.apply(redirectPublic("not_authorized"));
+    return routeAuth.apply(trace.apply(redirectPublic("not_authorized"), "not_authorized"));
   }
 
   const response = NextResponse.redirect(membershipUrl("/courses"), 303);
   try {
     await activatePublicLearningSession(user, requestCheck.requestId, response.cookies);
+    trace.mark("session");
   } catch {
     await supabase.auth.signOut({ scope: "local" });
-    return routeAuth.apply(redirectPublic("gift_unavailable"));
+    return routeAuth.apply(trace.apply(redirectPublic("gift_unavailable"), "session_failed"));
   }
 
-  return routeAuth.apply(response);
+  return routeAuth.apply(trace.apply(response, "success"));
 }

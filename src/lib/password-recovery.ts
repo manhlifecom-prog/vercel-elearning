@@ -72,6 +72,10 @@ export function passwordRecoveryCookieOptions(): RecoveryCookieOptions {
   };
 }
 
+export function recoveryRemainingSeconds(expiresAt: number, now = Date.now()) {
+  return Math.max(0, Math.ceil((expiresAt - now) / 1000));
+}
+
 export function clearPasswordRecoveryCookie(response: { cookies: { set: (name: string, value: string, options: RecoveryCookieOptions) => unknown } }) {
   response.cookies.set(PASSWORD_RECOVERY_COOKIE, "", {
     ...passwordRecoveryCookieOptions(),

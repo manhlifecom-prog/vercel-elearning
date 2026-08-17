@@ -60,7 +60,7 @@ function CourseCard({ course }: { course: Course }) {
             {percent}% hoàn thành - {course.lessonCount || course.progress?.lessonCount || 0} bài học
           </p>
         </div>
-        <Link className="btn course-button" href={`/learn/${course.id}`} prefetch>
+        <Link className="btn course-button" href={`/learn/${course.id}`} prefetch={false}>
           <PlayCircle size={17} />
           Vào học
         </Link>

@@ -25,7 +25,7 @@ test("password and registration attach auth plus exclusive-session cookies befor
     assert.match(route, /createRouteSupabaseClient\(request\)/);
     assert.match(route, /getAuthenticatedProfileFromClient\(supabase\)/);
     assert.match(route, /activatePublicLearningSession\(user, requestCheck\.requestId, response\.cookies\)/);
-    assert.match(route, /return routeAuth\.apply\(response\)/);
+    assert.match(route, /return routeAuth\.apply\((?:trace\.apply\()?response/);
     assert.doesNotMatch(route, /clearSupabaseAuthCookies/);
   }
   assert.match(auth, /cookieWriter\?: SessionCookieWriter/);
@@ -33,11 +33,11 @@ test("password and registration attach auth plus exclusive-session cookies befor
 });
 
 test("Google PKCE and callback cookies use the same explicit response path", () => {
-  assert.match(google, /routeAuth\.apply\(response\)/);
+  assert.match(google, /routeAuth\.apply\((?:trace\.apply\()?response/);
   assert.match(google, /response\.cookies\.set\(PUBLIC_AUTH_FLOW_COOKIE/);
   assert.match(callback, /exchangeCodeForSession\(code\)/);
   assert.match(callback, /activatePublicLearningSession\(user, requestId, response\.cookies\)/);
-  assert.match(callback, /return routeAuth\.apply\(response\)/);
+  assert.match(callback, /return routeAuth\.apply\((?:trace\.apply\()?response/);
 });
 
 test("the auth refresh proxy forwards Supabase cache-control headers", () => {

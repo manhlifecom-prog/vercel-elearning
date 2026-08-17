@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { publicAccountUrl } from "./app-origin";
 import {
+  LEGACY_PUBLIC_AUTH_CONTRACT_VERSION,
   PUBLIC_AUTH_CONTRACT_VERSION,
   allowedPublicAuthOrigin,
   isAcceptableExistingPassword,
@@ -33,6 +34,7 @@ function loginForm(requestId = "2c62f467-d504-48ba-81a2-e2ee95ed2679") {
 
 test("public auth accepts only the canonical same-site production surfaces", () => {
   assert.equal(allowedPublicAuthOrigin("https://thayvinhtoan.vn", true), true);
+  assert.equal(allowedPublicAuthOrigin("https://vercel-elearning-abc123-manhlifecom-7622s-projects.vercel.app", true), true);
   assert.equal(allowedPublicAuthOrigin("https://www.thayvinhtoan.vn", true), true);
   assert.equal(allowedPublicAuthOrigin("https://thayvinhtoan.vn", true), true);
   assert.equal(allowedPublicAuthOrigin("https://attacker.example", true), false);
@@ -44,6 +46,13 @@ test("same-site form contract preserves a stable browser request id", () => {
   const result = validatePublicAuthRequest(authRequest(), loginForm(), "login");
   assert.equal(result.ok, true);
   if (result.ok) assert.equal(result.requestId, "2c62f467-d504-48ba-81a2-e2ee95ed2679");
+});
+
+test("v2 is current while v1 remains accepted during migration", () => {
+  assert.equal(PUBLIC_AUTH_CONTRACT_VERSION, "tvt-public-auth-v2");
+  const legacy = loginForm();
+  legacy.set("auth_contract", LEGACY_PUBLIC_AUTH_CONTRACT_VERSION);
+  assert.equal(validatePublicAuthRequest(authRequest(), legacy, "login").ok, true);
 });
 
 test("cross-site, stale-contract, wrong-intent and honeypot submissions fail closed", () => {

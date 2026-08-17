@@ -1,8 +1,9 @@
 import { TVT_MEMBERSHIP_ORIGIN, TVT_PUBLIC_ORIGIN, type PublicAuthMode } from "./app-origin";
 
-export const PUBLIC_AUTH_CONTRACT_VERSION = "tvt-public-auth-v1";
+export const PUBLIC_AUTH_CONTRACT_VERSION = "tvt-public-auth-v2";
+export const LEGACY_PUBLIC_AUTH_CONTRACT_VERSION = "tvt-public-auth-v1";
 export const PUBLIC_AUTH_FLOW_COOKIE = "tvt-public-auth-flow-v1";
-export type PublicAuthIntent = PublicAuthMode | "recovery" | "recovery_verify";
+export type PublicAuthIntent = PublicAuthMode | "recovery" | "recovery_verify" | "registration_resend";
 
 const PRODUCTION_FORM_ORIGINS = new Set([
   TVT_PUBLIC_ORIGIN,
@@ -20,6 +21,7 @@ function isUuid(value: string) {
 
 export function allowedPublicAuthOrigin(origin: string, production = process.env.NODE_ENV === "production") {
   if (PRODUCTION_FORM_ORIGINS.has(origin)) return true;
+  if (/^https:\/\/vercel-elearning-[a-z0-9-]+-manhlifecom-7622s-projects\.vercel\.app$/.test(origin)) return true;
   if (production) return false;
   return /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin);
 }
@@ -49,7 +51,8 @@ export function validatePublicAuthRequest(
     return { ok: false, status: 403, reason: "invalid_fetch_site" };
   }
 
-  if (String(formData.get("auth_contract") || "") !== PUBLIC_AUTH_CONTRACT_VERSION) {
+  const contract = String(formData.get("auth_contract") || "");
+  if (contract !== PUBLIC_AUTH_CONTRACT_VERSION && contract !== LEGACY_PUBLIC_AUTH_CONTRACT_VERSION) {
     return { ok: false, status: 400, reason: "invalid_contract" };
   }
   if (String(formData.get("company_website") || "").trim()) {
@@ -89,4 +92,16 @@ export function isAcceptableExistingPassword(value: string) {
 export function normalizeRecoveryOtp(value: FormDataEntryValue | null) {
   const token = String(value || "").replace(/\s+/g, "");
   return /^\d{6}$/.test(token) ? token : "";
+}
+
+export function publicAuthErrorReason(
+  error: { status?: number; code?: string; message?: string } | null,
+  fallback: string,
+) {
+  if (!error) return fallback;
+  const detail = `${error.code || ""} ${error.message || ""}`.toLowerCase();
+  if (error.status === 429 || detail.includes("rate") || detail.includes("too many")) return "rate_limited";
+  if (detail.includes("email not confirmed") || detail.includes("email_not_confirmed")) return "email_not_confirmed";
+  if (detail.includes("identity") && (detail.includes("link") || detail.includes("already"))) return "account_link_conflict";
+  return fallback;
 }

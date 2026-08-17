@@ -46,6 +46,13 @@ type VerifiedIdentity = {
   name: string;
 };
 
+export class AuthProfileConflictError extends Error {
+  constructor() {
+    super("The verified identity conflicts with an existing learning profile.");
+    this.name = "AuthProfileConflictError";
+  }
+}
+
 type ActiveSessionRow = {
   user_id: string;
   session_id: string;
@@ -208,6 +215,16 @@ async function resolveAuthenticatedProfile(identity: VerifiedIdentity | null): P
   }
 
   if (admin) {
+    const { data: emailProfile } = await admin
+      .from("elearning_profiles")
+      .select("id")
+      .eq("tenant_key", TVT_MEMBERSHIP_TENANT)
+      .ilike("email", identity.email)
+      .maybeSingle<{ id: string }>();
+    if (emailProfile && emailProfile.id !== identity.id) {
+      throw new AuthProfileConflictError();
+    }
+
     const { data: created, error: createError } = await admin
       .from("elearning_profiles")
       .insert({
@@ -237,6 +254,7 @@ async function resolveAuthenticatedProfile(identity: VerifiedIdentity | null): P
         const mapped = mapProfile(concurrentProfile, identity.email);
         return mapped.status === "active" ? mapped : null;
       }
+      throw new AuthProfileConflictError();
     }
   }
 

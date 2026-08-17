@@ -4,7 +4,7 @@ import { passwordRecoveryUrl, publicAccountUrl } from "@/lib/app-origin";
 import { PUBLIC_AUTH_CONTRACT_VERSION } from "@/lib/public-auth";
 import { RecoveryResendForm } from "@/components/RecoveryResendForm";
 import { RecoveryExpiryCountdown } from "@/components/RecoveryExpiryCountdown";
-import { PASSWORD_RECOVERY_COOKIE, readPasswordRecoveryContext } from "@/lib/password-recovery";
+import { PASSWORD_RECOVERY_COOKIE, readPasswordRecoveryContext, recoveryRemainingSeconds } from "@/lib/password-recovery";
 
 const STATUS_MESSAGES: Record<string, { text: string; error: boolean }> = {
   invalid_code: { text: "Mã xác nhận không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc gửi mã mới.", error: true },
@@ -19,7 +19,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const { status = "" } = await searchParams;
   const notice = STATUS_MESSAGES[status];
   const recovery = readPasswordRecoveryContext((await cookies()).get(PASSWORD_RECOVERY_COOKIE)?.value);
-  const recoverySeconds = recovery ? Math.max(0, Math.ceil((recovery.expiresAt - Date.now()) / 1000)) : 0;
+  const recoverySeconds = recovery ? recoveryRemainingSeconds(recovery.expiresAt) : 0;
 
   return (
     <main className="login-wrap recovery-page">
