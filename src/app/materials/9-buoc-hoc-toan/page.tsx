@@ -25,7 +25,7 @@ export default async function NineStepMaterialPage() {
   if (!course) notFound();
 
   return (
-    <AppShell user={user}>
+    <AppShell user={user} workspace>
       <main className="material-page">
         <nav className="material-breadcrumb" aria-label="Đường dẫn">
           <Link href="/courses">Kho Bí mật</Link><span aria-hidden="true">/</span><span>9 bước học Toán</span>

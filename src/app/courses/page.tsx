@@ -16,7 +16,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   const courses = await getDashboard(user);
 
   return (
-    <AppShell user={user}>
+    <AppShell user={user} workspace>
       <main className="page">
         {query.password === "updated" ? <div className="message password-updated-message" role="status">Mật khẩu đã được đổi. Tài khoản và toàn bộ quyền khóa học được giữ nguyên.</div> : null}
         <div className="dashboard-head">

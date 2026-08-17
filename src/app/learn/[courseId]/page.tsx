@@ -14,7 +14,7 @@ export default async function LearnPage({ params }: { params: Promise<{ courseId
   if (!course) notFound();
 
   return (
-    <AppShell user={user}>
+    <AppShell user={user} workspace>
       <LearningPlayer course={course} user={user} />
     </AppShell>
   );

@@ -23,10 +23,11 @@ type Props = {
   user?: AppUser | null;
   children: React.ReactNode;
   compact?: boolean;
+  workspace?: boolean;
 };
 
-export function AppShell({ user, children, compact }: Props) {
-  const isStudentWorkspace = !compact && user?.role === "student";
+export function AppShell({ user, children, compact, workspace }: Props) {
+  const isStudentWorkspace = !compact && Boolean(user && workspace);
 
   return (
     <div className="app-shell">
