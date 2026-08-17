@@ -11,11 +11,9 @@ test("course detail data is never prefetched from the dashboard", () => {
   assert.doesNotMatch(courses, /prefetch(?:>|=\{true\})/);
 });
 
-test("the account page posts v2 forms to explicit same-origin endpoints", () => {
-  assert.match(account, /PUBLIC_AUTH_CONTRACT_VERSION/);
-  assert.match(account, /\/hoc\/auth\/password/);
-  assert.match(account, /\/hoc\/auth\/register/);
-  assert.match(account, /registration_resend/);
+test("the legacy account page redirects to the embedded root account section", () => {
+  assert.match(account, /redirect\(publicAccountUrl/);
+  assert.doesNotMatch(account, /<form|\/hoc\/auth\/password|\/hoc\/auth\/register/);
 });
 
 test("functions run next to the Singapore Supabase project", () => {

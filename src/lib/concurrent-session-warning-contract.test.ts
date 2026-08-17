@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const auth = readFileSync(new URL("./auth.ts", import.meta.url), "utf8");
-const accountPage = readFileSync(new URL("../app/tai-khoan/page.tsx", import.meta.url), "utf8");
+const appOrigin = readFileSync(new URL("./app-origin.ts", import.meta.url), "utf8");
 
 test("a replaced opaque learning lease is reported as a concurrent device", () => {
   const access = auth.slice(auth.indexOf("export const getMembershipAccess"), auth.indexOf("async function resolveAuthenticatedProfile"));
@@ -17,6 +17,7 @@ test("the live lesson heartbeat distinguishes a displaced lease", () => {
   assert.match(heartbeat, /status: "displaced"/);
 });
 
-test("the dedicated account page explains that another device replaced the session", () => {
-  assert.match(accountPage, /Tài khoản vừa được mở trên thiết bị khác/);
+test("concurrent-session recovery returns to the embedded root account section", () => {
+  assert.match(appOrigin, /"concurrent"/);
+  assert.match(appOrigin, /url\.hash = "tai-khoan"/);
 });
