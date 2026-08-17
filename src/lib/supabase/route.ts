@@ -3,6 +3,7 @@ import type { NextRequest, NextResponse } from "next/server";
 import { TVT_MEMBERSHIP_BASE_PATH } from "@/lib/app-origin";
 import { createPreferredCookieJar } from "@/lib/supabase/cookie-precedence";
 import { TVT_SUPABASE_AUTH_COOKIE, TVT_SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/config";
+import { appendResponseCookie } from "@/lib/supabase/response-cookie";
 
 type RouteCookieOptions = {
   domain?: string;
@@ -102,7 +103,10 @@ export function createRouteSupabaseClient(request: NextRequest) {
 
   function apply(response: NextResponse) {
     for (const { name, value, options } of pendingCookies.values()) {
-      response.cookies.set(name, value, options);
+      // NextResponse.cookies is keyed only by cookie name, so setting the same
+      // name for both / and /hoc silently drops one Set-Cookie header. Append
+      // serialized headers directly to preserve both scopes during PKCE reset.
+      appendResponseCookie(response.headers, { name, value, options });
     }
     for (const [name, value] of pendingHeaders) response.headers.set(name, value);
     for (const [name, value] of Object.entries(AUTH_NO_STORE_HEADERS)) response.headers.set(name, value);

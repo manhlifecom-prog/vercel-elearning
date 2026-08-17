@@ -16,7 +16,8 @@ test("route auth buffers Supabase cookies and applies them to the returned respo
   assert.match(routeCookies, /request\.headers\.get\("cookie"\)/);
   assert.match(routeCookies, /createPreferredCookieJar\(request\.headers\.get\("cookie"\)\)/);
   assert.match(routeCookies, /setAll\(cookiesToSet, headers\)/);
-  assert.match(routeCookies, /response\.cookies\.set\(name, value, options\)/);
+  assert.match(routeCookies, /appendResponseCookie\(response\.headers, \{ name, value, options \}\)/);
+  assert.doesNotMatch(routeCookies, /response\.cookies\.set\(name, value, options\)/);
   assert.match(routeCookies, /private, no-cache, no-store, must-revalidate/);
   assert.match(routeCookies, /name\.startsWith\(TVT_SUPABASE_AUTH_COOKIE\)/);
 });
