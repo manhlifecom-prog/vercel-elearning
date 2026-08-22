@@ -14,29 +14,15 @@ const nextConfig: NextConfig = {
       {
         source: "/",
         has: [{ type: "host", value: "onthi.thayvinhtoan.vn" }],
-        destination: "https://thayvinhtoan.vn/hoc",
-        permanent: true,
-        basePath: false,
-      },
-      {
-        source: "/hoc",
-        has: [{ type: "host", value: "onthi.thayvinhtoan.vn" }],
-        destination: "https://thayvinhtoan.vn/hoc",
-        permanent: true,
-        basePath: false,
-      },
-      {
-        source: "/hoc/:path*",
-        has: [{ type: "host", value: "onthi.thayvinhtoan.vn" }],
-        destination: "https://thayvinhtoan.vn/hoc/:path*",
-        permanent: true,
+        destination: "https://onthi.thayvinhtoan.vn/hoc",
+        permanent: false,
         basePath: false,
       },
       {
         source: "/:path((?!hoc(?:/|$)).+)",
         has: [{ type: "host", value: "onthi.thayvinhtoan.vn" }],
-        destination: "https://thayvinhtoan.vn/hoc/:path",
-        permanent: true,
+        destination: "https://onthi.thayvinhtoan.vn/hoc/:path",
+        permanent: false,
         basePath: false,
       },
     ];
