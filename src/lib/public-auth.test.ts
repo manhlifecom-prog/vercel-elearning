@@ -102,10 +102,10 @@ test("recovery intents reuse the same origin, contract and honeypot checks", () 
 test("public account redirects allow only known reasons and never accept an open redirect", () => {
   assert.equal(
     publicAccountUrl({ mode: "login", reason: "concurrent" }),
-    "https://thayvinhtoan.vn/?mode=login&auth=concurrent#tai-khoan",
+    "https://onthi.thayvinhtoan.vn/?mode=login&auth=concurrent#tai-khoan",
   );
   assert.equal(
     publicAccountUrl({ mode: "login", reason: "https://attacker.example" }),
-    "https://thayvinhtoan.vn/?mode=login#tai-khoan",
+    "https://onthi.thayvinhtoan.vn/?mode=login#tai-khoan",
   );
 });

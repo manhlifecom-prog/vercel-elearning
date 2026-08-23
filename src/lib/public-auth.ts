@@ -7,6 +7,7 @@ export type PublicAuthIntent = PublicAuthMode | "recovery" | "recovery_verify" |
 
 const PRODUCTION_FORM_ORIGINS = new Set([
   TVT_PUBLIC_ORIGIN,
+  "https://thayvinhtoan.vn",
   "https://www.thayvinhtoan.vn",
   TVT_MEMBERSHIP_ORIGIN,
 ]);
