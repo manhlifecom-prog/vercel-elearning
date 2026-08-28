@@ -204,6 +204,27 @@ export type ProgressSummary = {
   lastLessonId: string;
 };
 
+export type StudentNotification = {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  href: string;
+  publishedAt: string;
+  read: boolean;
+};
+
+export type SupportRequest = {
+  id: string;
+  fullName: string;
+  phone: string;
+  studentGrade: string;
+  preferredTime: string;
+  note: string;
+  status: string;
+  createdAt: string;
+};
+
 export type CourseDetail = Course & {
   sections: Section[];
 };

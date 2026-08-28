@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import {
   clearDisplacedExclusiveSession,
   getAuthenticatedProfile,
@@ -31,6 +32,16 @@ import { clearSupabaseAuthCookies, createServerSupabaseClient, isSupabaseConfigu
 import { listMemberAccounts, manageMemberAccount, provisionMemberAccess } from "@/lib/members";
 import { ensureFreeMembershipAccess } from "@/lib/membership";
 import { freeGiftLearningUrl, membershipUrl, publicAccountUrl } from "@/lib/app-origin";
+import {
+  createAutomaticNotificationForEmail,
+  createCourseCompletionNotification,
+  createNotification,
+  createSupportRequest,
+  markNotificationRead,
+  updateNotificationStatus,
+  updateOwnProfile,
+  updateSupportStatus,
+} from "@/lib/portal";
 import type { LessonInlineInput, LessonInput, MemberProvisionInput, VideoUploadMeta } from "@/lib/types";
 
 export type ActionState = {
@@ -128,6 +139,7 @@ export async function saveProgressAction(payload: {
   const saved = await saveProgress(user, payload);
   revalidatePath("/courses");
   revalidatePath(`/learn/${payload.courseId}`);
+  if (payload.status === "completed") after(() => createCourseCompletionNotification(user, payload.courseId));
   return saved;
 }
 
@@ -178,6 +190,8 @@ export async function adminSaveEnrollmentAction(formData: FormData) {
   const user = await getCurrentUser();
   if (!user) throw new Error("Bạn cần đăng nhập lại.");
   await adminSaveEnrollment(user, formData);
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  if (email) await createAutomaticNotificationForEmail(email, "Khóa học đã được cập nhật", "Quyền truy cập khóa học của con vừa được cập nhật.", `enrollment:${email}:${String(formData.get("courseId") || "")}:${Date.now()}`);
   revalidatePath("/admin");
   return { ok: true };
 }
@@ -186,6 +200,7 @@ export async function adminProvisionMemberAction(input: MemberProvisionInput) {
   const user = await getCurrentUser();
   if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
   const result = await provisionMemberAccess(input, { source: "admin", id: user.email });
+  await createAutomaticNotificationForEmail(input.email, "Tài khoản học đã sẵn sàng", "Quyền học của con đã được kích hoạt. Con có thể vào học ngay.", `provision:${result.member.userId}:${result.member.accessExpiresAt}`);
   revalidatePath("/admin");
   revalidatePath("/courses");
   return result;
@@ -200,9 +215,66 @@ export async function adminManageMemberAction(input: {
   const user = await getCurrentUser();
   if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
   const result = await manageMemberAccount(input, { source: "admin", id: user.email });
+  const copy = input.action === "renew" ? ["Quyền học đã được gia hạn", "Thời hạn học của con vừa được gia hạn."] : input.action === "suspend" ? ["Tài khoản tạm khóa", "Tài khoản học của con đang tạm khóa. Vui lòng liên hệ hỗ trợ."] : input.action === "activate" ? ["Tài khoản đã mở lại", "Tài khoản học của con đã được mở lại."] : ["Mật khẩu đã được cập nhật", "Mật khẩu tài khoản vừa được quản trị viên cập nhật."];
+  await createAutomaticNotificationForEmail(input.email, copy[0], copy[1], `member:${input.action}:${result.member.userId}:${Date.now()}`, "/profile");
   revalidatePath("/admin");
   revalidatePath("/courses");
   return result;
+}
+
+export async function updateProfileAction(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Bạn cần đăng nhập lại.");
+  const grade = Number(formData.get("currentGrade") || 0);
+  await updateOwnProfile(user, { name: String(formData.get("name") || ""), phone: String(formData.get("phone") || ""), currentGrade: grade >= 1 && grade <= 12 ? grade : null });
+  revalidatePath("/profile");
+  redirect("/profile?saved=1");
+}
+
+export async function markNotificationReadAction(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Bạn cần đăng nhập lại.");
+  await markNotificationRead(user, String(formData.get("notificationId") || ""));
+  revalidatePath("/notifications");
+  redirect("/notifications");
+}
+
+export async function createSupportRequestAction(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Bạn cần đăng nhập lại.");
+  await createSupportRequest(user, formData);
+  revalidatePath("/support");
+  revalidatePath("/admin/communications");
+  redirect("/support?sent=1");
+}
+
+export async function adminCreateNotificationAction(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
+  let userId: string | null = null;
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  if (email) {
+    const target = await adminListUsers(user, email, 1, 0);
+    userId = target.items[0]?.id || null;
+    if (!userId) throw new Error("Không tìm thấy học viên.");
+  }
+  await createNotification({ userId, title: String(formData.get("title") || ""), body: String(formData.get("body") || ""), href: String(formData.get("href") || ""), createdBy: user.email, status: String(formData.get("status") || "published") });
+  revalidatePath("/admin/communications");
+  redirect("/admin/communications?created=1");
+}
+
+export async function adminUpdateSupportStatusAction(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
+  await updateSupportStatus(String(formData.get("id") || ""), String(formData.get("status") || "new"));
+  revalidatePath("/admin/communications");
+}
+
+export async function adminUpdateNotificationStatusAction(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
+  await updateNotificationStatus(String(formData.get("id") || ""), String(formData.get("status") || "archived"));
+  revalidatePath("/admin/communications");
 }
 
 export async function adminListMembersAction(query: string, limit = 100) {

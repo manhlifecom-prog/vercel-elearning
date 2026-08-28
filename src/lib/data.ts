@@ -359,6 +359,20 @@ export async function getDashboard(user: AppUser) {
   return allCourses.filter((course) => accessibleCourseIds.has(course.id));
 }
 
+export async function getCourseCatalog(user: AppUser): Promise<Array<Course & { hasAccess: boolean }>> {
+  noStore();
+  if (!isSupabaseConfigured()) return getDemoDashboard(user).map((course) => ({ ...course, hasAccess: true }));
+  const client = dataClient();
+  const [catalog, owned] = await Promise.all([
+    fetchCourses(client).then((courses) => courses.filter((course) => course.catalogVisibility === "public")),
+    getDashboard(user),
+  ]);
+  const ownedIds = new Set(owned.map((course) => course.id));
+  const merged = new Map(catalog.map((course) => [course.id, { ...course, hasAccess: ownedIds.has(course.id) }]));
+  owned.forEach((course) => merged.set(course.id, { ...course, hasAccess: true }));
+  return Array.from(merged.values());
+}
+
 export async function getCourseDetail(user: AppUser, courseId: string): Promise<CourseDetail | null> {
   noStore();
   if (!isSupabaseConfigured()) return getDemoCourse(user, courseId);
