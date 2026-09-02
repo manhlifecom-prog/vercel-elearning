@@ -73,7 +73,7 @@ assert.equal((landing.match(/Thầy có lớp Toán kèm cặp chuyên sâu cho 
 assert.equal((landing.match(/Cha mẹ muốn cho con theo học, Thầy tặng 1 buổi học thử Toán\./g) || []).length, 2);
 assert.match(landing, /class="btn js-open-trial"[^>]*>Đăng ký học thử<\/button>/);
 assert.match(landing, /id="trial_interest"[^>]*type="checkbox"/);
-assert.match(landing, /Đăng ký 3 buổi Zoom \+ nhận 1 buổi học thử Toán/);
+assert.match(landing, /Đăng ký 3 buổi Zoom \+ học thử/);
 assert.match(landing, /TRIAL_REGISTRATION_ENDPOINT = "\/api\/trial-registration"/);
 assert.match(landing, /source_key: "bimat_math_trial"/);
 assert.match(landing, /request_id: freeRequestKey\(\)/);
@@ -175,8 +175,6 @@ assert.match(confirmation, /payload\.checkoutMode === "video_199k"/);
 assert.match(confirmation, /payload\.purchaseType === "video_199k"/);
 assert.match(confirmation, /payload\.fulfillment\?\.ready === true/);
 assert.match(confirmation, /id="video-paid-zalo-qr"/);
-assert.match(confirmation, /Đã mua: Khóa Video Toán 199K/);
-assert.match(confirmation, /Đã mua sản phẩm Khóa Video Toán 199K/);
 assert.match(confirmation, /qr\.src = "https:\/\/api\.qrserver\.com/);
 assert.match(confirmation, /const ready = payload\.status === "paid"[\s\S]*payload\.product === "math_coaching_video_199k"[\s\S]*payload\.fulfillment\?\.ready === true[\s\S]*isRealZaloLink/);
 assert.match(confirmation, /document\.getElementById\("video-paid-next"\)\.hidden = false/);

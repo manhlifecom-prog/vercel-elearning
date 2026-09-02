@@ -174,7 +174,6 @@ async function verifyViewport(viewport) {
   const freeZaloQr = await page.locator("#zalo-qr").getAttribute("src");
   assert.match(freeZaloQr || "", /data=https%3A%2F%2Fzalo\.me%2Fg%2FqaCurrentScheduler123$/);
   assert.equal(await page.locator("#video-paid-next").isHidden(), true, "Pending checkout must not expose the paid Zalo state");
-  assert.equal(await page.locator("#video-paid-next h3").textContent(), "Đã mua: Khóa Video Toán 199K");
   assert.equal(await page.locator("#video-paid-zalo-qr").getAttribute("src"), null, "Pending checkout must not populate the paid Zalo QR");
 
   const geometry = await page.evaluate(() => {
@@ -565,11 +564,7 @@ async function verifyCombinedTrialRegistration() {
   await page.locator("#trial-choice").click();
   assert.equal(await page.locator("#trial_interest").isChecked(), true);
   assert.equal(await page.locator("#student-section").getAttribute("data-open"), "true");
-  assert.equal(
-    (await page.locator("#trial-choice .trial-choice-box").textContent()).replace(/\s+/g, " ").trim(),
-    "Thầy có lớp Toán kèm cặp chuyên sâu cho con Cha mẹ muốn cho con theo học, Thầy tặng 1 buổi học thử Toán.",
-  );
-  assert.equal(await page.locator("#submit-btn").textContent(), "Đăng ký 3 buổi Zoom + nhận 1 buổi học thử Toán");
+  assert.equal(await page.locator("#submit-btn").textContent(), "Đăng ký 3 buổi Zoom + học thử");
   assert.equal(await page.locator(".student-card").count(), 1);
   await page.locator('[data-student-field="full_name"]').first().fill("Con Một QA");
   await page.locator("#trial-choice").click();

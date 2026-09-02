@@ -593,7 +593,7 @@
             <div class="paid-next" id="video-paid-next" hidden>
               <img id="video-paid-zalo-qr" alt="QR nhóm Zalo hỗ trợ sau khi thanh toán và quyền học đã được xác minh" />
               <div>
-                <h3>Đã mua: Khóa Video Toán 199K</h3>
+                <h3>Thanh toán và quyền học đã được xác minh</h3>
                 <p id="video-paid-group-name">Quét QR hoặc bấm nút để vào đúng nhóm Zalo hiện hành.</p>
                 <a class="btn btn-primary" id="video-paid-zalo" href="#">Vào nhóm Zalo nhận lịch và hỗ trợ</a>
               </div>
@@ -960,7 +960,7 @@
           qr.alt = "QR code vào " + groupName;
           document.getElementById("video-paid-group-name").textContent = `Quét QR hoặc bấm nút để vào ${groupName}.`;
           document.getElementById("video-paid-next").hidden = false;
-          videoCheckoutMessage.textContent = "Đã mua sản phẩm Khóa Video Toán 199K. SePay đã khớp đúng thanh toán và quyền học video đã đồng bộ; cha mẹ có thể tiếp tục vào nhóm Zalo.";
+          videoCheckoutMessage.textContent = "SePay đã khớp đúng thanh toán và quyền học video đã đồng bộ. Cha mẹ có thể tiếp tục vào nhóm Zalo.";
         } else if (payload.status === "paid" && payload.paymentVerified === true) {
           document.getElementById("video-paid-next").hidden = true;
           document.getElementById("video-paid-zalo-qr").removeAttribute("src");

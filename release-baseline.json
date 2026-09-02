@@ -2,9 +2,9 @@
   "project": "deploy-static",
   "projectId": "prj_DZezJ6gZSAa5bDKh9gjwmuM9Dugr",
   "productionAlias": "bimat.thayvinhtoan.vn",
-  "baselineDeploymentId": "dpl_EwEv1dtgawmrZSyUpY3TRKbiprPx",
-  "baselineDeploymentUrl": "deploy-static-nuprv0v13-manhlifecom-7622s-projects.vercel.app",
+  "baselineDeploymentId": "dpl_7YtMecPupa4WWBUzLVKe6QcctAgV",
+  "baselineDeploymentUrl": "deploy-static-8u28ccdyr-manhlifecom-7622s-projects.vercel.app",
   "baselineSourceCommit": "5cd3cc391def068cd2f1936445fe6bc9201bc7d9",
-  "baselineThankYouSha256": "67cbae24a3439a45c3649bce45ae1e722614724e5c878c1b85a4fb4d33adcf43",
+  "baselineThankYouSha256": "122fc9f1e70a779a702d6eedf2d45b782f2a0c30cf0c5c4f36e93b5c7cefe964",
   "promotionPolicy": "candidate-only until free registration, unbounded structured trial, Scheduler Zalo, canonical 199K quote, pending checkout idempotency and paid fulfillment fail-closed gates pass"
 }
