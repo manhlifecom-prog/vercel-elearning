@@ -46,6 +46,7 @@ export async function POST(request: Request) {
         currentGrade: body.currentGrade == null || body.currentGrade === ""
           ? null
           : Number(body.currentGrade),
+        grades: Array.isArray(body.grades) ? body.grades.map(Number) : undefined,
         entitlementScope: body.entitlementScope === "paid_membership" ? "paid_membership" : "grade",
         entitlementProduct: body.entitlementProduct === "webinar_vip_199k"
           ? "webinar_vip_199k"
@@ -74,6 +75,8 @@ export async function POST(request: Request) {
         password: body.password ? String(body.password) : undefined,
         durationDays: Number(body.durationDays || 365),
         currentGrade: Number(body.currentGrade || 0),
+        grades: Array.isArray(body.grades) ? body.grades.map(Number) : undefined,
+        accessStartsAt: body.accessStartsAt ? String(body.accessStartsAt) : undefined,
       }, actor);
       return NextResponse.json(result);
     }

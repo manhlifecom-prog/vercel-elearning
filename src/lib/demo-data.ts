@@ -325,6 +325,7 @@ export function getDemoAdminData(): AdminData {
         crmStudentId: "",
         phone: "",
         currentGrade: 6,
+        grantedGrades: [6],
         accountSource: "manual",
         approvedAt: new Date().toISOString(),
         courseIds: ["course_math_foundation"],

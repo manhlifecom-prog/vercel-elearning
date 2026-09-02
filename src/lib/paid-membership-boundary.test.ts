@@ -77,7 +77,8 @@ test("paid membership cannot fall back to demo or placeholder access", () => {
   assert.doesNotMatch(members, /courseIds:\s*entitlementScope === "paid_membership"/);
 });
 
-test("normal grade-scoped activation still requires a valid grade", () => {
-  assert.match(members, /entitlementScope === "paid_membership"[\s\S]*?: normalizeGrade\(Number\(input\.currentGrade\)\)/);
-  assert.match(members, /paidSelection\?\.courses \|\| await gradeCourses\(client, Number\(currentGrade\)\)/);
+test("normal grade-scoped activation accepts one or more valid grades", () => {
+  assert.match(types, /grades\?: number\[\]/);
+  assert.match(members, /normalizeGrades\(input\.grades, input\.currentGrade\)/);
+  assert.match(members, /paidSelection\?\.courses \|\| await gradeCourses\(client, selectedGrades\)/);
 });

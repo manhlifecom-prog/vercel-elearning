@@ -12,6 +12,9 @@ import type {
 import { shouldIssueMemberPassword } from "./member-password-policy";
 import { resolveMathCoachingVideo199kReadiness } from "./paid-product-readiness";
 import { exactExistingPaidOrderEntitlement } from "./paid-product-contract";
+import { courseGradesForSelections, selectedGradesFromCourses } from "./grade-entitlements";
+
+export { courseGradesForSelections, selectedGradesFromCourses } from "./grade-entitlements";
 
 type Actor = {
   source: "admin" | "crm_manual" | "crm_auto";
@@ -68,6 +71,13 @@ function normalizeGrade(value: number) {
   return grade;
 }
 
+function normalizeGrades(values?: number[], fallback?: number | null) {
+  const candidates = values?.length ? values : [fallback];
+  const grades = Array.from(new Set(candidates.map((value) => normalizeGrade(Number(value))))).sort((left, right) => left - right);
+  if (!grades.length) throw new Error("Cần chọn ít nhất một khối lớp.");
+  return grades;
+}
+
 function normalizeDuration(value?: number) {
   const days = Math.trunc(Number(value || 365));
   if (!Number.isFinite(days) || days < 1 || days > 2190) {
@@ -99,8 +109,8 @@ function courseMatchesGrade(courseId: string, grade: number) {
   return courseId === base || courseId.startsWith(`${base}_`);
 }
 
-async function gradeCourses(client: SupabaseClient, currentGrade: number) {
-  const grades = [currentGrade, currentGrade + 1].filter((grade) => grade <= 12);
+async function gradeCourses(client: SupabaseClient, selectedGrades: number[]) {
+  const grades = courseGradesForSelections(selectedGrades);
   const { data, error } = await client
     .from("elearning_courses")
     .select("id,title,status,sort_order")
@@ -209,6 +219,7 @@ function buildMember(
     crmStudentId: profile.crm_student_id || "",
     phone: profile.phone || "",
     currentGrade: profile.current_grade,
+    grantedGrades: selectedGradesFromCourses(relevant.map((row) => row.course_id)),
     accountSource: profile.account_source || "manual",
     approvedAt: profile.approved_at || "",
     courseIds: relevant.map((row) => row.course_id),
@@ -348,9 +359,10 @@ export async function provisionMemberAccess(input: MemberProvisionInput, actor: 
   if (entitlementScope === "paid_membership" && source !== "crm_auto") {
     throw new Error("Gói thành viên Video chỉ được cấp tự động từ thanh toán đã xác minh.");
   }
-  const currentGrade = entitlementScope === "paid_membership"
-    ? null
-    : normalizeGrade(Number(input.currentGrade));
+  const selectedGrades = entitlementScope === "paid_membership"
+    ? []
+    : normalizeGrades(input.grades, input.currentGrade);
+  const currentGrade = selectedGrades[0] || null;
   const entitlementBasis = source === "crm_auto" ? "verified_payment" : "admin_manual";
 
   if (!isSupabaseConfigured()) {
@@ -370,10 +382,11 @@ export async function provisionMemberAccess(input: MemberProvisionInput, actor: 
         crmStudentId: input.crmStudentId || "",
         phone: input.phone || "",
         currentGrade,
+        grantedGrades: selectedGrades,
         accountSource: source,
         approvedAt: new Date().toISOString(),
-        courseIds: [`course_grade_${currentGrade}`, `course_grade_${Number(currentGrade) + 1}`],
-        courseTitles: [`Toán lớp ${currentGrade}`, `Toán lớp ${Number(currentGrade) + 1}`],
+        courseIds: courseGradesForSelections(selectedGrades).map((grade) => `course_grade_${grade}`),
+        courseTitles: courseGradesForSelections(selectedGrades).map((grade) => `Toán lớp ${grade}`),
         accessStartsAt: requestedStart.toISOString(),
         accessExpiresAt: addDays(requestedStart, durationDays).toISOString(),
         accessDays: durationDays,
@@ -389,7 +402,7 @@ export async function provisionMemberAccess(input: MemberProvisionInput, actor: 
   const paidSelection = entitlementScope === "paid_membership"
     ? await paidMembershipCourses(client, entitlementProduct)
     : null;
-  const courses = paidSelection?.courses || await gradeCourses(client, Number(currentGrade));
+  const courses = paidSelection?.courses || await gradeCourses(client, selectedGrades);
   const crmOrderId = String(input.crmOrderId || "").trim();
   if (crmOrderId) {
     const { data: processedOrders, error: processedOrderError } = await client
@@ -520,6 +533,7 @@ export async function provisionMemberAccess(input: MemberProvisionInput, actor: 
     actor,
     details: {
       currentGrade,
+      selectedGrades,
       entitlementScope,
       durationDays,
       courseIds: courses.map((course) => course.id),
@@ -547,7 +561,7 @@ export async function provisionMemberAccess(input: MemberProvisionInput, actor: 
 }
 
 export async function manageMemberAccount(
-  input: { email: string; action: "reset_password" | "suspend" | "activate" | "renew" | "update_access"; durationDays?: number; password?: string; currentGrade?: number },
+  input: { email: string; action: "reset_password" | "suspend" | "activate" | "renew" | "update_access"; durationDays?: number; password?: string; currentGrade?: number; grades?: number[]; accessStartsAt?: string },
   actor: Actor,
 ) {
   const email = normalizeEmail(input.email);
@@ -557,8 +571,9 @@ export async function manageMemberAccount(
   const nowIso = new Date().toISOString();
 
   if (input.action === "update_access") {
-    const currentGrade = normalizeGrade(Number(input.currentGrade || 0));
-    const courses = await gradeCourses(client, currentGrade);
+    const selectedGrades = normalizeGrades(input.grades, input.currentGrade);
+    const currentGrade = selectedGrades[0];
+    const courses = await gradeCourses(client, selectedGrades);
     const { data: oldEnrollmentRows, error: oldEnrollmentError } = await client
       .from("elearning_enrollments")
       .select("id,user_id,email,course_id,status,access_starts_at,access_expires_at,access_days")
@@ -577,9 +592,9 @@ export async function manageMemberAccount(
       if (error) throw error;
     }
 
-    const accessStartsAt = member.accessStartsAt || nowIso;
-    const accessExpiresAt = member.accessExpiresAt || addDays(new Date(), member.accessDays || 365).toISOString();
-    const accessDays = member.accessDays || Math.max(1, Math.ceil((new Date(accessExpiresAt).getTime() - new Date(accessStartsAt).getTime()) / 86_400_000));
+    const accessStartsAt = input.accessStartsAt ? validDate(input.accessStartsAt).toISOString() : member.accessStartsAt || nowIso;
+    const accessDays = member.accessDays || 365;
+    const accessExpiresAt = addDays(new Date(accessStartsAt), accessDays).toISOString();
     const { error: enrollmentError } = await client
       .from("elearning_enrollments")
       .upsert(courses.map((course) => ({
@@ -611,7 +626,16 @@ export async function manageMemberAccount(
       email,
       action: "update_access",
       actor,
-      details: { previousGrade: member.currentGrade, currentGrade, courseIds: courses.map((course) => course.id) },
+      details: {
+        previousGrade: member.currentGrade,
+        previousSelectedGrades: member.grantedGrades,
+        selectedGrades,
+        currentGrade,
+        courseIds: courses.map((course) => course.id),
+        accessStartsAt,
+        accessExpiresAt,
+        accessDays,
+      },
     });
     const refreshed = (await listMemberAccounts({ email, limit: 1 }))[0];
     if (!refreshed) throw new Error("Đã sửa quyền nhưng chưa đọc lại được tài khoản.");

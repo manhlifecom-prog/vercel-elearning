@@ -163,6 +163,7 @@ export type MemberAccount = {
   crmStudentId: string;
   phone: string;
   currentGrade: number | null;
+  grantedGrades: number[];
   accountSource: string;
   approvedAt: string;
   courseIds: string[];
@@ -180,6 +181,7 @@ export type MemberProvisionInput = {
   email: string;
   name: string;
   currentGrade?: number | null;
+  grades?: number[];
   entitlementScope?: "grade" | "paid_membership";
   entitlementProduct?: "math_coaching_video_199k" | "webinar_vip_199k";
   durationDays?: number;
