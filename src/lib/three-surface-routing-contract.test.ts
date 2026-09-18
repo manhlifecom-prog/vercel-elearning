@@ -9,12 +9,15 @@ const learn = readFileSync(new URL("../app/learn/[courseId]/page.tsx", import.me
 const passwordRoute = readFileSync(new URL("../app/auth/password/route.ts", import.meta.url), "utf8");
 const registerRoute = readFileSync(new URL("../app/auth/register/route.ts", import.meta.url), "utf8");
 const googleRoute = readFileSync(new URL("../app/auth/google/route.ts", import.meta.url), "utf8");
+const appOrigin = readFileSync(new URL("app-origin.ts", import.meta.url), "utf8");
 
-test("onthi root has no competing introduction or login experience", () => {
-  assert.match(portalRoot, /user \? freeGiftLearningUrl\(\) : publicAccountUrl/);
-  assert.doesNotMatch(portalRoot, /<main|membership-site|Math Coaching/);
-  assert.match(loginCompatibility, /publicAccountUrl/);
-  assert.doesNotMatch(loginCompatibility, /LoginForm|<main/);
+test("onthi keeps anonymous login and learning routes on its own host", () => {
+  assert.match(portalRoot, /<LoginForm/);
+  assert.match(portalRoot, /className="login-wrap"/);
+  assert.match(loginCompatibility, /<LoginForm/);
+  assert.match(appOrigin, /TVT_MEMBERSHIP_ORIGIN = "https:\/\/onthi\.thayvinhtoan\.vn"/);
+  assert.match(appOrigin, /TVT_PUBLIC_ORIGIN = "https:\/\/onthi\.thayvinhtoan\.vn"/);
+  assert.doesNotMatch(appOrigin, /= "https:\/\/thayvinhtoan\.vn"/);
 });
 
 test("anonymous course and lesson requests return to the embedded root account section", () => {

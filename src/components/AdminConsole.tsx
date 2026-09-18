@@ -201,6 +201,7 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
 
       <div className="admin-shell">
         <nav className="admin-nav">
+          <Link href="/admin/communications">Thông báo & hỗ trợ</Link>
           <button className={tab === "members" ? "active" : ""} onClick={() => setTab("members")}>Thành viên</button>
           <button className={tab === "courses" ? "active" : ""} onClick={() => setTab("courses")}>Khóa học</button>
           <button className={tab === "content" ? "active" : ""} onClick={() => setTab("content")}>Nội dung</button>

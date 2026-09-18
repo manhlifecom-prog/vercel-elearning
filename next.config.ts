@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   basePath: "/hoc",
+  assetPrefix: process.env.NODE_ENV === "production" ? "https://onthi.thayvinhtoan.vn/hoc" : undefined,
   async redirects() {
     return [
       {

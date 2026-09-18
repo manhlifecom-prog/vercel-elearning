@@ -1,8 +1,16 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { freeGiftLearningUrl, publicAccountUrl } from "@/lib/app-origin";
+import { LoginForm } from "@/components/LoginForm";
+import { freeGiftLearningUrl } from "@/lib/app-origin";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   const user = await getCurrentUser();
-  redirect(user ? freeGiftLearningUrl() : publicAccountUrl({ mode: "register" }));
+  if (user) redirect(freeGiftLearningUrl());
+
+  const query = await searchParams;
+  return (
+    <main className="login-wrap">
+      <LoginForm mode={query.mode === "login" ? "login" : "register"} />
+    </main>
+  );
 }
