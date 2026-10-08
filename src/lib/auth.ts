@@ -7,7 +7,7 @@ import { clearSupabaseAuthCookies, createAdminSupabaseClient, createServerSupaba
 import { TVT_MEMBERSHIP_TENANT } from "./membership";
 import { TVT_MEMBERSHIP_BASE_PATH } from "./app-origin";
 import { deriveExclusiveSessionId } from "./session-id";
-import type { SupabaseClient } from "@supabase/supabase-js";
+type AuthClient = Pick<Awaited<ReturnType<typeof createServerSupabaseClient>>, "auth">;
 
 export const DEMO_SESSION_COOKIE = "tv_demo_user";
 export const EXCLUSIVE_SESSION_COOKIE = "tv_elearning_active_session";
@@ -99,7 +99,7 @@ function mapProfile(row: ProfileRow, fallbackEmail?: string): AppUser {
   };
 }
 
-async function verifiedIdentityFromClient(supabase: SupabaseClient): Promise<VerifiedIdentity | null> {
+async function verifiedIdentityFromClient(supabase: AuthClient): Promise<VerifiedIdentity | null> {
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) return null;
   const claims = data.claims as Record<string, unknown>;
@@ -266,7 +266,7 @@ export const getAuthenticatedProfile = cache(async (): Promise<AppUser | null> =
   return resolveAuthenticatedProfile(await getVerifiedIdentity());
 });
 
-export async function getAuthenticatedProfileFromClient(supabase: SupabaseClient) {
+export async function getAuthenticatedProfileFromClient(supabase: AuthClient) {
   return resolveAuthenticatedProfile(await verifiedIdentityFromClient(supabase));
 }
 

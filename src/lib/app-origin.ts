@@ -46,12 +46,11 @@ const PUBLIC_AUTH_REASONS = new Set([
 ]);
 
 export function publicAccountUrl(options: { reason?: string; mode?: PublicAuthMode } = {}) {
-  const url = new URL("/", `${TVT_PUBLIC_ORIGIN}/`);
+  const url = new URL(membershipPath("/login"), `${TVT_MEMBERSHIP_ORIGIN}/`);
   if (options.mode) url.searchParams.set("mode", options.mode);
   if (options.reason && PUBLIC_AUTH_REASONS.has(options.reason)) {
     url.searchParams.set("auth", options.reason);
   }
-  url.hash = "tai-khoan";
   return url.toString();
 }
 

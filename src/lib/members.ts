@@ -1,7 +1,6 @@
 import "server-only";
 
 import { randomBytes, randomInt } from "node:crypto";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminSupabaseClient, isSupabaseConfigured } from "./supabase/server";
 import type {
   MemberAccount,
@@ -97,7 +96,7 @@ function courseMatchesGrade(courseId: string, grade: number) {
   return courseId === base || courseId.startsWith(`${base}_`);
 }
 
-async function gradeCourses(client: SupabaseClient, currentGrade: number) {
+async function gradeCourses(client: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, currentGrade: number) {
   const grades = [currentGrade, currentGrade + 1].filter((grade) => grade <= 12);
   const { data, error } = await client
     .from("elearning_courses")
@@ -118,7 +117,7 @@ async function gradeCourses(client: SupabaseClient, currentGrade: number) {
 }
 
 async function paidMembershipCourses(
-  client: SupabaseClient,
+  client: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
   product: "math_coaching_video_199k" | "webinar_vip_199k",
 ) {
   if (product === "math_coaching_video_199k") {
@@ -281,7 +280,7 @@ export async function listMemberAccounts(options?: {
 }
 
 async function findOrCreateAuthUser(
-  client: SupabaseClient,
+  client: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
   email: string,
   name: string,
   password: string,
@@ -311,7 +310,7 @@ async function findOrCreateAuthUser(
 }
 
 async function writeAccessEvent(
-  client: SupabaseClient,
+  client: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
   params: { userId: string; email: string; action: string; actor: Actor; details?: Record<string, unknown> },
 ) {
   const { error } = await client.from("elearning_access_events").insert({

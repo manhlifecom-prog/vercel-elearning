@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { TVT_MEMBERSHIP_BASE_PATH } from "@/lib/app-origin";
 import { TVT_SUPABASE_AUTH_COOKIE, TVT_SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/config";
+import { elearningDatabaseSchema } from "@/lib/supabase/project-binding";
 
 export function isSupabaseConfigured() {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -18,6 +19,7 @@ export async function createServerSupabaseClient() {
   }
 
   return createServerClient(url, anonKey, {
+    db: { schema: elearningDatabaseSchema(url) },
     cookieOptions: TVT_SUPABASE_COOKIE_OPTIONS,
     cookies: {
       getAll() {
@@ -65,6 +67,7 @@ export function createAdminSupabaseClient() {
   }
 
   return createClient(url, serviceKey, {
+    db: { schema: elearningDatabaseSchema(url) },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
