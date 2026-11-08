@@ -1,3 +1,4 @@
+import { getMembershipAccess } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const CRM_AI_ORIGIN = process.env.CRM_API_ORIGIN || "https://crm.thayvinhtoan.vn";
@@ -35,6 +36,11 @@ async function forwardAiRequest(request: Request, context: RouteContext) {
   const path = (await context.params).path.join("/");
   if (!ALLOWED_AI_PATHS.some((pattern) => pattern.test(path))) {
     return Response.json({ error: "Đường dẫn AI không hợp lệ.", code: "ai_path_not_allowed" }, { status: 404 });
+  }
+
+  const access = await getMembershipAccess();
+  if (!access.user) {
+    return Response.json({ error: "Vui lòng đăng nhập lại để dùng Thầy Vinh AI.", code: "session_refresh_required" }, { status: 401 });
   }
 
   const supabase = await createServerSupabaseClient();

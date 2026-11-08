@@ -165,14 +165,8 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
 
   async function sendQuestion(event: FormEvent) {
     event.preventDefault();
-    const questionText = question.trim();
-    const content = activeId ? questionText : [
-      questionText,
-      "",
-      bootstrap?.profile.currentGrade ? `Con đang học lớp ${bootstrap.profile.currentGrade}.` : "Hãy hỏi khối lớp của con nếu chưa có thông tin.",
-      "Hướng học con mong muốn: đánh giá mức hiểu qua cách con làm bài, không suy ra học lực chỉ từ khối lớp. Nếu chưa đủ thông tin, hỏi 2–3 câu ngắn, từng câu một. Giao mỗi lần một bài nhỉnh hơn mức con đã làm được một bước nhỏ, chỉ thêm một yếu tố mới và chưa đưa đáp án. Chờ con làm rồi nhận xét cách làm, gợi ý từng bước khi con vướng. Khi con làm đúng và giải thích được thì tăng nhẹ độ khó; khi con sai thì tìm chỗ hổng, giảm mức và cho bài củng cố. Không gắn nhãn học lực từ một câu trả lời.",
-    ].join("\n");
-    if (!questionText || sending || !bootstrap?.eligibility.enabled) return;
+    const content = question.trim();
+    if (!content || sending || !bootstrap?.eligibility.enabled) return;
     setSending(true);
     setError("");
     setQuestion("");
