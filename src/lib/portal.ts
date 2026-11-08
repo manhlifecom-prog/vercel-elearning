@@ -1,6 +1,7 @@
 import { unstable_noStore as noStore } from "next/cache";
 import type { AppUser, StudentNotification, SupportRequest } from "./types";
-import { createAdminSupabaseClient, createServerSupabaseClient } from "./supabase/server";
+import { createAdminSupabaseClient } from "./supabase/server";
+import { getCurrentUser } from "./auth";
 import { TVT_MEMBERSHIP_TENANT } from "./membership";
 
 const SUPPORT_ZALO = "03857172818";
@@ -12,10 +13,21 @@ function adminClient() {
   return client;
 }
 
+// Shared CRM policies require a CRM staff identity. Learning membership must
+// not grant CRM staff access. Authorize the live learning session here and
+// retain the explicit owner/tenant filters on every portal query instead.
+async function ownPortalClient(user: AppUser) {
+  const current = await getCurrentUser();
+  if (!current || current.status !== 'active' || current.id !== user.id) {
+    throw new Error('Bạn cần đăng nhập lại.');
+  }
+  return adminClient();
+}
+
 export async function getUnreadNotificationCount(user?: AppUser | null) {
   if (!user) return 0;
   noStore();
-  const client = await createServerSupabaseClient();
+  const client = await ownPortalClient(user);
   const { data, error } = await client
     .from("elearning_notifications")
     .select("id,elearning_notification_reads!left(user_id)")
@@ -31,7 +43,7 @@ export async function getUnreadNotificationCount(user?: AppUser | null) {
 
 export async function listNotifications(user: AppUser): Promise<StudentNotification[]> {
   noStore();
-  const client = await createServerSupabaseClient();
+  const client = await ownPortalClient(user);
   const { data, error } = await client
     .from("elearning_notifications")
     .select("id,kind,title,body,href,published_at,elearning_notification_reads(user_id)")
@@ -50,7 +62,13 @@ export async function listNotifications(user: AppUser): Promise<StudentNotificat
 }
 
 export async function markNotificationRead(user: AppUser, notificationId: string) {
-  const client = await createServerSupabaseClient();
+  const client = await ownPortalClient(user);
+  const { data: notification, error: lookupError } = await client
+    .from('elearning_notifications').select('id')
+    .eq('id', notificationId).eq('tenant_key', TVT_MEMBERSHIP_TENANT)
+    .eq('status', 'published').lte('published_at', new Date().toISOString())
+    .or(`user_id.is.null,user_id.eq.${user.id}`).maybeSingle();
+  if (lookupError || !notification) throw new Error('Thông báo không khả dụng.');
   const { error } = await client.from("elearning_notification_reads").upsert({ notification_id: notificationId, user_id: user.id });
   if (error) throw error;
 }
@@ -67,7 +85,7 @@ export async function updateOwnProfile(user: AppUser, input: { name: string; pho
 export async function createSupportRequest(user: AppUser, form: FormData) {
   const phone = String(form.get("phone") || "").replace(/\D/g, "");
   if (!/^0\d{9,10}$/.test(phone)) throw new Error("Số điện thoại chưa hợp lệ.");
-  const client = await createServerSupabaseClient();
+  const client = await ownPortalClient(user);
   const { error } = await client.from("elearning_consultation_requests").insert({
     tenant_key: TVT_MEMBERSHIP_TENANT, user_id: user.id,
     full_name: String(form.get("fullName") || user.name).trim().slice(0, 120), phone,
@@ -80,7 +98,7 @@ export async function createSupportRequest(user: AppUser, form: FormData) {
 
 export async function listOwnSupportRequests(user: AppUser): Promise<SupportRequest[]> {
   noStore();
-  const client = await createServerSupabaseClient();
+  const client = await ownPortalClient(user);
   const { data, error } = await client.from("elearning_consultation_requests")
     .select("id,full_name,phone,student_grade,preferred_time,note,status,created_at")
     .eq("tenant_key", TVT_MEMBERSHIP_TENANT).eq("user_id", user.id)

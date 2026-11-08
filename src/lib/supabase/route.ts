@@ -4,6 +4,7 @@ import { TVT_MEMBERSHIP_BASE_PATH } from "@/lib/app-origin";
 import { createPreferredCookieJar } from "@/lib/supabase/cookie-precedence";
 import { TVT_SUPABASE_AUTH_COOKIE, TVT_SUPABASE_COOKIE_OPTIONS } from "@/lib/supabase/config";
 import { appendResponseCookie } from "@/lib/supabase/response-cookie";
+import { elearningDatabaseSchema } from "@/lib/supabase/project-binding";
 
 type RouteCookieOptions = {
   domain?: string;
@@ -55,6 +56,7 @@ export function createRouteSupabaseClient(request: NextRequest) {
   }
 
   const client = createServerClient(url, anonKey, {
+    db: { schema: elearningDatabaseSchema(url) },
     cookieOptions: TVT_SUPABASE_COOKIE_OPTIONS,
     cookies: {
       getAll() {

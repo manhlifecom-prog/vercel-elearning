@@ -17,7 +17,7 @@ test("the live lesson heartbeat distinguishes a displaced lease", () => {
   assert.match(heartbeat, /status: "displaced"/);
 });
 
-test("concurrent-session recovery returns to the embedded root account section", () => {
+test("concurrent-session recovery returns to the working portal login", () => {
   assert.match(appOrigin, /"concurrent"/);
-  assert.match(appOrigin, /url\.hash = "tai-khoan"/);
+  assert.match(appOrigin, /membershipPath\("\/login"\)/);
 });
