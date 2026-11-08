@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   Bell,
+  BotMessageSquare,
   ChevronDown,
   Crown,
   LogOut,
@@ -50,6 +51,7 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
             </a>
           </nav>
           <div className="header-actions">
+            <Link className="btn ai-header-button" href="/ai"><BotMessageSquare size={18} /> Thầy Vinh AI</Link>
             <a className="btn upgrade-button" href="https://thayvinhtoan.vn/mathcoaching">
               <Crown size={16} /> Nâng cấp
             </a>

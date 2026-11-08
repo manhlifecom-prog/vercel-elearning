@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, BookOpen, CalendarDays, CircleHelp, LayoutDashboard, LibraryBig, PackageOpen, Target, UserRound } from "lucide-react";
+import { Bell, BotMessageSquare, ClipboardCheck, BookOpen, CalendarDays, CircleHelp, LayoutDashboard, LibraryBig, PackageOpen, Target, UserRound } from "lucide-react";
 
 const groups = [
   { title: "Học tập", items: [
     { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/courses", label: "Khóa học của tôi", icon: BookOpen },
+    { href: "/ai", label: "Thầy Vinh AI", icon: BotMessageSquare },
+    { href: "/tests", label: "Bài kiểm tra", icon: ClipboardCheck },
     { href: "/progress", label: "Tiến độ học", icon: Target },
   ]},
   { title: "Tài khoản", items: [

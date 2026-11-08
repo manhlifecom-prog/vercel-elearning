@@ -1,0 +1,10 @@
+.page { max-width: 1450px; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 20px; }
+.controls label { display: grid; gap: 8px; font-weight: 700; }
+.controls select { min-height: 44px; padding: 10px 14px; border: 1px solid #cedbd5; border-radius: 10px; background: white; color: #173f36; font: inherit; }
+.controls p { flex-basis: 100%; margin: 0; color: #65766e; font-size: 14px; }
+.test { overflow: hidden; border: 1px solid #dedbd2; border-radius: 16px; background: white; }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #dedbd2; }
+.toolbar a { color: #075141; text-decoration: underline; }
+.frame { display: block; width: 100%; height: 85dvh; min-height: 700px; border: 0; }
+@media (max-width: 640px) { .controls label, .controls button { width: 100%; } .frame { min-height: 680px; } }
