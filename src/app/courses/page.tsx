@@ -21,7 +21,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         {query.password === "updated" ? <div className="message password-updated-message" role="status">Mật khẩu đã được đổi. Tài khoản và toàn bộ quyền khóa học được giữ nguyên.</div> : null}
         <div className="dashboard-head">
           <div>
-            <h1 className="section-title">Kho quà tặng Bí mật</h1>
+            <h1 className="section-title">Khóa học của tôi</h1>
             <p className="section-subtitle">Tài khoản đã sẵn sàng. Con có thể xem video, mở tài liệu và lưu tiến độ ngay.</p>
           </div>
         </div>

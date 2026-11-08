@@ -190,7 +190,7 @@ export function LearningPlayer({ course: initialCourse, user }: Props) {
       <div className="learning-page-title"><BookOpen size={23} /><span>Tiếp tục học</span></div>
       <div className="learning-layout">
         <section className="video-card">
-        <VideoFrame lesson={lesson} watermark={user.email} onTime={onVideoTime} onEnded={markComplete} />
+        <VideoFrame key={lesson.id} lesson={lesson} watermark={user.email} onTime={onVideoTime} onEnded={markComplete} />
         <MobilePlaylist
           sections={course.sections}
           currentSection={sectionIndex}
@@ -319,6 +319,7 @@ function VideoFrame({
   onTime: (seconds: number) => void;
   onEnded: () => void;
 }) {
+  const [playingEmbed, setPlayingEmbed] = useState(false);
   const provider = lesson.provider;
   if (provider.type === "video") {
     return (
@@ -332,9 +333,11 @@ function VideoFrame({
     );
   }
   if (provider.type === "iframe") {
+    if (!playingEmbed) return <div className="video-box embed-preview"><SafeBrandImage src={lesson.thumb || provider.thumb} alt={lesson.title} /><button className="video-start-button" type="button" onClick={() => setPlayingEmbed(true)}><Play size={40} /><span>Phát bài học</span><small>{lesson.title}</small></button></div>;
     return (
       <div className="video-box protected-video" onContextMenu={(event) => event.preventDefault()}>
         <iframe
+          loading="lazy"
           src={provider.embed}
           title={lesson.title}
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"

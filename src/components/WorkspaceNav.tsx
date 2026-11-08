@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, BotMessageSquare, ClipboardCheck, BookOpen, CalendarDays, CircleHelp, LayoutDashboard, LibraryBig, PackageOpen, Target, UserRound } from "lucide-react";
 
 const groups = [
@@ -24,8 +24,9 @@ const groups = [
   ]},
 ] as const;
 
-export function WorkspaceNav({ unreadCount }: { unreadCount: number }) {
+export function WorkspaceNav({ unreadCount, unreadBadge }: { unreadCount: number; unreadBadge?: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   return groups.map((group) => (
     <section className="student-nav-group" key={group.title}>
       <h2>{group.title}</h2>
@@ -33,8 +34,8 @@ export function WorkspaceNav({ unreadCount }: { unreadCount: number }) {
         const Icon = item.icon;
         const external = "external" in item && item.external;
         const active = !external && (pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/courses" && pathname.startsWith("/learn/")));
-        const content = <><Icon size={19} /> {item.label}{"count" in item && unreadCount ? <b className="nav-count">{unreadCount > 99 ? "99+" : unreadCount}</b> : null}</>;
-        return external ? <a href={item.href} key={item.href}>{content}</a> : <Link className={active ? "is-active" : ""} href={item.href} key={item.href}>{content}</Link>;
+        const content = <><Icon size={19} /> {item.label}{"count" in item ? unreadBadge || (unreadCount ? <b className="nav-count">{unreadCount > 99 ? "99+" : unreadCount}</b> : null) : null}</>;
+        return external ? <a href={item.href} key={item.href}>{content}</a> : <Link prefetch={false} onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} className={active ? "is-active" : ""} href={item.href} key={item.href}>{content}</Link>;
       })}</nav>
     </section>
   ));

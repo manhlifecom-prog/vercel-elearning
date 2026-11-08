@@ -263,7 +263,7 @@ async function fetchDashboardCourses(client: DbClient, user: AppUser): Promise<C
   return (data || []).map((rawRow) => {
     const row = rawRow as Record<string, unknown>;
     const course = mapCourse(row);
-    const lessonCount = Number(user.role === "admin" ? row.lesson_count : row.active_lesson_count) || 0;
+    const lessonCount = Number(user.role === "admin" && course.id !== "tvt-free-secret-gifts" ? row.lesson_count : row.active_lesson_count) || 0;
     const completedCount = embeddedCount(row, "completed_stats");
     const latestRows = Array.isArray(row.latest_progress) ? row.latest_progress : [];
     const latest = (latestRows[0] || {}) as Record<string, unknown>;
@@ -387,11 +387,13 @@ export async function getCourseDetail(user: AppUser, courseId: string): Promise<
     .from("elearning_sections")
     .select("id,course_id,title,description,status,sort_order,total_duration")
     .eq("course_id", courseId)
+    .neq("status", "archived")
     .order("sort_order", { ascending: true });
   let lessonRequest = client
     .from("elearning_lessons")
     .select("id,section_id,course_id,title,duration,label,src,thumb,register_url,intro,is_important,status,sort_order,video_asset_id,download_enabled")
     .eq("course_id", courseId)
+    .neq("status", "archived")
     .order("sort_order", { ascending: true });
 
   if (user.role !== "admin") {

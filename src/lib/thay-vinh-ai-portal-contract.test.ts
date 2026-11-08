@@ -6,6 +6,7 @@ import test from "node:test";
 const root = process.cwd();
 const proxy = read("src/app/api/ai/[...path]/route.ts");
 const workspace = read("src/components/ThayVinhAiWorkspace.tsx");
+const renderer = read("src/components/AiMessageBubble.tsx");
 const shell = read("src/components/AppShell.tsx");
 const workspaceNav = read("src/components/WorkspaceNav.tsx");
 
@@ -40,10 +41,10 @@ test("AI workspace exposes a real streamed chat flow and visible navigation", ()
   assert.match(workspace, /message\.id !== assistantId && message\.id !== userMessage\.id/);
   assert.match(workspace, /SafeBrandImage/);
   assert.match(workspace, /alt="Thầy Vinh"/);
-  assert.match(workspace, /ReactMarkdown/);
-  assert.match(workspace, /remarkMath/);
-  assert.match(workspace, /rehypeKatex/);
-  assert.match(workspace, /normalizeTutorMarkdown/);
+  assert.match(renderer, /ReactMarkdown/);
+  assert.match(renderer, /remarkMath/);
+  assert.match(renderer, /rehypeKatex/);
+  assert.match(renderer, /normalizeTutorMarkdown/);
   assert.match(workspace, /typeAnswerDelta/);
   assert.match(workspace, /await wait\(28\)/);
   assert.match(workspace, /Giao cho con một bài luyện tập/);

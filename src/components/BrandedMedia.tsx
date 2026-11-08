@@ -69,7 +69,7 @@ export function BrandedVideo({
         ref={videoRef}
         controls
         playsInline
-        preload="metadata"
+        preload="none"
         poster={poster || TVT_APPROVED_PORTRAIT}
         src={src}
         onPlay={() => setStarted(true)}

@@ -153,3 +153,12 @@
   .ai-composer { padding: 10px; }
 }
 
+
+.ai-grade-picker { margin: 0 0 18px; padding: 16px; border: 1px solid #dedbd2; border-radius: 14px; background: white; }
+.ai-grade-picker form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ai-grade-picker label { font-weight: 750; }
+.ai-grade-picker select, .ai-grade-picker button { min-height: 42px; border-radius: 9px; padding: 8px 14px; }
+.ai-grade-picker select { border: 1px solid #cfdcd6; background: white; color: #173f36; }
+.ai-grade-picker button { border: 0; background: #075141; color: white; font-weight: 750; }
+.ai-grade-picker button:disabled { opacity: .5; }
+.ai-grade-picker p { margin: 10px 0 0; font-size: 13px; color: #65766e; }

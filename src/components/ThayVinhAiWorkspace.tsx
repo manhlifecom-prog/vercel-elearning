@@ -1,9 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import rehypeKatex from "rehype-katex";
-import remarkMath from "remark-math";
+import dynamic from "next/dynamic";
 import {
   BotMessageSquare,
   BookOpenCheck,
@@ -16,6 +14,8 @@ import {
 } from "lucide-react";
 import { SafeBrandImage } from "@/components/BrandedMedia";
 
+const MessageBubble = dynamic(() => import("./AiMessageBubble"));
+
 const API_BASE = "/hoc/api/ai";
 
 type Conversation = {
@@ -24,9 +24,10 @@ type Conversation = {
   course_id: string;
   answer_mode: "guided" | "direct";
   last_message_at: string;
+  current_grade?: number | null;
 };
 
-type ChatMessage = {
+export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
@@ -77,6 +78,9 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [grade, setGrade] = useState("");
+  const [savingGrade, setSavingGrade] = useState(false);
+  const [gradeNotice, setGradeNotice] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [savingBirthDate, setSavingBirthDate] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -85,6 +89,7 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
     const next = await fetchBootstrap();
     setError("");
     setBootstrap(next);
+    setGrade(next.profile.currentGrade ? String(next.profile.currentGrade) : "");
     setConversations(next.conversations || []);
   }
 
@@ -94,6 +99,7 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
       .then((next) => {
         if (!active) return;
         setBootstrap(next);
+    setGrade(next.profile.currentGrade ? String(next.profile.currentGrade) : "");
         setConversations(next.conversations || []);
       })
       .catch((reason) => { if (active) setError(messageOf(reason)); })
@@ -126,6 +132,22 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
     setError("");
   }
 
+  async function saveGrade(event: FormEvent) {
+    event.preventDefault();
+    if (!grade || savingGrade || sending) return;
+    setSavingGrade(true);
+    setGradeNotice("");
+    try {
+      const response = await fetch(`${API_BASE}/profile`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentGrade: Number(grade) }) });
+      const payload = await readJson(response);
+      if (!response.ok) throw new Error(payload.error || "Chưa lưu được khối lớp.");
+      startConversation();
+      await refreshBootstrap();
+      setGradeNotice(`Đã chọn lớp ${grade}. AI sẽ chọn bài theo lớp và cách con làm bài.`);
+    } catch (reason) { setGradeNotice(messageOf(reason)); }
+    finally { setSavingGrade(false); }
+  }
+
   async function saveBirthDate(event: FormEvent) {
     event.preventDefault();
     if (!dateOfBirth || savingBirthDate) return;
@@ -149,7 +171,7 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
 
   async function ensureConversation() {
     if (activeId) return activeId;
-    const courseId = bootstrap?.enrollments[0]?.courseId || "tvt-free-secret-gifts";
+    const courseId = bootstrap?.enrollments.find(item => item.courseId === `course_grade_${bootstrap.profile.currentGrade}`)?.courseId || "tvt-free-secret-gifts";
     const response = await fetch(`${API_BASE}/conversations`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -213,6 +235,8 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
     }
   }
 
+  const gradeConversations = conversations.filter(conversation => !bootstrap?.profile.currentGrade || conversation.current_grade == null || conversation.current_grade === bootstrap.profile.currentGrade);
+
   const eligibility = bootstrap?.eligibility.reason
     ? ELIGIBILITY_COPY[bootstrap.eligibility.reason] || {
       title: "Tài khoản chưa sẵn sàng",
@@ -234,6 +258,7 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
         </div>
       </header>
 
+      {bootstrap ? <section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán"><form onSubmit={saveGrade}><label htmlFor="ai-current-grade">Con đang học lớp mấy?</label><select id="ai-current-grade" value={grade} onChange={event => setGrade(event.target.value)} disabled={savingGrade || sending} required><option value="">Chọn khối lớp</option>{Array.from({ length: 12 }, (_, index) => index + 1).map(value => <option key={value} value={value}>Lớp {value}</option>)}</select><button type="submit" disabled={!grade || savingGrade || sending}>{savingGrade ? "Đang lưu…" : "Chọn lớp này"}</button></form>{gradeNotice ? <p role="status">{gradeNotice}</p> : <p>AI sẽ theo lớp đã chọn, rồi điều chỉnh độ khó từ bài con làm.</p>}</section> : null}
       {loading ? (
         <div className="ai-loading"><LoaderCircle className="spin" size={24} /> Đang mở không gian học cùng AI…</div>
       ) : error && !bootstrap ? (
@@ -259,7 +284,7 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
             <button className="ai-new-chat" type="button" onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
             <div className="ai-rail-label">Gần đây</div>
             <div className="ai-conversation-list">
-              {conversations.length ? conversations.map((conversation) => (
+              {gradeConversations.length ? gradeConversations.map((conversation) => (
                 <button className={activeId === conversation.id ? "is-active" : ""} key={conversation.id} type="button" onClick={() => openConversation(conversation)}>
                   <span>{conversation.title}</span><small>{formatDate(conversation.last_message_at)}</small>
                 </button>
@@ -306,31 +331,6 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
       )}
     </main>
   );
-}
-
-function MessageBubble({ message }: { message: ChatMessage }) {
-  return (
-    <article className={`ai-message ${message.role}`}>
-      <div className="ai-message-avatar">{message.role === "assistant" ? <SafeBrandImage src={undefined} alt="Thầy Vinh" /> : "Con"}</div>
-      <div>
-        {message.role === "assistant" && message.content ? (
-          <div className={`ai-message-body${message.pending ? " is-typing" : ""}`}>
-            <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-              {normalizeTutorMarkdown(message.content)}
-            </ReactMarkdown>
-          </div>
-        ) : <p>{message.content || (message.pending ? "Đang suy nghĩ…" : "")}</p>}
-        {message.citations?.length ? <small>Nguồn: {message.citations.map((item) => item.title).filter(Boolean).join(", ")}</small> : null}
-      </div>
-    </article>
-  );
-}
-
-function normalizeTutorMarkdown(value: string) {
-  return value
-    .replace(/\\\[\s*([\s\S]*?)\s*\\\]/g, "\n$$\n$1\n$$\n")
-    .replace(/\\\(/g, "$")
-    .replace(/\\\)/g, "$");
 }
 
 async function consumeAnswerStream(

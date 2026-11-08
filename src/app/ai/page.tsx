@@ -1,4 +1,3 @@
-import "katex/dist/katex.min.css";
 import "../ai-workspace.css";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   Bell,
   BotMessageSquare,
@@ -25,7 +26,7 @@ type Props = {
 
 export async function AppShell({ user, children, compact, workspace }: Props) {
   const isStudentWorkspace = !compact && Boolean(user && workspace);
-  const unreadCount = isStudentWorkspace ? await getUnreadNotificationCount(user) : 0;
+  const unreadCount = isStudentWorkspace ? getUnreadNotificationCount(user) : Promise.resolve(0);
 
   return (
     <div className="app-shell">
@@ -57,7 +58,7 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
             </a>
             <Link className="header-icon-button" href="/notifications" aria-label="Thông báo">
               <Bell size={20} />
-              {unreadCount ? <span>{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+              <Suspense fallback={null}><UnreadCount pending={unreadCount} /></Suspense>
             </Link>
             {user.role === "admin" ? (
               <Link className="btn secondary" href="/admin">
@@ -87,7 +88,7 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
       {isStudentWorkspace ? (
         <div className="student-workspace">
           <aside className="student-nav">
-            <WorkspaceNav unreadCount={unreadCount} />
+            <WorkspaceNav unreadCount={0} unreadBadge={<Suspense fallback={null}><UnreadCount pending={unreadCount} /></Suspense>} />
             <div className="student-upgrade-card">
               <strong><Crown size={17} /> Nâng cấp tài khoản</strong>
               <p>Mở khóa lộ trình học và đặc quyền riêng cùng Thầy Vinh.</p>
@@ -99,4 +100,9 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
       ) : children}
     </div>
   );
+}
+
+async function UnreadCount({ pending }: { pending: Promise<number> }) {
+  const count = await pending;
+  return count ? <span className="nav-count">{count > 99 ? "99+" : count}</span> : null;
 }
