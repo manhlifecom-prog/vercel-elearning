@@ -36,7 +36,7 @@ export type ChatMessage = {
 };
 
 type Bootstrap = {
-  profile: { currentGrade: number | null };
+  profile: { currentGrade: number | null; mathLevel?: string | null };
   eligibility: { enabled: boolean; reason: string | null };
   enrollments: Array<{ courseId: string; accessExpiresAt?: string | null }>;
   wallet: { available_credits?: number };
@@ -56,6 +56,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [grade, setGrade] = useState(initialGrade ? String(initialGrade) : "");
+  const [mathLevel, setMathLevel] = useState("");
   const [savingGrade, setSavingGrade] = useState(false);
   const [gradeNotice, setGradeNotice] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -65,6 +66,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     setError("");
     setBootstrap(next);
     setGrade(next.profile.currentGrade ? String(next.profile.currentGrade) : "");
+    setMathLevel(next.profile.mathLevel || "");
     setConversations(next.conversations || []);
   }
 
@@ -75,7 +77,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
         if (!active) return;
         setBootstrap(next);
         setGrade(next.profile.currentGrade ? String(next.profile.currentGrade) : "");
-        setConversations(next.conversations || []);
+        setMathLevel(next.profile.mathLevel || "");
+    setConversations(next.conversations || []);
       })
       .catch((reason) => { if (active) setError(messageOf(reason)); })
       .finally(() => { if (active) setLoading(false); });
@@ -113,12 +116,12 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     setSavingGrade(true);
     setGradeNotice("");
     try {
-      const response = await fetch(`${API_BASE}/profile`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentGrade: Number(grade) }) });
+      const response = await fetch(`${API_BASE}/profile`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentGrade: Number(grade), mathLevel: mathLevel || null }) });
       const payload = await readJson(response);
       if (!response.ok) throw new Error(payload.error || "Chưa lưu được khối lớp.");
       startConversation();
       await refreshBootstrap();
-      setGradeNotice(`Đã chọn lớp ${grade}. AI sẽ chọn bài theo lớp và cách con làm bài.`);
+      setGradeNotice(`Đã lưu lớp ${grade} và học lực. AI sẽ điều chỉnh theo bài con làm.`);
     } catch (reason) { setGradeNotice(messageOf(reason)); }
     finally { setSavingGrade(false); }
   }
@@ -215,7 +218,11 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
             <option value="">Chọn khối lớp</option>
             {Array.from({ length: 12 }, (_, index) => index + 1).map(value => <option key={value} value={value}>Lớp {value}</option>)}
           </select>
-          <button type="submit" disabled={!grade || savingGrade || sending || loading || grade === String(bootstrap?.profile.currentGrade ?? "")}>{savingGrade ? "Đang lưu…" : "Chọn lớp này"}</button>
+          <label htmlFor="ai-math-level">Học lực</label>
+          <select id="ai-math-level" value={mathLevel} onChange={event => setMathLevel(event.target.value)} disabled={savingGrade || sending}>
+            <option value="">Chưa rõ</option><option value="foundation">Cần củng cố</option><option value="average">Trung bình</option><option value="good">Khá</option><option value="advanced">Giỏi</option>
+          </select>
+          <button type="submit" disabled={!grade || savingGrade || sending || loading || (grade === String(bootstrap?.profile.currentGrade ?? "") && mathLevel === (bootstrap?.profile.mathLevel || ""))}>{savingGrade ? "Đang lưu…" : "Lưu lựa chọn"}</button>
           {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
         </form>
       </section>
@@ -246,7 +253,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
             </div>
 
             <div className="ai-messages" aria-live="polite">
-              {messages.length ? messages.map((message) => <MessageBubble message={message} key={message.id} />) : (
+              {messages.length ? messages.map((message) => message.pending && !message.content ? <article className="ai-message assistant" key={message.id}><div className="ai-message-avatar">AI</div><div className="ai-typing" role="status"><span>Thầy Vinh AI đang soạn</span><i aria-hidden="true"><b /><b /><b /></i></div></article> : <MessageBubble message={message} key={message.id} />) : (
                 <div className="ai-welcome">
                   <div className="ai-orb"><SafeBrandImage src={undefined} alt="Thầy Vinh" /></div>
                   <h2>Hôm nay con muốn hiểu bài nào?</h2>

@@ -474,23 +474,14 @@ export async function getAdminData(user: AppUser): Promise<AdminData> {
   requireAdmin(user);
   if (!isSupabaseConfigured()) return getDemoAdminData();
 
-  const [overview, users, videos, enrollments, members] = await Promise.all([
+  // Initial view is the member list. Course videos and enrollment rows are
+  // requested only when their tabs open, not on every admin navigation.
+  const [overview, members] = await Promise.all([
     getAdminOverview(user),
-    adminListUsers(user, "", 50, 0),
-    adminListCourseVideos(user, "", "", 120, 0),
-    adminListEnrollments(user, "", "", 50, 0),
     listMemberAccounts({ limit: 100 }),
   ]);
+  return { ...overview, users: [], sections: [], lessons: [], enrollments: [], videoAssets: [], members };
 
-  return {
-    ...overview,
-    users: users.items,
-    sections: videos.sections,
-    lessons: videos.lessons,
-    enrollments: enrollments.items,
-    videoAssets: videos.videoAssets || [],
-    members,
-  };
 }
 
 export async function getAdminOverview(user: AppUser): Promise<AdminOverview> {

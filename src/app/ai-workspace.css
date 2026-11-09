@@ -161,3 +161,11 @@
 .ai-grade-picker span { color: #65766e; font-size: 12px; }
 .ai-history-loading { color: #728078; font-size: 12px; margin: 8px; }
 .ai-inline-error button { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }
+
+.ai-typing { display: flex; align-items: center; gap: 10px; color: #65766e; font-size: 13px; }
+.ai-typing i { display: inline-flex; gap: 4px; }
+.ai-typing b { width: 5px; height: 5px; border-radius: 50%; background: #28745e; animation: ai-typing-dot 1.2s ease-in-out infinite; }
+.ai-typing b:nth-child(2) { animation-delay: .15s; }
+.ai-typing b:nth-child(3) { animation-delay: .3s; }
+@keyframes ai-typing-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ai-typing b { animation: none; } }

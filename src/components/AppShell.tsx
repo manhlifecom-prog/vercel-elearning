@@ -38,7 +38,7 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
       </div>
       {!compact && user ? (
         <header className="header">
-          <Link href="/learn/tvt-free-secret-gifts" className="logo" aria-label="Thầy Vinh Toán">
+          <Link prefetch={false} href="/learn/tvt-free-secret-gifts" className="logo" aria-label="Thầy Vinh Toán">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="https://thayvinhtoan.vn/assets/media/mathcoaching-logo-official-600.png" alt="Thầy Vinh Toán" />
           </Link>
@@ -52,16 +52,16 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
             </a>
           </nav>
           <div className="header-actions">
-            <Link className="btn ai-header-button" href="/ai"><BotMessageSquare size={18} /> Thầy Vinh AI</Link>
+            <Link prefetch={false} className="btn ai-header-button" href="/ai"><BotMessageSquare size={18} /> Thầy Vinh AI</Link>
             <a className="btn upgrade-button" href="https://thayvinhtoan.vn/mathcoaching">
               <Crown size={16} /> Nâng cấp
             </a>
-            <Link className="header-icon-button" href="/notifications" aria-label="Thông báo">
+            <Link prefetch={false} className="header-icon-button" href="/notifications" aria-label="Thông báo">
               <Bell size={20} />
               <Suspense fallback={null}><UnreadCount pending={unreadCount} /></Suspense>
             </Link>
             {user.role === "admin" ? (
-              <Link className="btn secondary" href="/admin">
+              <Link prefetch={false} className="btn secondary" href="/admin">
                 <Settings size={16} />
                 Quản trị
               </Link>

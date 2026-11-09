@@ -17,7 +17,7 @@ export default function MessageBubble({ message }: { message: ChatMessage }) {
               {normalizeTutorMarkdown(message.content)}
             </ReactMarkdown>
           </div>
-        ) : <p>{message.content || (message.pending ? "Đang suy nghĩ…" : "")}</p>}
+        ) : <p>{message.content || (message.pending ? "Thầy Vinh AI đang soạn…" : "")}</p>}
         {message.citations?.length ? <small>Nguồn: {message.citations.map((item) => item.title).filter(Boolean).join(", ")}</small> : null}
       </div>
     </article>

@@ -2,6 +2,8 @@
 
 import { FormEvent, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+const StaffAccessPanel = dynamic(() => import("./StaffAccessPanel"));
 import {
   adminBulkAddLessonsAction,
   adminListMembersAction,
@@ -17,7 +19,7 @@ import {
 import type { AdminData, Course, Enrollment, Lesson, MemberAccount, Section } from "@/lib/types";
 import { providerLabel } from "@/lib/video";
 
-type Tab = "members" | "courses" | "content" | "enrollments";
+type Tab = "members" | "courses" | "content" | "enrollments" | "staff";
 
 export function AdminConsole({ initialData }: { initialData: AdminData }) {
   const [tab, setTab] = useState<Tab>("members");
@@ -202,12 +204,14 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
       <div className="admin-shell">
         <nav className="admin-nav">
           <Link href="/admin/communications">Thông báo & hỗ trợ</Link>
+          <button className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>Nhân sự quản lý</button>
           <button className={tab === "members" ? "active" : ""} onClick={() => setTab("members")}>Thành viên</button>
           <button className={tab === "courses" ? "active" : ""} onClick={() => setTab("courses")}>Khóa học</button>
-          <button className={tab === "content" ? "active" : ""} onClick={() => setTab("content")}>Nội dung</button>
-          <button className={tab === "enrollments" ? "active" : ""} onClick={() => setTab("enrollments")}>Phân quyền</button>
+          <button className={tab === "content" ? "active" : ""} onClick={() => { setTab("content"); if (!lessons.length) reloadVideos(); }}>Nội dung</button>
+          <button className={tab === "enrollments" ? "active" : ""} onClick={() => { setTab("enrollments"); if (!enrollments.length) reloadEnrollments(); }}>Phân quyền</button>
         </nav>
         <section className="admin-main" aria-busy={isPending}>
+          {tab === "staff" ? <StaffAccessPanel /> : null}
           {tab === "members" ? (
             <MembersTab
               credential={issuedCredential}
