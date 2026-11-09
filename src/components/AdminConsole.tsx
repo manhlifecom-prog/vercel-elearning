@@ -3,7 +3,8 @@
 import { FormEvent, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-const StaffAccessPanel = dynamic(() => import("./StaffAccessPanel"));
+const loadStaffAccessPanel = () => import("./StaffAccessPanel");
+const StaffAccessPanel = dynamic(loadStaffAccessPanel, { loading: () => <p role="status">Đang mở quản lý nhân sự…</p> });
 import {
   adminBulkAddLessonsAction,
   adminListMembersAction,
@@ -204,7 +205,7 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
       <div className="admin-shell">
         <nav className="admin-nav">
           <Link href="/admin/communications">Thông báo & hỗ trợ</Link>
-          <button className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>Nhân sự quản lý</button>
+          <button onMouseEnter={() => { void loadStaffAccessPanel(); }} onFocus={() => { void loadStaffAccessPanel(); }} className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>Nhân sự quản lý</button>
           <button className={tab === "members" ? "active" : ""} onClick={() => setTab("members")}>Thành viên</button>
           <button className={tab === "courses" ? "active" : ""} onClick={() => setTab("courses")}>Khóa học</button>
           <button className={tab === "content" ? "active" : ""} onClick={() => { setTab("content"); if (!lessons.length) reloadVideos(); }}>Nội dung</button>

@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { SafeBrandImage } from "@/components/BrandedMedia";
 
-const MessageBubble = dynamic(() => import("./AiMessageBubble"));
+const loadMessageBubble = () => import("./AiMessageBubble");
+const MessageBubble = dynamic(loadMessageBubble, { loading: () => <p className="ai-history-loading" role="status">Đang hiển thị tin nhắn…</p> });
 
 const API_BASE = "/hoc/api/ai";
 
@@ -60,6 +61,10 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   const [savingGrade, setSavingGrade] = useState(false);
   const [gradeNotice, setGradeNotice] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const followMessagesRef = useRef(true);
+  const historyRequestRef = useRef<AbortController | null>(null);
+  const [openingConversation, setOpeningConversation] = useState(false);
 
   async function refreshBootstrap() {
     const next = await fetchBootstrap();
@@ -78,7 +83,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
         setBootstrap(next);
         setGrade(next.profile.currentGrade ? String(next.profile.currentGrade) : "");
         setMathLevel(next.profile.mathLevel || "");
-    setConversations(next.conversations || []);
+        setConversations(next.conversations || []);
       })
       .catch((reason) => { if (active) setError(messageOf(reason)); })
       .finally(() => { if (active) setLoading(false); });
@@ -86,24 +91,37 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   }, []);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (followMessagesRef.current && messagesRef.current) {
+      messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+    }
   }, [messages]);
 
   async function openConversation(conversation: Conversation) {
-    setActiveId(conversation.id);
-    setAnswerMode(conversation.answer_mode || "guided");
-    setMessages([]);
+    historyRequestRef.current?.abort();
+    const controller = new AbortController();
+    historyRequestRef.current = controller;
+    setOpeningConversation(true);
     setError("");
-    const response = await fetch(`${API_BASE}/conversations/${conversation.id}`, { cache: "no-store" });
-    const payload = await readJson(response);
-    if (!response.ok) {
-      setError(payload.error || "Không thể tải cuộc trò chuyện.");
-      return;
+    try {
+      const response = await fetch(`${API_BASE}/conversations/${conversation.id}`, { cache: "no-store", signal: controller.signal });
+      const payload = await readJson(response);
+      if (controller.signal.aborted) return;
+      if (!response.ok) throw new Error(payload.error || "Không thể tải cuộc trò chuyện.");
+      setActiveId(conversation.id);
+      setAnswerMode(conversation.answer_mode || "guided");
+      followMessagesRef.current = true;
+      setMessages(Array.isArray(payload.messages) ? payload.messages as ChatMessage[] : []);
+    } catch (reason) {
+      if (!controller.signal.aborted) setError(messageOf(reason));
+    } finally {
+      if (!controller.signal.aborted) setOpeningConversation(false);
     }
-    setMessages(Array.isArray(payload.messages) ? payload.messages as ChatMessage[] : []);
   }
 
   function startConversation() {
+    historyRequestRef.current?.abort();
+    setOpeningConversation(false);
+    followMessagesRef.current = true;
     setActiveId("");
     setMessages([]);
     setQuestion("");
@@ -145,7 +163,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   async function sendQuestion(event: FormEvent) {
     event.preventDefault();
     const content = question.trim();
-    if (!content || sending || !bootstrap?.eligibility.enabled) return;
+    if (!content || sending || openingConversation || !bootstrap?.eligibility.enabled) return;
+    followMessagesRef.current = true;
     setSending(true);
     setError("");
     setQuestion("");
@@ -220,7 +239,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           </select>
           <label htmlFor="ai-math-level">Học lực</label>
           <select id="ai-math-level" value={mathLevel} onChange={event => setMathLevel(event.target.value)} disabled={savingGrade || sending}>
-            <option value="">Chưa rõ</option><option value="foundation">Cần củng cố</option><option value="average">Trung bình</option><option value="good">Khá</option><option value="advanced">Giỏi</option>
+            <option value="">Chưa rõ · AI sẽ hỏi con</option><option value="foundation">Cần củng cố</option><option value="average">Trung bình</option><option value="good">Khá</option><option value="advanced">Giỏi</option>
           </select>
           <button type="submit" disabled={!grade || savingGrade || sending || loading || (grade === String(bootstrap?.profile.currentGrade ?? "") && mathLevel === (bootstrap?.profile.mathLevel || ""))}>{savingGrade ? "Đang lưu…" : "Lưu lựa chọn"}</button>
           {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
@@ -228,12 +247,12 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
       </section>
         <div className="ai-workspace">
           <aside className="ai-conversation-rail">
-            <button className="ai-new-chat" type="button" onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
+            <button className="ai-new-chat" type="button" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
             <div className="ai-rail-label">Gần đây</div>
             {loading ? <p className="ai-history-loading" role="status">Đang tải lịch sử…</p> : null}
             <div className="ai-conversation-list">
               {gradeConversations.length ? gradeConversations.map((conversation) => (
-                <button className={activeId === conversation.id ? "is-active" : ""} key={conversation.id} type="button" onClick={() => openConversation(conversation)}>
+                <button className={activeId === conversation.id ? "is-active" : ""} key={conversation.id} type="button" disabled={sending} onClick={() => openConversation(conversation)}>
                   <span>{conversation.title}</span><small>{formatDate(conversation.last_message_at)}</small>
                 </button>
               )) : <p>Chưa có cuộc trò chuyện nào.</p>}
@@ -252,14 +271,15 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
               </label>
             </div>
 
-            <div className="ai-messages" aria-live="polite">
+            <div className="ai-messages" ref={messagesRef} aria-live="polite" aria-busy={openingConversation} onScroll={() => { const panel = messagesRef.current; if (panel) followMessagesRef.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 100; }}>
+              {openingConversation ? <p className="ai-history-loading" role="status">Đang mở cuộc trò chuyện…</p> : null}
               {messages.length ? messages.map((message) => message.pending && !message.content ? <article className="ai-message assistant" key={message.id}><div className="ai-message-avatar">AI</div><div className="ai-typing" role="status"><span>Thầy Vinh AI đang soạn</span><i aria-hidden="true"><b /><b /><b /></i></div></article> : <MessageBubble message={message} key={message.id} />) : (
                 <div className="ai-welcome">
                   <div className="ai-orb"><SafeBrandImage src={undefined} alt="Thầy Vinh" /></div>
-                  <h2>Hôm nay con muốn hiểu bài nào?</h2>
-                  <p>Con hãy gửi đề bài hoặc nói phần đang vướng. Thầy Vinh AI sẽ gợi mở để con tự tìm ra cách làm.</p>
+                  <h2>{mathLevel ? "Hôm nay con muốn hiểu bài nào?" : "Con thấy môn Toán của mình ở mức nào?"}</h2>
+                  <p>{mathLevel ? "Con hãy gửi đề bài hoặc nói phần đang vướng. Thầy Vinh AI sẽ gợi mở để con tự tìm ra cách làm." : "Cần củng cố, trung bình, khá hay giỏi? Nếu chưa biết, con cứ nói để thầy hỏi từng câu ngắn rồi chọn bài phù hợp."}</p>
                   <div className="ai-suggestions">
-                    {["Giúp con hiểu bài đang học", "Giao cho con một bài luyện tập theo mức con làm được", "Chấm và nhận xét bài làm của con"].map((item) => (
+                    {(mathLevel ? ["Giúp con hiểu bài đang học", "Giao cho con một bài luyện tập theo mức con làm được", "Chấm và nhận xét bài làm của con"] : ["Con chưa biết học lực, thầy hỏi con vài câu nhé", "Giúp con hiểu bài đang học"]).map((item) => (
                       <button type="button" key={item} onClick={() => setQuestion(item)}><BookOpenCheck size={16} /> {item}</button>
                     ))}
                   </div>
@@ -270,8 +290,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
 
             <div>{error || eligibilityMessage ? <div className="ai-inline-error" role="alert"><CircleAlert size={17} /> {error || eligibilityMessage}{!bootstrap && !loading ? <button type="button" onClick={() => { setLoading(true); refreshBootstrap().catch(reason => setError(messageOf(reason))).finally(() => setLoading(false)); }}>Thử lại</button> : null}</div> : null}</div>
             <form className="ai-composer" onSubmit={sendQuestion}>
-              <textarea aria-label="Câu hỏi cho Thầy Vinh AI" placeholder="Nhập câu hỏi hoặc phần con chưa hiểu…" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={6000} rows={2} disabled={sending} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
-              <button type="submit" aria-label="Gửi câu hỏi" disabled={!question.trim() || sending || loading || !bootstrap?.eligibility.enabled}>{sending ? <LoaderCircle className="spin" size={20} /> : <Send size={20} />}</button>
+              <textarea onFocus={() => { void loadMessageBubble(); }} aria-label="Câu hỏi cho Thầy Vinh AI" placeholder="Nhập câu hỏi hoặc phần con chưa hiểu…" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={6000} rows={2} disabled={sending || openingConversation} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+              <button type="submit" aria-label="Gửi câu hỏi" disabled={!question.trim() || sending || openingConversation || loading || !bootstrap?.eligibility.enabled}>{sending ? <LoaderCircle className="spin" size={20} /> : <Send size={20} />}</button>
               <p>AI có thể nhầm. Con hãy đối chiếu học liệu và hỏi người lớn khi cần.</p>
             </form>
           </section>
