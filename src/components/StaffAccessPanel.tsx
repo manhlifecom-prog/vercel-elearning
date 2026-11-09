@@ -8,13 +8,14 @@ export default function StaffAccessPanel() {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [notice, setNotice] = useState("");
   const [pending, startTransition] = useTransition();
-  useEffect(() => { let active = true; listPortalAdministrators().then(items => { if (active) setStaff(items); }).catch(error => { if (active) setNotice(error.message); }); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; listPortalAdministrators().then(items => { if (active) setStaff(items); }).catch(() => { if (active) setNotice("Chưa tải được danh sách quản trị viên."); }); return () => { active = false; }; }, []);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     startTransition(async () => {
       try {
-        await setPortalAdministrator({ email: String(form.get("email")), role: form.get("role") === "admin" ? "admin" : "student" });
+        const result = await setPortalAdministrator({ email: String(form.get("email")), role: form.get("role") === "admin" ? "admin" : "student" });
+        if (!result.ok) { setNotice(result.error); return; }
         setStaff(await listPortalAdministrators());
         setNotice("Đã cập nhật quyền. Nhân sự tải lại khu học để thấy mục Quản trị.");
       } catch (error) { setNotice(error instanceof Error ? error.message : "Chưa cập nhật được quyền."); }

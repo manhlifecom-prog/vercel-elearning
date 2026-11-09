@@ -188,7 +188,7 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
       <div className="dashboard-head">
         <div>
           <h1 className="section-title">Quản trị Elearning</h1>
-          <p className="section-subtitle">Quản lý khóa học, video và học viên theo kiểu nhẹ, phân trang, không tải toàn bộ dữ liệu.</p>
+          <p className="section-subtitle">Quản lý tài khoản học viên, khóa học và quyền của nhân sự.</p>
         </div>
       </div>
 
@@ -430,7 +430,7 @@ function MembersTab({
           <label className="field"><span>Mật khẩu</span><input name="password" type="text" minLength={8} placeholder="Để trống để tự tạo" /></label>
         </div>
         <label className="field"><span>Ghi chú</span><input name="note" placeholder="Đơn hàng / người duyệt / ghi chú gia hạn" /></label>
-        <button className="btn member-activate-btn" type="submit">Kích hoạt và cấp quyền 365 ngày</button>
+        <button className="btn member-activate-btn" type="submit">Kích hoạt và cấp quyền học</button>
       </form>
 
       {credential ? (

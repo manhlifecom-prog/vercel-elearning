@@ -18,6 +18,7 @@ export async function listPortalAdministrators() {
 }
 
 export async function setPortalAdministrator(input: { email: string; role: "admin" | "student" }) {
+  try {
   const actor = await getCurrentUser();
   if (!actor) throw new Error("Vui lòng đăng nhập lại.");
   requireAdmin(actor);
@@ -31,5 +32,8 @@ export async function setPortalAdministrator(input: { email: string; role: "admi
   const { data, error } = await client.from("elearning_profiles").update({ role: input.role, updated_at: new Date().toISOString() }).eq("tenant_key", TVT_MEMBERSHIP_TENANT).eq("id", target!.id).select("id,role").single();
   if (error || data?.role !== input.role) throw new Error("Chưa cập nhật được quyền.");
   revalidatePath("/admin");
-  return { ok: true };
+  return { ok: true as const };
+  } catch (error) {
+    return { ok: false as const, error: error instanceof Error ? error.message : "Chưa cập nhật được quyền." };
+  }
 }
