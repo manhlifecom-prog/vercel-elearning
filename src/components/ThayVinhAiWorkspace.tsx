@@ -45,30 +45,7 @@ type Bootstrap = {
   retention: { messagesDays: number; originalAttachmentsDays: number };
 };
 
-const ELIGIBILITY_COPY: Record<string, { title: string; body: string }> = {
-  paid_enrollment_required: {
-    title: "Cần một khóa học trả phí còn hiệu lực",
-    body: "Thầy Vinh AI sử dụng đúng học liệu thuộc khóa con đang học. Phụ huynh có thể kiểm tra quyền học hoặc liên hệ hỗ trợ.",
-  },
-  grade_required: {
-    title: "Chưa có thông tin khối lớp",
-    body: "Vui lòng cập nhật khối lớp trong hồ sơ học sinh để AI chọn đúng mức độ và học liệu.",
-  },
-  birth_date_required: {
-    title: "Cần bổ sung ngày sinh",
-    body: "Thông tin độ tuổi giúp hệ thống áp dụng đúng cơ chế an toàn cho học sinh.",
-  },
-  guardian_verification_required: {
-    title: "Đang chờ phụ huynh xác minh",
-    body: "Học sinh dưới 18 tuổi cần phụ huynh đồng ý và xác minh email, Zalo trước khi trò chuyện.",
-  },
-  zdr_approval_required: {
-    title: "Tài khoản đang chờ phê duyệt an toàn",
-    body: "AI cho học sinh dưới 13 tuổi chỉ được mở khi chế độ bảo vệ dữ liệu nâng cao đã sẵn sàng.",
-  },
-};
-
-export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
+export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName: string; initialGrade: number | null }) {
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState("");
@@ -78,11 +55,9 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [grade, setGrade] = useState("");
+  const [grade, setGrade] = useState(initialGrade ? String(initialGrade) : "");
   const [savingGrade, setSavingGrade] = useState(false);
   const [gradeNotice, setGradeNotice] = useState("");
-  const [dateOfBirth, setDateOfBirth] = useState("");
-  const [savingBirthDate, setSavingBirthDate] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   async function refreshBootstrap() {
@@ -99,7 +74,7 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
       .then((next) => {
         if (!active) return;
         setBootstrap(next);
-    setGrade(next.profile.currentGrade ? String(next.profile.currentGrade) : "");
+        setGrade(next.profile.currentGrade ? String(next.profile.currentGrade) : "");
         setConversations(next.conversations || []);
       })
       .catch((reason) => { if (active) setError(messageOf(reason)); })
@@ -146,27 +121,6 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
       setGradeNotice(`Đã chọn lớp ${grade}. AI sẽ chọn bài theo lớp và cách con làm bài.`);
     } catch (reason) { setGradeNotice(messageOf(reason)); }
     finally { setSavingGrade(false); }
-  }
-
-  async function saveBirthDate(event: FormEvent) {
-    event.preventDefault();
-    if (!dateOfBirth || savingBirthDate) return;
-    setSavingBirthDate(true);
-    setError("");
-    try {
-      const response = await fetch(`${API_BASE}/consent`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dateOfBirth }),
-      });
-      const payload = await readJson(response);
-      if (!response.ok) throw new Error(payload.error || "Không thể lưu ngày sinh.");
-      await refreshBootstrap();
-    } catch (reason) {
-      setError(messageOf(reason));
-    } finally {
-      setSavingBirthDate(false);
-    }
   }
 
   async function ensureConversation() {
@@ -223,7 +177,6 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
           message.id === assistantId ? { ...message, citations, pending: false } : message
         )));
       });
-      await refreshBootstrap();
     } catch (reason) {
       setError(messageOf(reason));
       setQuestion(content);
@@ -237,12 +190,9 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
 
   const gradeConversations = conversations.filter(conversation => !bootstrap?.profile.currentGrade || conversation.current_grade == null || conversation.current_grade === bootstrap.profile.currentGrade);
 
-  const eligibility = bootstrap?.eligibility.reason
-    ? ELIGIBILITY_COPY[bootstrap.eligibility.reason] || {
-      title: "Tài khoản chưa sẵn sàng",
-      body: "Vui lòng liên hệ hỗ trợ để kiểm tra quyền sử dụng Thầy Vinh AI.",
-    }
-    : null;
+  const eligibilityMessage = bootstrap && !bootstrap.eligibility.enabled
+    ? "Tài khoản đang chờ hỗ trợ kích hoạt AI. Vui lòng liên hệ thầy cô."
+    : "";
 
   return (
     <main className="ai-page">
@@ -258,31 +208,22 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
         </div>
       </header>
 
-      {bootstrap ? <section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán"><form onSubmit={saveGrade}><label htmlFor="ai-current-grade">Con đang học lớp mấy?</label><select id="ai-current-grade" value={grade} onChange={event => setGrade(event.target.value)} disabled={savingGrade || sending} required><option value="">Chọn khối lớp</option>{Array.from({ length: 12 }, (_, index) => index + 1).map(value => <option key={value} value={value}>Lớp {value}</option>)}</select><button type="submit" disabled={!grade || savingGrade || sending}>{savingGrade ? "Đang lưu…" : "Chọn lớp này"}</button></form>{gradeNotice ? <p role="status">{gradeNotice}</p> : <p>AI sẽ theo lớp đã chọn, rồi điều chỉnh độ khó từ bài con làm.</p>}</section> : null}
-      {loading ? (
-        <div className="ai-loading"><LoaderCircle className="spin" size={24} /> Đang mở không gian học cùng AI…</div>
-      ) : error && !bootstrap ? (
-        <section className="ai-gate ai-gate-error"><CircleAlert size={27} /><div><h2>Chưa thể mở Thầy Vinh AI</h2><p>{error}</p><button type="button" onClick={() => { setLoading(true); refreshBootstrap().catch((reason) => setError(messageOf(reason))).finally(() => setLoading(false)); }}>Thử lại</button></div></section>
-      ) : eligibility ? (
-        <section className="ai-gate">
-          <ShieldCheck size={32} />
-          <div>
-            <h2>{eligibility.title}</h2><p>{eligibility.body}</p>
-            {bootstrap?.eligibility.reason === "birth_date_required" ? (
-              <form className="ai-birth-date-form" onSubmit={saveBirthDate}>
-                <label htmlFor="ai-date-of-birth">Ngày sinh</label>
-                <input id="ai-date-of-birth" type="date" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} required />
-                <button type="submit" disabled={!dateOfBirth || savingBirthDate}>{savingBirthDate ? "Đang lưu…" : "Lưu và tiếp tục"}</button>
-                {error ? <p className="ai-inline-error" role="alert">{error}</p> : null}
-              </form>
-            ) : <a href="https://thayvinhtoan.vn/#lien-he">Liên hệ hỗ trợ</a>}
-          </div>
-        </section>
-      ) : (
+      <section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán">
+        <form onSubmit={saveGrade}>
+          <label htmlFor="ai-current-grade">Khối lớp</label>
+          <select id="ai-current-grade" value={grade} onChange={event => setGrade(event.target.value)} disabled={savingGrade || sending} required>
+            <option value="">Chọn khối lớp</option>
+            {Array.from({ length: 12 }, (_, index) => index + 1).map(value => <option key={value} value={value}>Lớp {value}</option>)}
+          </select>
+          <button type="submit" disabled={!grade || savingGrade || sending || loading || grade === String(bootstrap?.profile.currentGrade ?? "")}>{savingGrade ? "Đang lưu…" : "Chọn lớp này"}</button>
+          {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
+        </form>
+      </section>
         <div className="ai-workspace">
           <aside className="ai-conversation-rail">
             <button className="ai-new-chat" type="button" onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
             <div className="ai-rail-label">Gần đây</div>
+            {loading ? <p className="ai-history-loading" role="status">Đang tải lịch sử…</p> : null}
             <div className="ai-conversation-list">
               {gradeConversations.length ? gradeConversations.map((conversation) => (
                 <button className={activeId === conversation.id ? "is-active" : ""} key={conversation.id} type="button" onClick={() => openConversation(conversation)}>
@@ -320,15 +261,14 @@ export function ThayVinhAiWorkspace({ studentName }: { studentName: string }) {
               <div ref={chatEndRef} />
             </div>
 
-            {error ? <div className="ai-inline-error" role="alert"><CircleAlert size={17} /> {error}</div> : null}
+            <div>{error || eligibilityMessage ? <div className="ai-inline-error" role="alert"><CircleAlert size={17} /> {error || eligibilityMessage}{!bootstrap && !loading ? <button type="button" onClick={() => { setLoading(true); refreshBootstrap().catch(reason => setError(messageOf(reason))).finally(() => setLoading(false)); }}>Thử lại</button> : null}</div> : null}</div>
             <form className="ai-composer" onSubmit={sendQuestion}>
-              <textarea aria-label="Câu hỏi cho Thầy Vinh AI" placeholder="Nhập câu hỏi hoặc phần con chưa hiểu…" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={6000} rows={2} disabled={sending} />
-              <button type="submit" aria-label="Gửi câu hỏi" disabled={!question.trim() || sending}>{sending ? <LoaderCircle className="spin" size={20} /> : <Send size={20} />}</button>
+              <textarea aria-label="Câu hỏi cho Thầy Vinh AI" placeholder="Nhập câu hỏi hoặc phần con chưa hiểu…" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={6000} rows={2} disabled={sending} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+              <button type="submit" aria-label="Gửi câu hỏi" disabled={!question.trim() || sending || loading || !bootstrap?.eligibility.enabled}>{sending ? <LoaderCircle className="spin" size={20} /> : <Send size={20} />}</button>
               <p>AI có thể nhầm. Con hãy đối chiếu học liệu và hỏi người lớn khi cần.</p>
             </form>
           </section>
         </div>
-      )}
     </main>
   );
 }
@@ -352,23 +292,11 @@ async function consumeAnswerStream(
       const raw = frame.match(/^data:\s*(.+)$/m)?.[1];
       if (!raw) continue;
       const payload = JSON.parse(raw);
-      if (event === "delta") await typeAnswerDelta(String(payload.delta || ""), onDelta);
+      if (event === "delta") await onDelta(String(payload.delta || ""));
       if (event === "done") onDone(Array.isArray(payload.citations) ? payload.citations : []);
     }
     if (done) break;
   }
-}
-
-async function typeAnswerDelta(delta: string, onDelta: (delta: string) => void | Promise<void>) {
-  const words = delta.match(/\S+\s*|\s+/gu) || [delta];
-  for (const word of words) {
-    await onDelta(word);
-    await wait(28);
-  }
-}
-
-function wait(milliseconds: number) {
-  return new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
 }
 
 async function readJson(response: Response) {

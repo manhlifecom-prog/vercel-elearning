@@ -8,7 +8,7 @@
 
 .ai-page {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-height: calc(100dvh - 124px);
   padding: 22px clamp(16px, 2.5vw, 34px) 28px;
 }
@@ -48,18 +48,13 @@
 .ai-gate h2 { margin: 0 0 7px; color: #173f36; font-size: 23px; }
 .ai-gate p { margin: 0 0 16px; color: #65766e; }
 .ai-gate a, .ai-gate button { display: inline-flex; min-height: 40px; align-items: center; border: 0; border-radius: 10px; padding: 9px 14px; background: #075141; color: #fff; font-size: 13px; font-weight: 850; }
-.ai-birth-date-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; max-width: 440px; }
-.ai-birth-date-form label { width: 100%; color: #29483f; font-size: 13px; font-weight: 800; }
-.ai-birth-date-form input { min-height: 42px; border: 1px solid #cfdcd6; border-radius: 10px; padding: 8px 11px; background: #fff; color: #173f36; font: inherit; }
-.ai-birth-date-form button:disabled { cursor: wait; opacity: .6; }
-.ai-birth-date-form .ai-inline-error { width: 100%; margin: 0; }
 .ai-gate-error > svg { color: #b44335; }
 
 .ai-workspace {
   display: grid;
   grid-template-columns: 255px minmax(0, 1fr);
-  min-height: 620px;
-  height: calc(100dvh - 214px);
+  min-height: 470px;
+  height: calc(100dvh - 300px);
   overflow: hidden;
   border: 1px solid #dedbd2;
   border-radius: 20px;
@@ -154,7 +149,7 @@
 }
 
 
-.ai-grade-picker { margin: 0 0 18px; padding: 16px; border: 1px solid #dedbd2; border-radius: 14px; background: white; }
+.ai-grade-picker { margin: 0 0 12px; padding: 0; }
 .ai-grade-picker form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .ai-grade-picker label { font-weight: 750; }
 .ai-grade-picker select, .ai-grade-picker button { min-height: 42px; border-radius: 9px; padding: 8px 14px; }
@@ -162,3 +157,7 @@
 .ai-grade-picker button { border: 0; background: #075141; color: white; font-weight: 750; }
 .ai-grade-picker button:disabled { opacity: .5; }
 .ai-grade-picker p { margin: 10px 0 0; font-size: 13px; color: #65766e; }
+
+.ai-grade-picker span { color: #65766e; font-size: 12px; }
+.ai-history-loading { color: #728078; font-size: 12px; margin: 8px; }
+.ai-inline-error button { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }

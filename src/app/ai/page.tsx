@@ -18,7 +18,7 @@ export default async function ThayVinhAiPage() {
 
   return (
     <AppShell user={access.user} workspace>
-      <ThayVinhAiWorkspace studentName={access.user.name} />
+      <ThayVinhAiWorkspace studentName={access.user.name} initialGrade={access.user.currentGrade ?? null} />
     </AppShell>
   );
 }

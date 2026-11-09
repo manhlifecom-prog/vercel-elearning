@@ -32,9 +32,9 @@ test("AI workspace exposes a real streamed chat flow and visible navigation", ()
   assert.match(workspace, /text\/event-stream/);
   assert.match(workspace, /idempotencyKey: `portal:/);
   assert.match(workspace, /Gợi mở từng bước/);
-  assert.match(workspace, /ELIGIBILITY_COPY/);
+  assert.match(workspace, /eligibilityMessage/);
   assert.match(workspace, /Chat không giới hạn/);
-  assert.match(workspace, /type="date"/);
+  assert.doesNotMatch(workspace, /type="date"|saveBirthDate|ai-birth-date-form/);
   assert.match(workspace, /method: "PATCH"/);
   assert.match(workspace, /tvt-free-secret-gifts/);
   assert.match(workspace, /setQuestion\(content\)/);
@@ -45,8 +45,8 @@ test("AI workspace exposes a real streamed chat flow and visible navigation", ()
   assert.match(renderer, /remarkMath/);
   assert.match(renderer, /rehypeKatex/);
   assert.match(renderer, /normalizeTutorMarkdown/);
-  assert.match(workspace, /typeAnswerDelta/);
-  assert.match(workspace, /await wait\(28\)/);
+  assert.match(workspace, /await onDelta/);
+  assert.doesNotMatch(workspace, /await wait\(28\)/);
   assert.match(workspace, /Giao cho con một bài luyện tập/);
   assert.match(workspace, /Chấm và nhận xét bài làm của con/);
 });
