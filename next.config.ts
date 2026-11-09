@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   basePath: "/hoc",
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async redirects() {
     return [
       {

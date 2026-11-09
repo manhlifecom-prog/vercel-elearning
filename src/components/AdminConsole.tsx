@@ -204,6 +204,7 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
 
       <div className="admin-shell">
         <nav className="admin-nav">
+          <Link href="/admin/ai">Giáo án AI & kho đề</Link>
           <Link href="/admin/communications">Thông báo & hỗ trợ</Link>
           <button onMouseEnter={() => { void loadStaffAccessPanel(); }} onFocus={() => { void loadStaffAccessPanel(); }} className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>Nhân sự quản lý</button>
           <button className={tab === "members" ? "active" : ""} onClick={() => setTab("members")}>Thành viên</button>

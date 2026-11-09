@@ -169,3 +169,7 @@
 .ai-typing b:nth-child(3) { animation-delay: .3s; }
 @keyframes ai-typing-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .ai-typing b { animation: none; } }
+
+.ai-teaching-picker{margin:0 0 14px;padding:14px 18px;background:var(--surface,#fff);border:1px solid #dce4ec;border-radius:12px;color:#193751}.ai-teaching-fields{display:flex;gap:16px;flex-wrap:wrap}.ai-teaching-fields label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;flex:1;min-width:180px}.ai-teaching-fields select{font:inherit;padding:9px 12px;border:1px solid #cbd8e4;border-radius:8px;background:#fff;max-width:100%;color:inherit}.ai-teaching-picker p{font-size:13px;line-height:1.6;margin:8px 0 0}.ai-teaching-greeting{white-space:pre-wrap}.ai-teaching-usage{color:#5a6d7e}.ai-practice-preview{margin-top:12px;font-size:14px}.ai-practice-preview summary{cursor:pointer;font-weight:600}.ai-practice-preview p{white-space:pre-wrap;max-height:260px;overflow:auto}.ai-practice-preview a{display:inline-block;margin-top:10px;color:#245b89;text-decoration:underline}
+
+.ai-practice-hints p{margin:0;padding:8px 16px;background:#f7f1e7;color:#634b2d;font-size:13px;line-height:1.5}.ai-practice-hints button{font:inherit;color:#234d72;border:0;background:transparent;text-decoration:underline;cursor:pointer}

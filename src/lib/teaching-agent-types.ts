@@ -1,0 +1,50 @@
+export type TeachingAgent = {
+  id: string;
+  name: string;
+  description: string;
+  greeting: string;
+  status: "draft" | "published" | "archived";
+  free_access: boolean;
+  required_course_ids: string[];
+  normal_limit: number | null;
+  pro_limit: number | null;
+  cycle: "day" | "week" | "month";
+  reset_hour: number;
+  conversation_limit: number | null;
+  off_topic_limit: number | null;
+  away_warning_seconds: number;
+  away_warning_text: string;
+  thinking_seconds: number;
+  extension_seconds: number;
+  max_extensions: number;
+  allow_general_knowledge: boolean;
+  instructions?: string;
+  accessible?: boolean;
+};
+export type PracticeDocument = {
+  kind?: "exam" | "reference";
+  id: string;
+  agent_id: string;
+  title: string;
+  grade: number | null;
+  content?: string;
+  storage_path?: string | null;
+  mime_type?: string | null;
+  status: "draft" | "published" | "archived";
+};
+export type AgentGrant = {
+  user_id: string;
+  tier: "standard" | "pro";
+  active: boolean;
+  expires_at: string | null;
+  email?: string;
+  name?: string;
+};
+export type AgentUsage = {
+  used: number;
+  limit: number | null;
+  conversationUsed?: number;
+  conversationLimit: number | null;
+  cycleStart: string;
+  tier: string;
+};

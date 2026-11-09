@@ -4,6 +4,10 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 const CRM_AI_ORIGIN = process.env.CRM_API_ORIGIN || "https://crm.thayvinhtoan.vn";
 const ALLOWED_AI_PATHS = [
   /^bootstrap$/,
+  /^teaching-agents$/,
+  /^practice-events$/,
+  /^teaching-agents\/[0-9a-f-]{36}\/(?:documents|usage)$/i,
+  /^practice-documents\/[0-9a-f-]{36}$/i,
   /^conversations$/,
   /^conversations\/[0-9a-f-]{36}$/i,
   /^messages$/,
@@ -64,7 +68,7 @@ async function forwardAiRequest(request: Request, context: RouteContext) {
 
   const method = request.method.toUpperCase();
   const body = method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer();
-  const upstream = await fetch(new URL(`/api/ai/${path}`, CRM_AI_ORIGIN), {
+  const upstream = await fetch(new URL(`/api/ai/${path}${new URL(request.url).search}`, CRM_AI_ORIGIN), {
     method,
     headers: upstreamHeaders,
     body,
