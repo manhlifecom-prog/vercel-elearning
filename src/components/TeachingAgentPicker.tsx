@@ -14,6 +14,7 @@ export default function TeachingAgentPicker({
   usageRevision,
   onSelect,
   onAgentChange,
+  onStartPractice,
 }: {
   agentId: string;
   documentId: string;
@@ -22,7 +23,15 @@ export default function TeachingAgentPicker({
   usageRevision: number;
   onSelect: (agentId: string, documentId: string) => void;
   onAgentChange: (agent: TeachingAgent | null) => void;
+  onStartPractice: (document: {
+    id: string;
+    title: string;
+    content: string;
+    fileUrl: string | null;
+  }) => Promise<void>;
 }) {
+  const [starting, setStarting] = useState(false),
+    [practiceOpen, setPracticeOpen] = useState(false);
   const [agents, setAgents] = useState<TeachingAgent[]>([]),
     [documentState, setDocumentState] = useState<{
       agentId: string;
@@ -93,7 +102,7 @@ export default function TeachingAgentPicker({
   useEffect(() => {
     const controller = new AbortController();
     if (!documentId) return;
-    fetch(`${API}/practice-documents/${documentId}`, {
+    fetch(`${API}/practice-documents/${documentId}?agentId=${agentId}`, {
       cache: "no-store",
       signal: controller.signal,
     })
@@ -103,7 +112,7 @@ export default function TeachingAgentPicker({
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [documentId]);
+  }, [documentId, agentId]);
   const documents = documentState.agentId === agentId ? documentState.rows : [];
   const loading = Boolean(agentId && documentState.agentId !== agentId);
   const usage =
@@ -123,7 +132,7 @@ export default function TeachingAgentPicker({
           <select
             id="ai-teaching-agent"
             value={agentId}
-            disabled={disabled}
+            disabled={disabled || starting}
             onChange={(e) => {
               setError("");
               onSelect(e.target.value, "");
@@ -138,29 +147,59 @@ export default function TeachingAgentPicker({
             ))}
           </select>
         </label>
-        {agentId ? (
-          <label htmlFor="ai-practice-document">
-            Đề luyện
-            <select
-              id="ai-practice-document"
-              value={documentId}
-              disabled={disabled || loading}
-              onChange={(e) => {
-                setError("");
-                onSelect(agentId, e.target.value);
-              }}
+        {agentId && selected?.practice_enabled ? (
+          <div>
+            <button
+              type="button"
+              className="ai-practice-button"
+              disabled={disabled || starting}
+              onClick={() => setPracticeOpen((v) => !v)}
             >
-              <option value="">
-                {loading ? "Đang tải đề…" : "Chưa chọn đề"}
-              </option>
-              {documents.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.title}
-                  {d.grade ? ` · Lớp ${d.grade}` : ""}
+              Luyện đề
+            </button>
+            <label hidden={!practiceOpen} htmlFor="ai-practice-document">
+              Chọn đề để bắt đầu luyện
+              <select
+                id="ai-practice-document"
+                value={documentId}
+                disabled={disabled || loading || starting}
+                onChange={async (e) => {
+                  const id = e.target.value;
+                  setError("");
+                  if (!id) {
+                    onSelect(agentId, "");
+                    return;
+                  }
+                  setStarting(true);
+                  try {
+                    const payload = await read(
+                      await fetch(
+                        `${API}/practice-documents/${id}?agentId=${agentId}`,
+                        { cache: "no-store" },
+                      ),
+                    );
+                    await onStartPractice(payload.document);
+                  } catch (e) {
+                    setError(
+                      e instanceof Error ? e.message : "Chưa mở được đề.",
+                    );
+                  } finally {
+                    setStarting(false);
+                  }
+                }}
+              >
+                <option value="">
+                  {loading ? "Đang tải đề…" : "Chưa chọn đề"}
                 </option>
-              ))}
-            </select>
-          </label>
+                {documents.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.title}
+                    {d.grade ? ` · Lớp ${d.grade}` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         ) : null}
       </div>
       {selected ? (
@@ -173,11 +212,18 @@ export default function TeachingAgentPicker({
             <p className="ai-teaching-usage" role="status">
               {usage.limit == null
                 ? "Không giới hạn theo chu kỳ"
-                : `Đã dùng ${usage.used}/${usage.limit} lượt trong ${selected.cycle === "day" ? "ngày" : selected.cycle === "week" ? "tuần" : "tháng"}`}
+                : (
+                    selected.quota_display_text || "Lượt hỏi còn lại: {number}"
+                  ).replaceAll(
+                    "{number}",
+                    String(Math.max(0, usage.limit - usage.used)),
+                  )}
               {usage.conversationLimit != null
-                ? ` · Hội thoại ${usage.conversationUsed || 0}/${usage.conversationLimit} lượt`
-                : ""}{" "}
-              · Đặt lại lúc {selected.reset_hour}:00 giờ Việt Nam
+                ? ` · Cuộc trò chuyện: ${usage.conversationUsed || 0}/${usage.conversationLimit} lượt`
+                : ""}
+              {usage.limit != null && usage.nextResetAt
+                ? ` · Reset ${new Date(usage.nextResetAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}`
+                : ""}
             </p>
           ) : null}
         </>
@@ -188,7 +234,7 @@ export default function TeachingAgentPicker({
           {preview.content ? <p>{preview.content}</p> : null}
           {preview.fileUrl ? (
             <a
-              href={`${API}/practice-documents/${documentId}?download=1`}
+              href={`${API}/practice-documents/${documentId}?agentId=${agentId}&download=1`}
               target="_blank"
               rel="noopener noreferrer"
             >

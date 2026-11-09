@@ -1,5 +1,6 @@
 export type TeachingAgent = {
   id: string;
+  updated_at?: string;
   name: string;
   description: string;
   greeting: string;
@@ -8,8 +9,24 @@ export type TeachingAgent = {
   required_course_ids: string[];
   normal_limit: number | null;
   pro_limit: number | null;
-  cycle: "day" | "week" | "month";
+  cycle: "minute" | "hour" | "day" | "week" | "month" | "year";
   reset_hour: number;
+  reset_minute: number;
+  reset_weekday: number;
+  reset_monthday: number;
+  reset_month: number;
+  cycle_enabled: boolean;
+  conversation_enabled: boolean;
+  away_enabled: boolean;
+  thinking_enabled: boolean;
+  practice_enabled: boolean;
+  quota_display_text: string;
+  cycle_exhausted_text: string;
+  conversation_exhausted_text: string;
+  thinking_expired_text: string;
+  material_folder_id: string | null;
+  avatar_url?: string | null;
+  avatar_path?: string | null;
   conversation_limit: number | null;
   off_topic_limit: number | null;
   away_warning_seconds: number;
@@ -25,6 +42,7 @@ export type PracticeDocument = {
   kind?: "exam" | "reference";
   id: string;
   agent_id: string;
+  folder_id?: string | null;
   title: string;
   grade: number | null;
   content?: string;
@@ -47,4 +65,5 @@ export type AgentUsage = {
   conversationLimit: number | null;
   cycleStart: string;
   tier: string;
+  nextResetAt?: string;
 };

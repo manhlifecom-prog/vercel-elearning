@@ -40,7 +40,7 @@ test("AI workspace exposes a real streamed chat flow and visible navigation", ()
   assert.match(workspace, /setQuestion\(content\)/);
   assert.match(workspace, /message\.id !== assistantId && message\.id !== userMessage\.id/);
   assert.match(workspace, /SafeBrandImage/);
-  assert.match(workspace, /alt="Thầy Vinh"/);
+  assert.match(workspace, /alt=\{[^}]*"Thầy Vinh"[^}]*\}/);
   assert.match(renderer, /ReactMarkdown/);
   assert.match(renderer, /remarkMath/);
   assert.match(renderer, /rehypeKatex/);

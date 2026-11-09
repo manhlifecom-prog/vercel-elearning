@@ -66,7 +66,7 @@ export async function saveTeachingAgent(form: FormData) {
     status = text(form.get("status"), 15),
     hour = Number(form.get("reset_hour") || 0);
   if (
-    !["day", "week", "month"].includes(cycle) ||
+    !["minute", "hour", "day", "week", "month", "year"].includes(cycle) ||
     !["draft", "published", "archived"].includes(status) ||
     !Number.isInteger(hour) ||
     hour < 0 ||
@@ -91,7 +91,84 @@ export async function saveTeachingAgent(form: FormData) {
     if (courses.data?.length !== courseIds.length)
       throw new Error("Có khóa học không thuộc khu học của thầy Vinh.");
   }
+  const instructions = text(form.get("instructions"), 20000);
+  if (status === "published" && !instructions)
+    throw new Error("Cần nhập bộ chỉ dẫn riêng trước khi mở giáo án.");
+  let folderId = text(form.get("material_folder_id"), 36) || null;
+  const newFolder = text(form.get("new_folder_name"), 180);
+  if (newFolder) {
+    const f = await db
+      .from("ai_material_folders")
+      .insert({ name: newFolder, created_by: user.id })
+      .select("id")
+      .single();
+    check(f.error);
+    if (!f.data) throw new Error("Chưa tạo được folder.");
+    folderId = f.data.id;
+  } else if (folderId) {
+    const f = await db
+      .from("ai_material_folders")
+      .select("id")
+      .eq("id", uuid(folderId))
+      .maybeSingle();
+    check(f.error);
+    if (!f.data) throw new Error("Không tìm thấy kho tài liệu.");
+  }
+  const id = text(form.get("id"), 36);
+  let avatarPath: string | null = null;
+  if (id) {
+    const old = await db
+      .from("ai_teaching_agents")
+      .select("avatar_path")
+      .eq("id", uuid(id))
+      .single();
+    check(old.error);
+    if (!old.data) throw new Error("Không tìm thấy giáo án.");
+    avatarPath = old.data.avatar_path;
+  }
+  const avatar = form.get("avatar");
+  if (avatar instanceof File && avatar.size) {
+    if (
+      avatar.size > 1024 * 1024 ||
+      !["image/png", "image/jpeg", "image/webp"].includes(avatar.type)
+    )
+      throw new Error("Ảnh đại diện cần là PNG, JPG hoặc WEBP, tối đa 1 MB.");
+    const b = new Uint8Array(await avatar.arrayBuffer());
+    const valid =
+      avatar.type === "image/png"
+        ? b[0] === 137 && b[1] === 80
+        : avatar.type === "image/jpeg"
+          ? b[0] === 255 && b[1] === 216
+          : Buffer.from(b.slice(0, 4)).toString() === "RIFF" &&
+            Buffer.from(b.slice(8, 12)).toString() === "WEBP";
+    if (!valid) throw new Error("Tệp ảnh đại diện không đúng định dạng.");
+    avatarPath = `teaching-agent-avatars/${randomUUID()}.${avatar.type.split("/")[1]}`;
+    const a = await db.storage
+      .from(BUCKET)
+      .upload(avatarPath, b, { contentType: avatar.type });
+    check(a.error);
+  }
   const row = {
+    avatar_path: avatarPath,
+    material_folder_id: folderId,
+    cycle_enabled: form.get("cycle_enabled") === "on",
+    conversation_enabled: form.get("conversation_enabled") === "on",
+    away_enabled: form.get("away_enabled") === "on",
+    thinking_enabled: form.get("thinking_enabled") === "on",
+    practice_enabled: form.get("practice_enabled") === "on",
+    reset_minute: integer(form, "reset_minute", 59, 0),
+    reset_weekday: Math.max(1, integer(form, "reset_weekday", 7, 1)),
+    reset_monthday: Math.max(1, integer(form, "reset_monthday", 31, 1)),
+    reset_month: Math.max(1, integer(form, "reset_month", 12, 1)),
+    quota_display_text:
+      text(form.get("quota_display_text"), 1000) ||
+      "Lượt hỏi còn lại: {number}",
+    cycle_exhausted_text: text(form.get("cycle_exhausted_text"), 2000),
+    conversation_exhausted_text: text(
+      form.get("conversation_exhausted_text"),
+      2000,
+    ),
+    thinking_expired_text: text(form.get("thinking_expired_text"), 2000),
     away_warning_seconds: integer(form, "away_warning_seconds", 3600, 0),
     away_warning_text: text(form.get("away_warning_text"), 1000),
     thinking_seconds: integer(form, "thinking_seconds", 3600, 0),
@@ -103,7 +180,7 @@ export async function saveTeachingAgent(form: FormData) {
     name,
     description: text(form.get("description"), 2000),
     greeting: text(form.get("greeting"), 2000),
-    instructions: text(form.get("instructions"), 20000),
+    instructions,
     status,
     free_access: form.get("free_access") === "on",
     required_course_ids: courseIds,
@@ -116,7 +193,6 @@ export async function saveTeachingAgent(form: FormData) {
     allow_general_knowledge: form.get("allow_general_knowledge") === "on",
     updated_at: new Date().toISOString(),
   };
-  const id = text(form.get("id"), 36);
   const q = id
     ? db.from("ai_teaching_agents").update(row).eq("id", uuid(id))
     : db.from("ai_teaching_agents").insert({ ...row, created_by: user.id });
@@ -124,12 +200,29 @@ export async function saveTeachingAgent(form: FormData) {
   check(error);
   return data as TeachingAgent;
 }
+async function folderFor(
+  db: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
+  agentId: string,
+) {
+  const result = await db
+    .from("ai_teaching_agents")
+    .select("material_folder_id")
+    .eq("id", uuid(agentId))
+    .single();
+  check(result.error);
+  if (!result.data) throw new Error("Không tìm thấy giáo án.");
+  return result.data.material_folder_id as string | null;
+}
 export async function listPracticeDocuments(agentId: string) {
   const { db } = await admin();
-  const { data, error } = await db
+  const folderId = await folderFor(db, agentId);
+  let q = db
     .from("ai_practice_documents")
-    .select("id,agent_id,title,grade,status,kind,mime_type,storage_path")
-    .eq("agent_id", uuid(agentId))
+    .select(
+      "id,agent_id,folder_id,title,grade,status,kind,mime_type,storage_path",
+    );
+  q = folderId ? q.eq("folder_id", folderId) : q.eq("agent_id", agentId);
+  const { data, error } = await q
     .order("created_at", { ascending: false })
     .limit(300);
   check(error);
@@ -137,12 +230,10 @@ export async function listPracticeDocuments(agentId: string) {
 }
 export async function getPracticeDocument(agentId: string, id: string) {
   const { db } = await admin();
-  const { data, error } = await db
-    .from("ai_practice_documents")
-    .select("*")
-    .eq("agent_id", uuid(agentId))
-    .eq("id", uuid(id))
-    .single();
+  const folderId = await folderFor(db, agentId);
+  let q = db.from("ai_practice_documents").select("*").eq("id", uuid(id));
+  q = folderId ? q.eq("folder_id", folderId) : q.eq("agent_id", agentId);
+  const { data, error } = await q.single();
   check(error);
   return data as PracticeDocument;
 }
@@ -159,15 +250,15 @@ export async function savePracticeDocument(form: FormData) {
     (grade !== null && (!Number.isInteger(grade) || grade < 1 || grade > 12))
   )
     throw new Error("Tên đề, khối lớp hoặc trạng thái không hợp lệ.");
+  const folderId = await folderFor(db, agentId);
   const id = text(form.get("id"), 36);
   let existing: PracticeDocument | null = null;
   if (id) {
-    const q = await db
-      .from("ai_practice_documents")
-      .select("*")
-      .eq("id", uuid(id))
-      .eq("agent_id", agentId)
-      .single();
+    let query = db.from("ai_practice_documents").select("*").eq("id", uuid(id));
+    query = folderId
+      ? query.eq("folder_id", folderId)
+      : query.eq("agent_id", agentId);
+    const q = await query.single();
     check(q.error);
     existing = q.data as PracticeDocument;
   }
@@ -205,7 +296,7 @@ export async function savePracticeDocument(form: FormData) {
       throw new Error("Định dạng thật của tệp không đúng với loại đã chọn.");
     const ext =
       file.type === "application/pdf" ? "pdf" : file.type.split("/")[1];
-    storagePath = `teaching-agents/${agentId}/${randomUUID()}.${ext}`;
+    storagePath = `teaching-agents/${existing?.agent_id || agentId}/${randomUUID()}.${ext}`;
     const upload = await db.storage
       .from(BUCKET)
       .upload(storagePath, bytes, { contentType: file.type, upsert: false });
@@ -217,7 +308,8 @@ export async function savePracticeDocument(form: FormData) {
 
   const row = {
     kind,
-    agent_id: agentId,
+    agent_id: existing?.agent_id || agentId,
+    folder_id: folderId,
     title,
     content,
     grade,
@@ -231,7 +323,7 @@ export async function savePracticeDocument(form: FormData) {
         .from("ai_practice_documents")
         .update(row)
         .eq("id", id)
-        .eq("agent_id", agentId)
+        .eq("agent_id", existing?.agent_id || agentId)
     : db.from("ai_practice_documents").insert(row);
   const saved = await q.select("*").single();
   if (saved.error) {
@@ -287,16 +379,14 @@ export async function saveAgentGrant(form: FormData) {
   const expiresAt = expiry ? new Date(`${expiry}T23:59:59+07:00`) : null;
   if (expiresAt && Number.isNaN(expiresAt.getTime()))
     throw new Error("Ngày hết hạn không hợp lệ.");
-  const saved = await db
-    .from("ai_agent_grants")
-    .upsert({
-      agent_id: agentId,
-      user_id: member.data.id,
-      tier,
-      active: form.get("active") === "on",
-      expires_at: expiresAt?.toISOString() || null,
-      updated_at: new Date().toISOString(),
-    });
+  const saved = await db.from("ai_agent_grants").upsert({
+    agent_id: agentId,
+    user_id: member.data.id,
+    tier,
+    active: form.get("active") === "on",
+    expires_at: expiresAt?.toISOString() || null,
+    updated_at: new Date().toISOString(),
+  });
   check(saved.error);
 }
 export async function loadAgentUsage(agentId: string) {
@@ -331,4 +421,15 @@ export async function listTeachingCourses() {
     .limit(200);
   check(error);
   return (data || []) as Array<{ id: string; title: string }>;
+}
+
+export async function listMaterialFolders() {
+  const { db } = await admin();
+  const { data, error } = await db
+    .from("ai_material_folders")
+    .select("id,name")
+    .order("name")
+    .limit(300);
+  check(error);
+  return (data || []) as Array<{ id: string; name: string }>;
 }

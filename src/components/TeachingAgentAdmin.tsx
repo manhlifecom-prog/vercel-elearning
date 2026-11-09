@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   listTeachingAgents,
+  listMaterialFolders,
   listTeachingCourses,
   saveTeachingAgent,
   listPracticeDocuments,
@@ -17,6 +18,7 @@ import type {
   PracticeDocument,
   AgentGrant,
 } from "@/lib/teaching-agent-types";
+import TeachingAgentSettings from "./TeachingAgentSettings";
 const blank: Partial<TeachingAgent> = {
   name: "",
   status: "draft",
@@ -30,6 +32,11 @@ const blank: Partial<TeachingAgent> = {
   thinking_seconds: 0,
   extension_seconds: 30,
   max_extensions: 3,
+  cycle_enabled: false,
+  conversation_enabled: false,
+  away_enabled: false,
+  thinking_enabled: false,
+  practice_enabled: false,
 };
 const stateLabel = {
   draft: "Bản nháp",
@@ -37,6 +44,9 @@ const stateLabel = {
   archived: "Đã lưu trữ",
 };
 export default function TeachingAgentAdmin() {
+  const [folders, setFolders] = useState<Array<{ id: string; name: string }>>(
+    [],
+  );
   const [courses, setCourses] = useState<Array<{ id: string; title: string }>>(
     [],
   );
@@ -58,11 +68,16 @@ export default function TeachingAgentAdmin() {
     > | null>(null);
   useEffect(() => {
     let live = true;
-    Promise.all([listTeachingAgents(), listTeachingCourses()])
-      .then(([rows, catalog]) => {
+    Promise.all([
+      listTeachingAgents(),
+      listTeachingCourses(),
+      listMaterialFolders(),
+    ])
+      .then(([rows, catalog, libraries]) => {
         if (live) {
           setAgents(rows);
           setCourses(catalog);
+          setFolders(libraries);
         }
       })
       .catch((e) => {
@@ -192,8 +207,12 @@ export default function TeachingAgentAdmin() {
             </p>
           ) : null}
           {tab === "settings" ? (
-            <form
-              key={selected.id || "new"}
+            <TeachingAgentSettings
+              key={`${selected.id || "new"}:${selected.updated_at || ""}`}
+              agent={selected}
+              courses={courses}
+              folders={folders}
+              busy={busy}
               onSubmit={(e) =>
                 submit(e, async (f) => {
                   const saved = await saveTeachingAgent(f);
@@ -202,233 +221,11 @@ export default function TeachingAgentAdmin() {
                     ...rows.filter((r) => r.id !== saved.id),
                   ]);
                   setSelected(saved);
+                  setFolders(await listMaterialFolders());
                   setNotice("Đã lưu giáo án.");
                 })
               }
-            >
-              <fieldset disabled={busy}>
-                <input type="hidden" name="id" value={selected.id || ""} />
-                <label>
-                  Tên giáo án
-                  <input
-                    name="name"
-                    defaultValue={selected.name}
-                    required
-                    maxLength={120}
-                  />
-                </label>
-                <label>
-                  Mô tả cho học sinh
-                  <textarea
-                    name="description"
-                    defaultValue={selected.description}
-                    rows={2}
-                    maxLength={2000}
-                  />
-                </label>
-                <label>
-                  Hướng dẫn bắt đầu
-                  <textarea
-                    name="greeting"
-                    defaultValue={selected.greeting}
-                    rows={2}
-                    maxLength={2000}
-                  />
-                </label>
-                <label>
-                  Chỉ dẫn riêng cho AI
-                  <textarea
-                    name="instructions"
-                    defaultValue={selected.instructions}
-                    rows={8}
-                    maxLength={20000}
-                  />
-                </label>
-                <p className="ta-help">
-                  Chỉ quản trị viên được xem và sửa chỉ dẫn này. Không nhập mật
-                  khẩu hoặc thông tin bí mật.
-                </p>
-                <div className="ta-grid">
-                  <label>
-                    Trạng thái
-                    <select name="status" defaultValue={selected.status}>
-                      <option value="draft">Bản nháp</option>
-                      <option value="published">Đang mở</option>
-                      <option value="archived">Lưu trữ</option>
-                    </select>
-                  </label>
-                  <label>
-                    Chu kỳ hạn mức
-                    <select name="cycle" defaultValue={selected.cycle}>
-                      <option value="day">Mỗi ngày</option>
-                      <option value="week">Mỗi tuần từ thứ Hai</option>
-                      <option value="month">Mỗi tháng từ ngày 1</option>
-                    </select>
-                  </label>
-                  <label>
-                    Giờ đặt lại theo giờ Việt Nam
-                    <input
-                      type="number"
-                      name="reset_hour"
-                      min={0}
-                      max={23}
-                      defaultValue={selected.reset_hour}
-                    />
-                  </label>
-                  <label>
-                    Lượt tài khoản thường
-                    <input
-                      type="number"
-                      name="normal_limit"
-                      min={1}
-                      max={100000}
-                      defaultValue={selected.normal_limit ?? ""}
-                      placeholder="Trống là không giới hạn"
-                    />
-                  </label>
-                  <label>
-                    Lượt tài khoản Pro
-                    <input
-                      type="number"
-                      name="pro_limit"
-                      min={1}
-                      max={100000}
-                      defaultValue={selected.pro_limit ?? ""}
-                      placeholder="Trống là không giới hạn"
-                    />
-                  </label>
-                  <label>
-                    Lượt AI trả lời mỗi hội thoại
-                    <input
-                      type="number"
-                      name="conversation_limit"
-                      min={1}
-                      max={10000}
-                      defaultValue={selected.conversation_limit ?? ""}
-                    />
-                  </label>
-                  <label>
-                    Số lần nhắc ngoài chủ đề mỗi chu kỳ
-                    <input
-                      type="number"
-                      name="off_topic_limit"
-                      min={1}
-                      max={100}
-                      defaultValue={selected.off_topic_limit ?? ""}
-                    />
-                  </label>
-                </div>
-                <label className="ta-check">
-                  <input
-                    type="checkbox"
-                    name="free_access"
-                    defaultChecked={selected.free_access}
-                  />{" "}
-                  Mọi tài khoản học đang hoạt động được vào
-                </label>
-                <fieldset className="ta-course-options">
-                  <legend>Hoặc mở theo khóa học</legend>
-                  {courses.length ? (
-                    courses.map((course) => (
-                      <label className="ta-check" key={course.id}>
-                        <input
-                          type="checkbox"
-                          name="required_course_ids"
-                          value={course.id}
-                          defaultChecked={selected.required_course_ids?.includes(
-                            course.id,
-                          )}
-                        />
-                        {course.title}
-                      </label>
-                    ))
-                  ) : (
-                    <p>
-                      Chưa có khóa học đang mở. Có thể cấp quyền từng tài khoản
-                      ở mục Cấp quyền.
-                    </p>
-                  )}
-                </fieldset>
-                <p className="ta-help">
-                  Khi tắt mở cho mọi tài khoản, học sinh cần được cấp quyền bên
-                  dưới hoặc có khóa học trong danh sách này. Pro được cấp riêng
-                  hoặc theo khóa học tương ứng.
-                </p>
-                <label className="ta-check">
-                  <input
-                    type="checkbox"
-                    name="allow_general_knowledge"
-                    defaultChecked={selected.allow_general_knowledge}
-                  />{" "}
-                  Cho phép dùng kiến thức chung khi đề chưa đủ dữ liệu
-                </label>
-                <h2>Nhắc trong lúc luyện tập</h2>
-                <div className="ta-grid">
-                  <label>
-                    Nhắc sau khi rời tab bao nhiêu giây
-                    <input
-                      name="away_warning_seconds"
-                      type="number"
-                      min={0}
-                      max={3600}
-                      defaultValue={selected.away_warning_seconds || 0}
-                    />
-                  </label>
-                  <label>
-                    Thời gian suy nghĩ ban đầu theo giây
-                    <input
-                      name="thinking_seconds"
-                      type="number"
-                      min={0}
-                      max={3600}
-                      defaultValue={selected.thinking_seconds || 0}
-                    />
-                  </label>
-                  <label>
-                    Giây cộng thêm mỗi lần gia hạn
-                    <input
-                      name="extension_seconds"
-                      type="number"
-                      min={5}
-                      max={3600}
-                      defaultValue={selected.extension_seconds || 30}
-                    />
-                  </label>
-                  <label>
-                    Số lần được gia hạn
-                    <input
-                      name="max_extensions"
-                      type="number"
-                      min={0}
-                      max={100}
-                      defaultValue={selected.max_extensions ?? 3}
-                    />
-                  </label>
-                </div>
-                <label>
-                  Nội dung nhắc quay lại học
-                  <input
-                    name="away_warning_text"
-                    maxLength={1000}
-                    defaultValue={
-                      selected.away_warning_text ||
-                      "Con hãy quay lại phần học để tiếp tục nhé."
-                    }
-                  />
-                </label>
-                <p className="ta-help">
-                  Đặt thời gian bằng 0 để tắt. Tín hiệu rời tab chỉ dùng nhắc
-                  học, không kết luận gian lận.
-                </p>
-                <p className="ta-help">
-                  Để trống ô hạn mức nếu muốn không giới hạn. Hội thoại mới vẫn
-                  dùng chung hạn mức theo chu kỳ.
-                </p>
-                <button className="ta-primary">
-                  {busy ? "Đang lưu…" : "Lưu giáo án"}
-                </button>
-              </fieldset>
-            </form>
+            />
           ) : null}
           {tab === "documents" ? (
             <>
