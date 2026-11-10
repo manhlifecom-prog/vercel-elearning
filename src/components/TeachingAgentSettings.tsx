@@ -383,6 +383,9 @@ export default function TeachingAgentSettings({
           />
           Luyện đề
         </label>
+        <label>Thời gian làm một đề (giây, 0 = không đếm giờ)
+          <input name="practice_seconds" type="number" min="0" max="14400" defaultValue={agent.practice_seconds ?? 600} />
+        </label>
         <p className="ta-help">
           Khi bật, học sinh thấy nút Luyện đề trong chat. Chọn đề sẽ đưa nội
           dung đề vào chat và gửi cho AI ngay.

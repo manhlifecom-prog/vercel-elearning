@@ -165,14 +165,14 @@ export default function TeachingAgentPicker({
           </select>
         </label>
         {agentId && selected?.practice_enabled ? (
-          <div>
+          <div className="ai-practice-controls">
             <button
               type="button"
               className="ai-practice-button"
               disabled={disabled || starting}
               onClick={() => setPracticeOpen((v) => !v)}
             >
-              Luyện đề
+              {practiceOpen ? "Ẩn chọn đề" : "Chọn đề"}
             </button>
             <label htmlFor="ai-practice-grade">Khối của đề
               <select id="ai-practice-grade" value={selectedGrade} disabled={disabled || starting} onChange={e=>setPracticeGrade(Number(e.target.value))}>
@@ -212,10 +212,11 @@ export default function TeachingAgentPicker({
       </div>
       {selected ? (
         <>
-          <p>{selected.description}</p>
+          <details className="ai-teacher-info"><summary>Giới thiệu giáo viên</summary><p>{selected.description}</p>
           {selected.greeting ? (
             <p className="ai-teaching-greeting">{selected.greeting}</p>
           ) : null}
+          </details>
           {usage ? (
             <p className="ai-teaching-usage" role="status">
               {usage.limit == null

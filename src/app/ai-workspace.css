@@ -175,3 +175,47 @@
 .ai-practice-hints p{margin:0;padding:8px 16px;background:#f7f1e7;color:#634b2d;font-size:13px;line-height:1.5}.ai-practice-hints button{font:inherit;color:#234d72;border:0;background:transparent;text-decoration:underline;cursor:pointer}
 
 .ai-chat-event{align-self:center;max-width:92%;margin:10px auto;padding:10px 14px;border-radius:8px;background:#fff5df;color:#6c502b;font-size:13px;line-height:1.55;white-space:pre-wrap}.ai-practice-button{font:inherit;border:1px solid #cad7e3;border-radius:8px;padding:10px 18px;background:#fff;color:#193b5a;cursor:pointer}
+
+/* Compact learning controls, with generous targets for young learners. */
+.ai-teaching-picker{padding:12px 16px;margin-bottom:12px}
+.ai-teaching-fields{display:flex;align-items:flex-end;gap:12px}
+.ai-teaching-fields>label{flex:0 1 340px;min-width:220px}
+.ai-practice-controls{display:flex;flex:1;align-items:flex-end;flex-wrap:wrap;gap:8px;min-width:0}
+.ai-practice-controls>label{flex:0 1 130px;min-width:110px}
+.ai-practice-controls>label[hidden]{display:none}
+.ai-practice-controls>label[for=ai-practice-document]{flex:1 1 260px}
+.ai-practice-controls button{min-height:40px;padding:8px 14px;font-size:13px;white-space:nowrap}
+.ai-practice-controls button:nth-of-type(2){background:#075141;border-color:#075141;color:white;font-weight:750}
+.ai-practice-controls>p{flex-basis:100%}
+.ai-teacher-info{display:inline-block;font-size:12px;margin-top:8px;color:#687870}
+.ai-teacher-info summary{cursor:pointer}
+.ai-teaching-picker .ai-teaching-usage{display:inline-block;margin:8px 0 0 16px;font-size:12px}
+.ai-page-header:has(.ai-credit-chip[hidden]){margin-bottom:12px}
+.ai-credit-chip[hidden]{display:none}
+.ai-title-line h1{font-size:26px}
+.ai-practice-clock{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;background:#edf5f0;color:#174e3e;font-size:13px}
+.ai-practice-clock strong{margin-left:8px;font-size:20px;font-variant-numeric:tabular-nums}
+.ai-practice-clock small{color:#5c7065}
+.ai-practice-clock.is-expired{background:#fff3dd;color:#80591c}
+.ai-answer-choices{border:0;padding:0;margin:14px 0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ai-answer-choices legend{font-size:13px;font-weight:700;margin-bottom:8px;color:#3c6557}
+.ai-answer-choices button{display:flex;align-items:center;gap:12px;min-height:52px;text-align:left;border:1px solid #ccdcd3;border-radius:12px;padding:12px;background:#fff;color:#173f36;font:inherit;cursor:pointer}
+.ai-answer-choices button:hover{background:#edf7f0;border-color:#075141}
+.ai-answer-choices button:focus-visible{outline:3px solid #d5a32c;outline-offset:2px}
+.ai-answer-choices strong{display:grid;place-items:center;min-width:30px;height:30px;background:#edf3ee;border-radius:8px}
+.ai-answer-choices p{margin:0!important}
+.ai-ability-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ai-ability-choices button{font:inherit;font-size:13px;border:1px solid #cbdacf;border-radius:9px;padding:10px;background:white;color:#174e3e;cursor:pointer}
+.ai-answer-choices button:disabled,.ai-ability-choices button:disabled{opacity:.5;cursor:wait}
+.ai-chat-panel{grid-template-rows:auto minmax(0,1fr) auto auto auto}
+@media(max-width:700px){
+.ai-teaching-fields{display:grid;grid-template-columns:minmax(0,1fr)}
+.ai-teaching-fields>label{min-width:0}
+.ai-practice-controls>label{flex:1;min-width:95px}
+.ai-practice-controls button{padding:8px 10px}
+.ai-teaching-picker .ai-teaching-usage{display:block;margin-left:0}
+.ai-answer-choices{grid-template-columns:1fr}
+.ai-practice-clock{padding:8px 12px}
+.ai-practice-clock small{font-size:11px}
+.ai-title-line h1{font-size:22px}
+}

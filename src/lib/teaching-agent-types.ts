@@ -20,6 +20,7 @@ export type TeachingAgent = {
   away_enabled: boolean;
   thinking_enabled: boolean;
   practice_enabled: boolean;
+  practice_seconds: number;
   quota_display_text: string;
   cycle_exhausted_text: string;
   conversation_exhausted_text: string;

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {remainingPracticeSeconds} from "@/lib/answer-choices";
 import type { TeachingAgent } from "@/lib/teaching-agent-types";
 export type PracticeNotice = {
   conversationId: string;
@@ -10,6 +11,8 @@ export type PracticeNotice = {
 };
 export default function PracticeSessionHints({
   agent,
+  practiceDocumentId,
+  startedAt,
   conversationId,
   turn,
   awaitingStudent,
@@ -17,6 +20,8 @@ export default function PracticeSessionHints({
   onNotice,
 }: {
   agent: TeachingAgent | null;
+  practiceDocumentId: string;
+  startedAt: string;
   conversationId: string;
   turn: number;
   awaitingStudent: boolean;
@@ -29,6 +34,7 @@ export default function PracticeSessionHints({
     lastTurn = useRef(0);
   useEffect(() => {
     if (
+      Boolean(practiceDocumentId) ||
       !agent?.thinking_enabled ||
       !agent.thinking_seconds ||
       !conversationId ||
@@ -68,9 +74,9 @@ export default function PracticeSessionHints({
       );
       deadline.current = 0;
     };
-  }, [agent, conversationId, turn, awaitingStudent, disabled, onNotice]);
+  }, [agent, conversationId, turn, awaitingStudent, disabled, onNotice, practiceDocumentId]);
   useEffect(() => {
-    if (!agent?.away_enabled || !conversationId) return;
+    if (!agent?.away_enabled || !conversationId || !practiceDocumentId) return;
     let hiddenAt: number | null = null,
       timeout: ReturnType<typeof setTimeout> | null = null,
       warned = false;
@@ -86,7 +92,7 @@ export default function PracticeSessionHints({
       });
     };
     const leave = () => {
-      if (hiddenAt !== null) return;
+      if (hiddenAt !== null || (agent.practice_seconds > 0 && startedAt && remainingPracticeSeconds(startedAt,agent.practice_seconds) === 0)) return;
       hiddenAt = Date.now();
       warned = false;
       timeout = setTimeout(warn, agent.away_warning_seconds * 1000);
@@ -102,20 +108,24 @@ export default function PracticeSessionHints({
       hiddenAt = null;
       warned = false;
     };
+    const beforeUnload = (event: BeforeUnloadEvent) => {if(agent.practice_seconds > 0 && startedAt && remainingPracticeSeconds(startedAt,agent.practice_seconds) === 0)return;event.preventDefault(); event.returnValue = "";};
     const visibility = () => {
       if (document.hidden) leave();
       else back();
     };
+    window.addEventListener("beforeunload", beforeUnload);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("blur", leave);
     window.addEventListener("focus", back);
     return () => {
       if (timeout) clearTimeout(timeout);
+      window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("blur", leave);
       window.removeEventListener("focus", back);
     };
-  }, [agent, conversationId, onNotice]);
+  }, [agent, conversationId, onNotice, practiceDocumentId, startedAt]);
+  if (practiceDocumentId && agent && conversationId && startedAt && agent.practice_seconds > 0) return <PracticeDeadline key={conversationId} seconds={agent.practice_seconds} startedAt={startedAt} />;
   if (
     !agent?.thinking_enabled ||
     !conversationId ||
@@ -130,4 +140,10 @@ export default function PracticeSessionHints({
       </p>
     </div>
   );
+}
+
+function PracticeDeadline({startedAt,seconds}:{startedAt:string;seconds:number}) {
+  const [remaining,setRemaining]=useState(()=>remainingPracticeSeconds(startedAt,seconds));
+  useEffect(()=>{const tick=()=>setRemaining(remainingPracticeSeconds(startedAt,seconds));const timer=setInterval(tick,1000);return()=>clearInterval(timer);},[startedAt,seconds]);
+  return <div className={`ai-practice-clock${remaining===0?' is-expired':''}`}><span role="timer" aria-live="off">Thời gian làm bài <strong>{Math.floor(remaining/60).toString().padStart(2,'0')}:{(remaining%60).toString().padStart(2,'0')}</strong></span>{remaining===0?<span role="alert">Hết thời gian luyện bài. Con có thể hỏi AI để chữa bài.</span>:<small>Rời màn hình sẽ được nhắc nhở · Đồng hồ vẫn chạy</small>}</div>;
 }

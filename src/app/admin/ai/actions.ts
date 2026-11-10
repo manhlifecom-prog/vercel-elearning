@@ -171,6 +171,7 @@ export async function saveTeachingAgent(form: FormData) {
     thinking_expired_text: text(form.get("thinking_expired_text"), 2000),
     away_warning_seconds: integer(form, "away_warning_seconds", 3600, 0),
     away_warning_text: text(form.get("away_warning_text"), 1000),
+    practice_seconds: integer(form, "practice_seconds", 14400, 600),
     thinking_seconds: integer(form, "thinking_seconds", 3600, 0),
     extension_seconds: Math.max(
       5,
