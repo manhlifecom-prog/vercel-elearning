@@ -181,11 +181,11 @@ export default function TeachingAgentAdmin() {
                 <button
                   key={t}
                   type="button"
-                  disabled={busy || (t !== "settings" && !selected.id)}
+                  disabled={busy}
                   aria-pressed={tab === t}
                   onClick={() => {
                     setNotice("");
-                    setLoading(t !== "settings");
+                    setLoading(t !== "settings" && !!selected.id);
                     setTab(t);
                   }}
                 >
@@ -206,7 +206,7 @@ export default function TeachingAgentAdmin() {
               {notice}
             </p>
           ) : null}
-          {tab === "settings" ? (
+          <div hidden={tab !== "settings"}>
             <TeachingAgentSettings
               key={`${selected.id || "new"}:${selected.updated_at || ""}`}
               agent={selected}
@@ -226,8 +226,35 @@ export default function TeachingAgentAdmin() {
                 })
               }
             />
+          </div>
+          {tab !== "settings" && !selected.id ? (
+            <div className="ta-empty">
+              <h2>{tab === "documents" ? "Kho đề" : tab === "access" ? "Cấp quyền" : "Sử dụng"}</h2>
+              <p>
+                {agents.length
+                  ? "Chọn giáo án bên dưới để mở nội dung tương ứng, hoặc lưu giáo án đang tạo trước."
+                  : "Bạn chưa lưu giáo án nào. Hãy nhập tên giáo án trong Cấu hình rồi bấm Lưu giáo án. Sau đó bạn có thể thêm đề vào kho riêng của giáo án."}
+              </p>
+              {agents.map((agent) => (
+                <button
+                  key={agent.id}
+                  type="button"
+                  onClick={() => {
+                    const targetTab = tab;
+                    open(agent);
+                    setLoading(true);
+                    setTab(targetTab);
+                  }}
+                >
+                  Mở {agent.name}
+                </button>
+              ))}
+              <button type="button" onClick={() => setTab("settings")}>
+                Về Cấu hình để lưu giáo án
+              </button>
+            </div>
           ) : null}
-          {tab === "documents" ? (
+          {tab === "documents" && selected.id ? (
             <>
               <h2>Đề của {selected.name}</h2>
               <p>
@@ -361,7 +388,7 @@ export default function TeachingAgentAdmin() {
               </form>
             </>
           ) : null}
-          {tab === "access" ? (
+          {tab === "access" && selected.id ? (
             <>
               <h2>Cấp quyền theo tài khoản</h2>
               <p>
@@ -421,7 +448,7 @@ export default function TeachingAgentAdmin() {
               )}
             </>
           ) : null}
-          {tab === "usage" ? (
+          {tab === "usage" && selected.id ? (
             <>
               <h2>Sử dụng trong 30 ngày gần nhất</h2>
               {loading ? (
