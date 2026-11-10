@@ -102,3 +102,14 @@ body:has(.ta-page){overflow:visible}
 @media(max-width:700px){.pd-heading{align-items:flex-start;flex-direction:column}.pd-filters{grid-template-columns:1fr 1fr}.pd-filters label:first-child{grid-column:1/-1}.pd-kind{flex-wrap:wrap}.pd-editor{padding:12px}.pd-pagination{flex-wrap:wrap}}
 .pd-manager{padding:20px}.pd-manager .pd-filters label{margin:0}.pd-editor-head h3{color:var(--ta-ink)}
 @media(max-width:700px){.pd-manager{padding:12px}}
+@media(max-width:700px){
+ .pd-table-scroll table{min-width:0}
+ .pd-table-scroll thead{display:none}
+ .pd-table-scroll tbody,.pd-table-scroll tr{display:block}
+ .pd-table-scroll tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:12px;border-bottom:1px solid #dfe7e0}
+ .pd-table-scroll tbody th{grid-column:1/-1;padding:0;border:0}
+ .pd-table-scroll td{padding:3px 0;border:0;font-size:12px}
+ .pd-table-scroll td:last-child{grid-column:1/-1;padding-top:8px}
+ .pd-table-scroll td:nth-child(3){text-align:right}
+ .pd-row-actions{gap:8px}.pd-row-actions button{flex:1}
+}

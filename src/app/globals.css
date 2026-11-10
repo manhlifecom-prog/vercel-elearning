@@ -2758,3 +2758,11 @@ iframe {
 .management-content .ta-page{background:var(--tv-bg);--ta-blue:#176449;--ta-ink:#173f36;--ta-muted:#667b70;--ta-line:#dce5de}
 .management-content .ta-library .selected{background:#eaf4ed!important;color:#176449!important;border-color:#accbb6!important}
 .management-content .ta-admin h1{color:#173f36}
+@media(max-width:850px){
+ .administration-shell>.header{height:64px;min-height:64px;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:12px;padding:10px 14px}
+ .administration-shell>.header .logo img{width:118px;height:42px}
+ .administration-shell>.header .header-actions{width:auto;margin-left:auto;flex-wrap:nowrap;justify-content:flex-end}
+ .administration-shell>.header .header-actions>.ai-header-button,.administration-shell>.header .header-actions>.btn.secondary{display:none}
+ .management-sidebar{top:64px;height:calc(100dvh - 64px)}
+ .management-workspace{min-height:calc(100dvh - 64px)}
+}
