@@ -45,7 +45,7 @@ const stateLabel = {
   archived: "Đã lưu trữ",
 };
 export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:"settings"|"documents"|"usage"}) {
-  const [tokenSummaryOpen,setTokenSummaryOpen]=useState(false);
+  const [tokenSummaryOpen,setTokenSummaryOpen]=useState(initialTab === "usage");
   const [folders, setFolders] = useState<Array<{ id: string; name: string }>>(
     [],
   );
@@ -150,7 +150,7 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
         </div>
         <Link className="ta-preview-link" href="/ai">Mở khu học AI <ArrowUpRight size={17}/></Link>
       </header>
-      <details className="ta-token-disclosure" onToggle={e=>setTokenSummaryOpen(e.currentTarget.open)}><summary>Token đã tiêu theo giáo viên</summary>{tokenSummaryOpen ? <TeacherTokenTotals /> : null}</details>
+      <details className="ta-token-disclosure" open={tokenSummaryOpen} onToggle={e=>setTokenSummaryOpen(e.currentTarget.open)}><summary>Token đã tiêu theo giáo viên</summary>{tokenSummaryOpen ? <TeacherTokenTotals /> : null}</details>
       <div className="ta-layout">
         <aside className="ta-library">
           <h2><Layers size={20}/>Giáo án của bạn</h2>

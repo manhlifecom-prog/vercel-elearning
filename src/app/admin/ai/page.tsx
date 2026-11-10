@@ -5,6 +5,8 @@ import { membershipUrl } from "@/lib/app-origin";
 import { AppShell } from "@/components/AppShell";
 import TeachingAgentAdmin from "@/components/TeachingAgentAdmin";
 import "./teaching-agent-admin.css";
+export const metadata = {title: "Giáo viên AI và Kho đề | Quản trị Thầy Vinh"};
+
 export default async function TeachingAgentsPage({searchParams}:{searchParams:Promise<{view?:string}>}) {
   const user = await getCurrentUser();
   if (!user) redirect(membershipUrl("/login"));

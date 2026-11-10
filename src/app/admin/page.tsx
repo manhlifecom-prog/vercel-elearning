@@ -6,6 +6,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { getAdminData } from "@/lib/data";
 import { membershipUrl } from "@/lib/app-origin";
 
+export const metadata = {title: "Quản trị khu học | Thầy Vinh Toán"};
+
 export default async function AdminPage({searchParams}:{searchParams:Promise<{tab?:string}>}) {
   const user = await getCurrentUser();
   if (!user) redirect(membershipUrl("/login"));
