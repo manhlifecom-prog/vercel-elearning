@@ -119,7 +119,7 @@ export default function TeachingAgentPicker({
   }, [documentId, agentId]);
   const allDocuments = documentState.agentId === agentId ? documentState.rows : [];
   const selectedGrade = practiceGrade ?? currentGrade ?? 0;
-  const documents = allDocuments.filter(d => !selectedGrade || d.grade == null || d.grade === selectedGrade);
+  const documents = selectedGrade ? allDocuments.filter(d => d.grade == null || d.grade === selectedGrade) : [];
   async function startDocument(id: string) {
     setError("");
     setStarting(true);
@@ -176,14 +176,14 @@ export default function TeachingAgentPicker({
             </button>
             <label htmlFor="ai-practice-grade">Khối của đề
               <select id="ai-practice-grade" value={selectedGrade} disabled={disabled || starting} onChange={e=>setPracticeGrade(Number(e.target.value))}>
-                <option value={0}>Tất cả khối</option>{Array.from({length:12},(_,i)=>i+1).map(g=><option key={g} value={g}>Lớp {g}</option>)}
+                <option value={0}>Chọn khối lớp</option>{Array.from({length:12},(_,i)=>i+1).map(g=><option key={g} value={g}>Lớp {g}</option>)}
               </select>
             </label>
             <button type="button" className="ai-practice-button" disabled={disabled || loading || starting || !documents.length} onClick={async()=>{
               const next=choosePracticeDocument(allDocuments,selectedGrade || null,documentId);
               if(next) await startDocument(next.id);
             }}>{starting ? "Đang mở đề…" : "Chọn đề ngẫu nhiên"}</button>
-            {!loading && !documents.length ? <p>Chưa có đề cho khối này. Con có thể chọn khối khác hoặc hỏi giáo viên AI.</p> : null}
+            {!loading && !documents.length ? <p>{selectedGrade ? "Chưa có đề cho khối này. Con có thể chọn khối khác hoặc hỏi giáo viên AI." : "Con chọn khối lớp trước để mở đề phù hợp nhé."}</p> : null}
             <label hidden={!practiceOpen} htmlFor="ai-practice-document">
               Chọn đề để bắt đầu luyện
               <select
