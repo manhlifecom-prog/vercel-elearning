@@ -126,6 +126,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
       if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(payload.error || "Không thể tải cuộc trò chuyện.");
       setActiveId(conversation.id);
+      const loadedConversation = payload.conversation as Conversation;
+      setConversations(rows=>rows.map(row=>row.id===conversation.id ? {...row,...loadedConversation} : row));
       setTeachingAgentId(conversation.teaching_agent_id || "");
       setPracticeDocumentId(conversation.practice_document_id || "");
       setAnswerMode(conversation.answer_mode || "guided");
