@@ -63,14 +63,10 @@ export async function saveTeachingAgent(form: FormData) {
   const name = text(form.get("name"), 120);
   if (!name) throw new Error("Cần nhập tên giáo án.");
   const cycle = text(form.get("cycle"), 10),
-    status = text(form.get("status"), 15),
-    hour = Number(form.get("reset_hour") || 0);
+    status = text(form.get("status"), 15);
   if (
     !["minute", "hour", "day", "week", "month", "year"].includes(cycle) ||
-    !["draft", "published", "archived"].includes(status) ||
-    !Number.isInteger(hour) ||
-    hour < 0 ||
-    hour > 23
+    !["draft", "published", "archived"].includes(status)
   )
     throw new Error("Cấu hình chu kỳ hoặc trạng thái không hợp lệ.");
   const courseIds = [
@@ -156,13 +152,11 @@ export async function saveTeachingAgent(form: FormData) {
     away_enabled: form.get("away_enabled") === "on",
     thinking_enabled: form.get("thinking_enabled") === "on",
     practice_enabled: form.get("practice_enabled") === "on",
-    reset_minute: integer(form, "reset_minute", 59, 0),
+    reset_minute: 0,
     reset_weekday: Math.max(1, integer(form, "reset_weekday", 7, 1)),
     reset_monthday: Math.max(1, integer(form, "reset_monthday", 31, 1)),
     reset_month: Math.max(1, integer(form, "reset_month", 12, 1)),
-    quota_display_text:
-      text(form.get("quota_display_text"), 1000) ||
-      "Lượt hỏi còn lại: {number}",
+    quota_display_text: "Lượt hỏi còn lại: {number}",
     cycle_exhausted_text: text(form.get("cycle_exhausted_text"), 2000),
     conversation_exhausted_text: text(
       form.get("conversation_exhausted_text"),
@@ -190,7 +184,7 @@ export async function saveTeachingAgent(form: FormData) {
     conversation_limit: limit(form, "conversation_limit", 10000),
     off_topic_limit: limit(form, "off_topic_limit", 100),
     cycle,
-    reset_hour: hour,
+    reset_hour: 0,
     allow_general_knowledge: form.get("allow_general_knowledge") === "on",
     updated_at: new Date().toISOString(),
   };

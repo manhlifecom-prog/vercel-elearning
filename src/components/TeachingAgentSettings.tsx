@@ -125,17 +125,6 @@ export default function TeachingAgentSettings({
             </label>
           </div>
           <label>
-            Nội dung hiển thị lượt còn lại
-            <input
-              name="quota_display_text"
-              maxLength={1000}
-              defaultValue={
-                agent.quota_display_text || "Lượt hỏi còn lại: {number}"
-              }
-            />
-          </label>
-          <p className="ta-help">Dùng {"{number}"} để đặt vị trí số lượt.</p>
-          <label>
             Reset giới hạn
             <select
               name="cycle"
@@ -153,26 +142,6 @@ export default function TeachingAgentSettings({
             </select>
           </label>
           <div className="ta-grid">
-            <label hidden={cycle === "minute" || cycle === "hour"}>
-              Giờ reset theo giờ Việt Nam
-              <input
-                name="reset_hour"
-                type="number"
-                min={0}
-                max={23}
-                defaultValue={agent.reset_hour ?? 0}
-              />
-            </label>
-            <label hidden={cycle === "minute"}>
-              Phút reset
-              <input
-                name="reset_minute"
-                type="number"
-                min={0}
-                max={59}
-                defaultValue={agent.reset_minute ?? 0}
-              />
-            </label>
             <label hidden={cycle !== "week"}>
               Ngày reset trong tuần
               <select
