@@ -126,7 +126,7 @@ export default function TeachingAgentPicker({
     try {
       const payload = await read(await fetch(`${API}/practice-documents/${id}?agentId=${agentId}`, { cache: "no-store" }));
       await onStartPractice(payload.document);
-      setPracticeOpen(true);
+      setPracticeOpen(false);
     } catch (e) { setError(e instanceof Error ? e.message : "Chưa mở được đề."); }
     finally { setStarting(false); }
   }
