@@ -40,6 +40,10 @@ export type ChatMessage = {
   attachment?:{title:string;href:string};
   content: string;
   citations?: Array<{ title?: string }>;
+  model?: string;
+  input_tokens?: number;
+  output_tokens?: number;
+  usage?: {inputTokens:number;outputTokens:number;totalTokens:number} | null;
   pending?: boolean;
 };
 
@@ -217,9 +221,9 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
             ? { ...message, content: message.content + delta, pending: true }
             : message
         )));
-      }, (citations) => {
+      }, (citations, usage, model) => {
         setMessages((current) => current.map((message) => (
-          message.id === assistantId ? { ...message, citations, pending: false } : message
+          message.id === assistantId ? { ...message, citations, usage, model, pending: false } : message
         )));
       });
     } catch (reason) {
@@ -269,7 +273,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
         </form>
       </section>:null}
-      <TeachingAgentPicker agentId={teachingAgentId} documentId={practiceDocumentId} conversationId={activeId} disabled={sending || openingConversation} usageRevision={usageRevision} onAgentChange={handleAgentChange} onStartPractice={async document=>{startConversation();setPracticeDocumentId(document.id);await sendContent(`Con chọn đề: ${document.title}${document.content?'\n\n'+document.content:''}`,document);}} onSelect={(agentId, documentId) => { startConversation(); setTeachingAgentId(agentId); setPracticeDocumentId(documentId); }} />
+      <TeachingAgentPicker currentGrade={Number(grade) || null} agentId={teachingAgentId} documentId={practiceDocumentId} conversationId={activeId} disabled={sending || openingConversation} usageRevision={usageRevision} onAgentChange={handleAgentChange} onStartPractice={async document=>{startConversation();setPracticeDocumentId(document.id);await sendContent(`Con chọn đề: ${document.title}. Hãy hướng dẫn con làm từng câu; chưa đưa đáp án trước khi con thử.`,document);}} onSelect={(agentId, documentId) => { startConversation(); setTeachingAgentId(agentId); setPracticeDocumentId(documentId); }} />
         <div className="ai-workspace">
           <aside className="ai-conversation-rail">
             <button className="ai-new-chat" type="button" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
@@ -300,7 +304,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
               {openingConversation ? <p className="ai-history-loading" role="status">Đang mở cuộc trò chuyện…</p> : null}
               {messages.length ? messages.map((message) => message.role==='event'?<div className="ai-chat-event" role="status" key={message.id}>{message.content}{message.pending?<small> · Đang lưu…</small>:null}</div>:message.pending && !message.content ? <article className="ai-message assistant" key={message.id}><div className="ai-message-avatar">AI</div><div className="ai-typing" role="status"><span>Thầy Vinh AI đang soạn</span><i aria-hidden="true"><b /><b /><b /></i></div></article> : <MessageBubble message={message} key={message.id} avatarUrl={teachingAgent?.avatar_url||undefined} agentName={teachingAgent?.name} />) : (
                 <div className="ai-welcome">
-                  <div className="ai-orb"><SafeBrandImage src={teachingAgent?.avatar_url||undefined} alt={teachingAgent?.name||"Thầy Vinh"} /></div>
+                  <div className="ai-orb">{teachingAgent && !teachingAgent.avatar_url ? <span aria-label={teachingAgent.name}>AI</span> : <SafeBrandImage src={teachingAgent?.avatar_url||undefined} alt={teachingAgent?.name||"Thầy Vinh"} />}</div>
                   <h2>{teachingAgent ? teachingAgent.name : mathLevel ? "Hôm nay con muốn hiểu bài nào?" : "Con thấy môn Toán của mình ở mức nào?"}</h2>
                   <p>{teachingAgent ? teachingAgent.greeting||teachingAgent.description : mathLevel ? "Con hãy gửi đề bài hoặc nói phần đang vướng. Thầy Vinh AI sẽ gợi mở để con tự tìm ra cách làm." : "Cần củng cố, trung bình, khá hay giỏi? Nếu chưa biết, con cứ nói để thầy hỏi từng câu ngắn rồi chọn bài phù hợp."}</p>
                   {!teachingAgent?<div className="ai-suggestions">
@@ -329,7 +333,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
 async function consumeAnswerStream(
   response: Response,
   onDelta: (delta: string) => void | Promise<void>,
-  onDone: (citations: Array<{ title?: string }>) => void,
+  onDone: (citations: Array<{ title?: string }>, usage: ChatMessage["usage"], model: string | undefined) => void,
 ) {
   if (!response.body) throw new Error("Phản hồi AI không có dữ liệu.");
   const reader = response.body.getReader();
@@ -346,7 +350,7 @@ async function consumeAnswerStream(
       if (!raw) continue;
       const payload = JSON.parse(raw);
       if (event === "delta") await onDelta(String(payload.delta || ""));
-      if (event === "done") onDone(Array.isArray(payload.citations) ? payload.citations : []);
+      if (event === "done") onDone(Array.isArray(payload.citations) ? payload.citations : [], payload.usage || null, typeof payload.model === "string" ? payload.model : undefined);
     }
     if (done) break;
   }

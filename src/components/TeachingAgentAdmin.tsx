@@ -480,6 +480,7 @@ export default function TeachingAgentAdmin() {
                       <dt>Token đầu ra</dt>
                       <dd>{usage.outputTokens.toLocaleString("vi-VN")}</dd>
                     </div>
+                    <div><dt>Tổng token</dt><dd>{(usage.inputTokens + usage.outputTokens).toLocaleString("vi-VN")}</dd></div>
                   </dl>
                   {usage.truncated ? (
                     <p>Đang hiển thị 5.000 yêu cầu mới nhất.</p>

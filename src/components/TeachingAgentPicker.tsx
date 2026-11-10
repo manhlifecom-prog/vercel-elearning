@@ -5,9 +5,11 @@ import type {
   PracticeDocument,
   AgentUsage,
 } from "@/lib/teaching-agent-types";
+import {choosePracticeDocument} from "@/lib/practice-selection";
 const API = "/hoc/api/ai";
 export default function TeachingAgentPicker({
   agentId,
+  currentGrade,
   documentId,
   conversationId,
   disabled,
@@ -17,6 +19,7 @@ export default function TeachingAgentPicker({
   onStartPractice,
 }: {
   agentId: string;
+  currentGrade: number | null;
   documentId: string;
   conversationId: string;
   disabled: boolean;
@@ -30,6 +33,7 @@ export default function TeachingAgentPicker({
     fileUrl: string | null;
   }) => Promise<void>;
 }) {
+  const [practiceGrade, setPracticeGrade] = useState<number | null>(null);
   const [starting, setStarting] = useState(false),
     [practiceOpen, setPracticeOpen] = useState(false);
   const [agents, setAgents] = useState<TeachingAgent[]>([]),
@@ -113,7 +117,19 @@ export default function TeachingAgentPicker({
       });
     return () => controller.abort();
   }, [documentId, agentId]);
-  const documents = documentState.agentId === agentId ? documentState.rows : [];
+  const allDocuments = documentState.agentId === agentId ? documentState.rows : [];
+  const selectedGrade = practiceGrade ?? currentGrade ?? 0;
+  const documents = allDocuments.filter(d => !selectedGrade || d.grade == null || d.grade === selectedGrade);
+  async function startDocument(id: string) {
+    setError("");
+    setStarting(true);
+    try {
+      const payload = await read(await fetch(`${API}/practice-documents/${id}?agentId=${agentId}`, { cache: "no-store" }));
+      await onStartPractice(payload.document);
+      setPracticeOpen(true);
+    } catch (e) { setError(e instanceof Error ? e.message : "Chưa mở được đề."); }
+    finally { setStarting(false); }
+  }
   const loading = Boolean(agentId && documentState.agentId !== agentId);
   const usage =
     usageState?.key === `${agentId}:${conversationId}:${usageRevision}`
@@ -128,13 +144,14 @@ export default function TeachingAgentPicker({
     >
       <div className="ai-teaching-fields">
         <label htmlFor="ai-teaching-agent">
-          Giáo án AI
+          Giáo viên AI
           <select
             id="ai-teaching-agent"
             value={agentId}
             disabled={disabled || starting}
             onChange={(e) => {
               setError("");
+              setPracticeGrade(null);
               onSelect(e.target.value, "");
             }}
           >
@@ -157,6 +174,16 @@ export default function TeachingAgentPicker({
             >
               Luyện đề
             </button>
+            <label htmlFor="ai-practice-grade">Khối của đề
+              <select id="ai-practice-grade" value={selectedGrade} disabled={disabled || starting} onChange={e=>setPracticeGrade(Number(e.target.value))}>
+                <option value={0}>Tất cả khối</option>{Array.from({length:12},(_,i)=>i+1).map(g=><option key={g} value={g}>Lớp {g}</option>)}
+              </select>
+            </label>
+            <button type="button" className="ai-practice-button" disabled={disabled || loading || starting || !documents.length} onClick={async()=>{
+              const next=choosePracticeDocument(allDocuments,selectedGrade || null,documentId);
+              if(next) await startDocument(next.id);
+            }}>{starting ? "Đang mở đề…" : "Chọn đề ngẫu nhiên"}</button>
+            {!loading && !documents.length ? <p>Chưa có đề cho khối này. Con có thể chọn khối khác hoặc hỏi giáo viên AI.</p> : null}
             <label hidden={!practiceOpen} htmlFor="ai-practice-document">
               Chọn đề để bắt đầu luyện
               <select
@@ -165,27 +192,8 @@ export default function TeachingAgentPicker({
                 disabled={disabled || loading || starting}
                 onChange={async (e) => {
                   const id = e.target.value;
-                  setError("");
-                  if (!id) {
-                    onSelect(agentId, "");
-                    return;
-                  }
-                  setStarting(true);
-                  try {
-                    const payload = await read(
-                      await fetch(
-                        `${API}/practice-documents/${id}?agentId=${agentId}`,
-                        { cache: "no-store" },
-                      ),
-                    );
-                    await onStartPractice(payload.document);
-                  } catch (e) {
-                    setError(
-                      e instanceof Error ? e.message : "Chưa mở được đề.",
-                    );
-                  } finally {
-                    setStarting(false);
-                  }
+                  if (!id) { onSelect(agentId, ""); return; }
+                  await startDocument(id);
                 }}
               >
                 <option value="">
