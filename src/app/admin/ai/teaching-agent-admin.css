@@ -113,3 +113,5 @@ body:has(.ta-page){overflow:visible}
  .pd-table-scroll td:nth-child(3){text-align:right}
  .pd-row-actions{gap:8px}.pd-row-actions button{flex:1}
 }
+.ta-document-page>.ta-token-disclosure,.ta-document-page .ta-main>.ta-tabs,.ta-document-page .ta-main>.ta-editor-heading,.ta-document-page .ta-create-button{display:none}
+.ta-document-page>header{margin-bottom:18px}

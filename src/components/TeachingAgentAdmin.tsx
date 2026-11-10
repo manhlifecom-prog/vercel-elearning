@@ -142,11 +142,11 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
     setLoading(false);
   }
   return (
-    <div className="ta-page"><main className="ta-admin">
+    <div className="ta-page"><main className={`ta-admin${initialTab === "documents" ? " ta-document-page" : ""}`}>
       <header>
         <div>
-          <h1>Giáo án AI và kho đề</h1>
-          <p>Tự cấu hình cách dạy, tài liệu và quyền học của từng giáo án.</p>
+          <h1>{initialTab === "documents" ? "Kho đề" : initialTab === "usage" ? "Token và sử dụng AI" : "Giáo viên AI"}</h1>
+          <p>{initialTab === "documents" ? "Quản lý đề và học liệu theo giáo viên, khối lớp." : "Cấu hình cách dạy, tài liệu và quyền học của giáo viên AI."}</p>
         </div>
         <Link className="ta-preview-link" href="/ai">Mở khu học AI <ArrowUpRight size={17}/></Link>
       </header>
