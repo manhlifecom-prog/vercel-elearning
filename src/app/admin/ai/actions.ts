@@ -434,3 +434,10 @@ export async function listMaterialFolders() {
   check(error);
   return (data || []) as Array<{ id: string; name: string }>;
 }
+
+export async function loadTeacherTokenTotals(period: 'all' | '30d' = 'all'): Promise<Array<{id:string;name:string;requests:number;inputTokens:number;outputTokens:number;totalTokens:number}>> {
+  const {db} = await admin();
+  const {data,error}=await db.rpc('ai_teacher_usage_totals',{p_since:period==='30d'?new Date(Date.now()-30*86400000).toISOString():null});
+  check(error);
+  return (data || []).map((r:Record<string,unknown>)=>({id:String(r.agent_id),name:String(r.teacher_name),requests:Number(r.requests),inputTokens:Number(r.input_tokens),outputTokens:Number(r.output_tokens),totalTokens:Number(r.total_tokens)}));
+}

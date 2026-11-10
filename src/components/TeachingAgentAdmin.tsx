@@ -19,6 +19,7 @@ import type {
   PracticeDocument,
   AgentGrant,
 } from "@/lib/teaching-agent-types";
+import TeacherTokenTotals from "./TeacherTokenTotals";
 import TeachingAgentSettings from "./TeachingAgentSettings";
 const blank: Partial<TeachingAgent> = {
   name: "",
@@ -45,6 +46,7 @@ const stateLabel = {
   archived: "Đã lưu trữ",
 };
 export default function TeachingAgentAdmin() {
+  const [tokenSummaryOpen,setTokenSummaryOpen]=useState(false);
   const [folders, setFolders] = useState<Array<{ id: string; name: string }>>(
     [],
   );
@@ -152,6 +154,7 @@ export default function TeachingAgentAdmin() {
         </div>
         <Link className="ta-preview-link" href="/ai">Mở khu học AI <ArrowUpRight size={17}/></Link>
       </header>
+      <details className="ta-token-disclosure" onToggle={e=>setTokenSummaryOpen(e.currentTarget.open)}><summary>Token đã tiêu theo giáo viên</summary>{tokenSummaryOpen ? <TeacherTokenTotals /> : null}</details>
       <div className="ta-layout">
         <aside className="ta-library">
           <h2><Layers size={20}/>Giáo án của bạn</h2>

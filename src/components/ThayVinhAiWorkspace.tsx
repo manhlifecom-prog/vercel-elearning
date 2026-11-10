@@ -46,6 +46,7 @@ export type ChatMessage = {
   output_tokens?: number;
   usage?: {inputTokens:number;outputTokens:number;totalTokens:number} | null;
   pending?: boolean;
+  elapsedMs?: number;
 };
 
 type Bootstrap = {
@@ -192,6 +193,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   const handleNotice=useCallback((notice:PracticeNotice)=>{pendingNotices.current.push(notice);setMessages(rows=>[...rows,{id:notice.eventKey,role:'event',content:notice.content,pending:true}]);void flushNotices().catch(e=>setError(messageOf(e)));},[flushNotices]);
   async function sendQuestion(event:FormEvent){event.preventDefault();await sendContent(question);}
   async function sendContent(contentInput:string,practice?:{id:string;title:string;content:string;fileUrl:string|null}){
+    const requestStarted=performance.now();
     const content=contentInput.trim();
     if(!content||sending||openingConversation||!bootstrap?.eligibility.enabled)return;
     followMessagesRef.current = true;
@@ -202,6 +204,13 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     const assistantId = `assistant-${crypto.randomUUID()}`;
     setMessages((current) => [...current, userMessage, { id: assistantId, role: "assistant", content: "", pending: true }]);
 
+    let pendingDelta = "";
+    let paintFrame: number | null = null;
+    const flushDelta = () => {
+      paintFrame = null;
+      const delta=pendingDelta;pendingDelta="";
+      if(delta) setMessages(rows=>rows.map(m=>m.id===assistantId?{...m,content:m.content+delta,pending:true}:m));
+    };
     try {
       await flushNotices();
       const conversationId = await ensureConversation(practice?{documentId:practice.id,title:practice.title}:undefined);
@@ -220,14 +229,13 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
         throw new Error(payload.error || "Thầy Vinh AI chưa thể trả lời lúc này.");
       }
       await consumeAnswerStream(response, (delta) => {
-        setMessages((current) => current.map((message) => (
-          message.id === assistantId
-            ? { ...message, content: message.content + delta, pending: true }
-            : message
-        )));
+        pendingDelta += delta;
+        if(paintFrame===null) paintFrame=requestAnimationFrame(flushDelta);
       }, (citations, usage, model) => {
+        if(paintFrame!==null) cancelAnimationFrame(paintFrame);
+        flushDelta();
         setMessages((current) => current.map((message) => (
-          message.id === assistantId ? { ...message, citations, usage, model, pending: false } : message
+          message.id === assistantId ? { ...message, citations, usage, model, pending: false, elapsedMs: Math.round(performance.now()-requestStarted) } : message
         )));
       });
     } catch (reason) {
@@ -237,6 +245,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
         message.id !== assistantId && message.id !== userMessage.id
       )));
     } finally {
+      if(paintFrame!==null)cancelAnimationFrame(paintFrame);
       setSending(false);
       setUsageRevision(value => value + 1);
     }

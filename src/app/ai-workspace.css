@@ -219,3 +219,4 @@
 .ai-practice-clock small{font-size:11px}
 .ai-title-line h1{font-size:22px}
 }
+.ai-message-body .ai-stream-text{white-space:pre-wrap;overflow-wrap:anywhere}

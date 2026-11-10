@@ -17,15 +17,16 @@ export default function MessageBubble({ message,avatarUrl,agentName,onAnswer,dis
       <div>
         {message.role === "assistant" && message.content ? (
           <div className={`ai-message-body${message.pending ? " is-typing" : ""}`}>
-            <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+            {message.pending ? <p className="ai-stream-text">{message.content}</p> : <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
               {normalizeTutorMarkdown(quiz?.body || message.content)}
-            </ReactMarkdown>
+            </ReactMarkdown>}
           </div>
         ) : <p>{message.content || (message.pending ? "Thầy Vinh AI đang soạn…" : "")}</p>}
         {quiz ? <fieldset className="ai-answer-choices" disabled={disabled}><legend>Chọn một đáp án</legend>{quiz.choices.map(c=><button type="button" key={c.label} onClick={()=>onAnswer?.(`Con chọn ${c.label}: ${c.text}`)}><strong>{c.label}</strong><ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{c.text}</ReactMarkdown></button>)}</fieldset> : null}
         {ability ? <div className="ai-ability-choices">{['Cần củng cố','Trung bình','Khá','Giỏi','Chưa biết'].map(level=><button type="button" disabled={disabled} key={level} onClick={()=>onAnswer?.(`Con tự đánh giá học lực: ${level}.`)}>{level}</button>)}</div> : null}
         {message.attachment?<a href={message.attachment.href} target="_blank" rel="noopener noreferrer">Mở đề: {message.attachment.title}</a>:null}
         {message.role === "assistant" && usage ? <small className="ai-message-usage">{message.model || "GPT-6 Luna"} · Token vào: {usage.inputTokens.toLocaleString("vi-VN")} · ra: {usage.outputTokens.toLocaleString("vi-VN")} · tổng: {usage.totalTokens.toLocaleString("vi-VN")}</small> : null}
+        {message.elapsedMs ? <small className="ai-message-usage">Phản hồi trong {(message.elapsedMs/1000).toLocaleString("vi-VN",{maximumFractionDigits:1})} giây</small> : null}
         {message.citations?.length ? <small>Nguồn: {message.citations.map((item) => item.title).filter(Boolean).join(", ")}</small> : null}
       </div>
     </article>
