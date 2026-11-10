@@ -8,10 +8,12 @@ import type {
   MemberProvisionResult,
   RowStatus,
 } from "./types";
+import {assertStudentProvisionIdentity} from "./learning-management-policy";
 import { shouldIssueMemberPassword } from "./member-password-policy";
 
 type Actor = {
   source: "admin" | "crm_manual" | "crm_auto";
+  studentOnly?: boolean;
   id?: string;
 };
 
@@ -406,6 +408,11 @@ export async function provisionMemberAccess(input: MemberProvisionInput, actor: 
   if (issuedPassword && issuedPassword.length < 8) throw new Error("Mật khẩu cần ít nhất 8 ký tự.");
 
   const authResult = await findOrCreateAuthUser(client, email, name, issuedPassword || temporaryPassword());
+  if(!authResult.created){
+    const target=await client.from('elearning_profiles').select('role').eq('id',authResult.id).eq('tenant_key','thay-vinh-toan').maybeSingle();
+    if(target.error)throw target.error;
+    assertStudentProvisionIdentity(Boolean(actor.studentOnly),target.data?.role||null);
+  }
   if (!authResult.created && issuedPassword) {
     const { error } = await client.auth.admin.updateUserById(authResult.id, {
       password: issuedPassword,

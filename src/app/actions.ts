@@ -1,5 +1,6 @@
 "use server";
 
+import { assertLearningManager } from "@/lib/learning-management-policy";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -198,8 +199,9 @@ export async function adminSaveEnrollmentAction(formData: FormData) {
 
 export async function adminProvisionMemberAction(input: MemberProvisionInput) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
-  const result = await provisionMemberAccess(input, { source: "admin", id: user.email });
+  assertLearningManager(user);
+  if(!user)throw new Error("Vui lòng đăng nhập lại.");
+  const result = await provisionMemberAccess(input, { source: "admin", id: user.email, studentOnly: user.role === "manager" });
   await createAutomaticNotificationForEmail(input.email, "Tài khoản học đã sẵn sàng", "Quyền học của con đã được kích hoạt. Con có thể vào học ngay.", `provision:${result.member.userId}:${result.member.accessExpiresAt}`);
   revalidatePath("/admin");
   revalidatePath("/courses");
@@ -213,8 +215,9 @@ export async function adminManageMemberAction(input: {
   password?: string;
 }) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
-  const result = await manageMemberAccount(input, { source: "admin", id: user.email });
+  assertLearningManager(user);
+  if(!user)throw new Error("Vui lòng đăng nhập lại.");
+  const result = await manageMemberAccount(input, { source: "admin", id: user.email, studentOnly: user.role === "manager" });
   const copy = input.action === "renew" ? ["Quyền học đã được gia hạn", "Thời hạn học của con vừa được gia hạn."] : input.action === "suspend" ? ["Tài khoản tạm khóa", "Tài khoản học của con đang tạm khóa. Vui lòng liên hệ hỗ trợ."] : input.action === "activate" ? ["Tài khoản đã mở lại", "Tài khoản học của con đã được mở lại."] : ["Mật khẩu đã được cập nhật", "Mật khẩu tài khoản vừa được quản trị viên cập nhật."];
   await createAutomaticNotificationForEmail(input.email, copy[0], copy[1], `member:${input.action}:${result.member.userId}:${Date.now()}`, "/profile");
   revalidatePath("/admin");
@@ -279,7 +282,8 @@ export async function adminUpdateNotificationStatusAction(formData: FormData) {
 
 export async function adminListMembersAction(query: string, limit = 100) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin") throw new Error("Bạn không có quyền quản trị.");
+  assertLearningManager(user);
+  if(!user)throw new Error("Vui lòng đăng nhập lại.");
   return listMemberAccounts({ query, limit });
 }
 

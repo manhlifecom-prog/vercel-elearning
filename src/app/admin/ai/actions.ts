@@ -1,6 +1,7 @@
 "use server";
+import { assertLearningManager } from "@/lib/learning-management-policy";
 import { randomUUID } from "node:crypto";
-import { getCurrentUser, requireAdmin } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { TVT_MEMBERSHIP_TENANT } from "@/lib/membership";
 import type {
@@ -11,7 +12,7 @@ import type {
 const BUCKET = "thay-vinh__ai-knowledge";
 async function admin() {
   const user = await getCurrentUser();
-  requireAdmin(user);
+  assertLearningManager(user);
   const db = createAdminSupabaseClient();
   if (!user || !db)
     throw new Error("Vui lòng đăng nhập bằng tài khoản quản trị.");
@@ -230,7 +231,12 @@ export async function getPracticeDocument(agentId: string, id: string) {
   q = folderId ? q.eq("folder_id", folderId) : q.eq("agent_id", agentId);
   const { data, error } = await q.single();
   check(error);
-  return data as PracticeDocument;
+  let fileUrl: string | null = null;
+  if(data?.storage_path && String(data.storage_path).startsWith(`teaching-agents/${data.agent_id}/`)){
+    const signed=await db.storage.from(BUCKET).createSignedUrl(String(data.storage_path),300);
+    check(signed.error);fileUrl=signed.data?.signedUrl||null;
+  }
+  return {...data,fileUrl} as PracticeDocument;
 }
 export async function savePracticeDocument(form: FormData) {
   const { db } = await admin();
@@ -434,4 +440,13 @@ export async function loadTeacherTokenTotals(period: 'all' | '30d' = 'all'): Pro
   const {data,error}=await db.rpc('ai_teacher_usage_totals',{p_since:period==='30d'?new Date(Date.now()-30*86400000).toISOString():null});
   check(error);
   return (data || []).map((r:Record<string,unknown>)=>({id:String(r.agent_id),name:String(r.teacher_name),requests:Number(r.requests),inputTokens:Number(r.input_tokens),outputTokens:Number(r.output_tokens),totalTokens:Number(r.total_tokens)}));
+}
+
+export async function setPracticeDocumentStatus(agentId:string,id:string,status:'published'|'archived'){
+ const {db}=await admin();
+ if(!['published','archived'].includes(status))throw new Error('Trạng thái không hợp lệ.');
+ const folderId=await folderFor(db,uuid(agentId));
+ let q=db.from('ai_practice_documents').update({status,updated_at:new Date().toISOString()}).eq('id',uuid(id));
+ q=folderId?q.eq('folder_id',folderId):q.eq('agent_id',agentId);
+ const {data,error}=await q.select('*').single();check(error);return data as PracticeDocument;
 }

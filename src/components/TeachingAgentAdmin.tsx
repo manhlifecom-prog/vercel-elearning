@@ -8,8 +8,6 @@ import {
   listTeachingCourses,
   saveTeachingAgent,
   listPracticeDocuments,
-  getPracticeDocument,
-  savePracticeDocument,
   listAgentGrants,
   saveAgentGrant,
   loadAgentUsage,
@@ -20,6 +18,7 @@ import type {
   AgentGrant,
 } from "@/lib/teaching-agent-types";
 import TeacherTokenTotals from "./TeacherTokenTotals";
+import PracticeDocumentManager from "./PracticeDocumentManager";
 import TeachingAgentSettings from "./TeachingAgentSettings";
 const blank: Partial<TeachingAgent> = {
   name: "",
@@ -45,7 +44,7 @@ const stateLabel = {
   published: "Đang mở",
   archived: "Đã lưu trữ",
 };
-export default function TeachingAgentAdmin() {
+export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:"settings"|"documents"|"usage"}) {
   const [tokenSummaryOpen,setTokenSummaryOpen]=useState(false);
   const [folders, setFolders] = useState<Array<{ id: string; name: string }>>(
     [],
@@ -56,15 +55,12 @@ export default function TeachingAgentAdmin() {
   const [agents, setAgents] = useState<TeachingAgent[]>([]),
     [selected, setSelected] = useState<Partial<TeachingAgent>>(blank),
     [documents, setDocuments] = useState<PracticeDocument[]>([]),
-    [document, setDocument] = useState<Partial<PracticeDocument>>({
-      status: "draft",
-    }),
     [grants, setGrants] = useState<AgentGrant[]>([]),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
     [tab, setTab] = useState<"settings" | "documents" | "access" | "usage">(
-      "settings",
+      initialTab,
     ),
     [usage, setUsage] = useState<Awaited<
       ReturnType<typeof loadAgentUsage>
@@ -79,6 +75,7 @@ export default function TeachingAgentAdmin() {
       .then(([rows, catalog, libraries]) => {
         if (live) {
           setAgents(rows);
+          if(rows.length)setSelected(rows[0]);
           setCourses(catalog);
           setFolders(libraries);
         }
@@ -139,9 +136,8 @@ export default function TeachingAgentAdmin() {
   }
   function open(agent: Partial<TeachingAgent>) {
     setSelected(agent);
-    setTab("settings");
+    if(!agent.id)setTab("settings");
     setDocuments([]);
-    setDocument({ status: "draft" });
     setNotice("");
     setLoading(false);
   }
@@ -264,141 +260,7 @@ export default function TeachingAgentAdmin() {
               </button>
             </div>
           ) : null}
-          {tab === "documents" && selected.id ? (
-            <>
-              <h2>Đề của {selected.name}</h2>
-              {!loading && !documents.length ? <p className="ta-empty-inline"><FolderOpen size={20}/> Kho đề đang trống. Thêm đề đầu tiên bằng biểu mẫu bên dưới.</p> : null}
-              <p>
-                Đề đã mở sẽ xuất hiện để học sinh chọn. Tệp PDF hoặc ảnh tối đa
-                3 MB; có thể nhập đề trực tiếp bằng văn bản.
-              </p>
-              {loading ? (
-                <p role="status">Đang tải kho đề…</p>
-              ) : (
-                <div className="ta-records">
-                  {documents.map((row) => (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      key={row.id}
-                      onClick={async () => {
-                        if (busy) return;
-                        setBusy(true);
-                        try {
-                          setDocument(
-                            await getPracticeDocument(selected.id!, row.id),
-                          );
-                        } catch (e) {
-                          setNotice(
-                            e instanceof Error ? e.message : "Chưa mở được đề.",
-                          );
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      {row.title} · {stateLabel[row.status]}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setDocument({ status: "draft" })}
-              >
-                ＋ Thêm đề
-              </button>
-              <form
-                key={document.id || "new-document"}
-                onSubmit={(e) =>
-                  submit(e, async (f) => {
-                    const saved = await savePracticeDocument(f);
-                    setDocuments((rows) => [
-                      saved,
-                      ...rows.filter((r) => r.id !== saved.id),
-                    ]);
-                    setDocument(saved);
-                    setNotice("Đã lưu đề.");
-                  })
-                }
-              >
-                <fieldset disabled={busy}>
-                  <input type="hidden" name="id" value={document.id || ""} />
-                  <input type="hidden" name="agent_id" value={selected.id} />
-                  <label>
-                    Loại học liệu
-                    <select name="kind" defaultValue={document.kind || "exam"}>
-                      <option value="exam">Đề để học sinh chọn</option>
-                      <option value="reference">
-                        Kiến thức tham khảo cho AI
-                      </option>
-                    </select>
-                  </label>
-                  <p className="ta-help">
-                    Với kiến thức tham khảo, nhập nội dung văn bản để AI tìm
-                    đoạn liên quan; tệp đính kèm chỉ dùng trực tiếp khi học sinh
-                    chọn đề.
-                  </p>
-                  <label>
-                    Tên đề
-                    <input
-                      name="title"
-                      required
-                      maxLength={180}
-                      defaultValue={document.title}
-                    />
-                  </label>
-                  <div className="ta-grid">
-                    <label>
-                      Khối lớp
-                      <select name="grade" defaultValue={document.grade || ""}>
-                        <option value="">Tất cả khối lớp</option>
-                        {Array.from({ length: 12 }, (_, i) => (
-                          <option key={i + 1} value={i + 1}>
-                            Lớp {i + 1}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Trạng thái đề
-                      <select name="status" defaultValue={document.status}>
-                        <option value="draft">Bản nháp</option>
-                        <option value="published">Đang mở</option>
-                        <option value="archived">Lưu trữ</option>
-                      </select>
-                    </label>
-                  </div>
-                  <label>
-                    Nội dung đề
-                    <textarea
-                      name="content"
-                      rows={7}
-                      maxLength={40000}
-                      defaultValue={document.content}
-                    />
-                  </label>
-                  <label>
-                    {document.storage_path
-                      ? "Thay tệp đính kèm"
-                      : "Tệp đề PDF hoặc ảnh"}
-                    <input
-                      type="file"
-                      name="file"
-                      accept="application/pdf,image/png,image/jpeg,image/webp"
-                    />
-                  </label>
-                  {document.storage_path ? (
-                    <p className="ta-help">Đã có tệp đề được lưu riêng tư.</p>
-                  ) : null}
-                  <button className="ta-primary">
-                    {busy ? "Đang lưu…" : "Lưu đề"}
-                  </button>
-                </fieldset>
-              </form>
-            </>
-          ) : null}
+          {tab === "documents" && selected.id ? <PracticeDocumentManager key={selected.id} agentId={selected.id} agentName={selected.name||""} documents={documents} loading={loading} onSaved={saved=>setDocuments(rows=>[saved,...rows.filter(r=>r.id!==saved.id)])} /> : null}
           {tab === "access" && selected.id ? (
             <>
               <h2>Cấp quyền theo tài khoản</h2>

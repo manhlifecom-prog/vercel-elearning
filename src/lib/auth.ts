@@ -74,7 +74,7 @@ type ProfileRow = {
   id: string;
   email: string;
   full_name: string | null;
-  role: "admin" | "student";
+  role: "admin" | "manager" | "student";
   status: "active" | "inactive" | "archived" | "draft";
   crm_student_id?: string | null;
   phone?: string | null;
@@ -89,7 +89,7 @@ function mapProfile(row: ProfileRow, fallbackEmail?: string): AppUser {
     id: row.id,
     email: row.email || fallbackEmail || "",
     name: row.full_name || row.email || fallbackEmail || "Học viên",
-    role: row.role === "admin" ? "admin" : "student",
+    role: row.role === "admin" ? "admin" : row.role === "manager" ? "manager" : "student",
     status: row.status || "active",
     crmStudentId: row.crm_student_id || "",
     phone: row.phone || "",

@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "student";
+export type UserRole = "admin" | "manager" | "student";
 export type RowStatus = "active" | "draft" | "archived" | "inactive";
 export type ProgressStatus = "in_progress" | "completed";
 export type CourseAccessModel = "free_membership" | "paid_entitlement";

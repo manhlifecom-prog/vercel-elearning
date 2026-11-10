@@ -22,6 +22,7 @@ import { decorateLesson, getVideoProviderInfo } from "./video";
 import { createAdminSupabaseClient, createServerSupabaseClient, isSupabaseConfigured } from "./supabase/server";
 import { demoSaveProgress, getDemoAdminData, getDemoCourse, getDemoDashboard } from "./demo-data";
 import { requireAdmin } from "./auth";
+import { assertLearningManager,assertStudentManagementTarget,canManageLearning } from "./learning-management-policy";
 import { listMemberAccounts } from "./members";
 import { TVT_MEMBERSHIP_TENANT } from "./membership";
 import {
@@ -175,7 +176,7 @@ function mapUser(row: Record<string, unknown>): AppUser {
     id: String(row.id || ""),
     email: String(row.email || ""),
     name: String(row.full_name || row.name || row.email || ""),
-    role: row.role === "admin" ? "admin" : "student",
+    role: row.role === "admin" ? "admin" : row.role === "manager" ? "manager" : "student",
     status: (row.status as RowStatus) || "active",
     crmStudentId: String(row.crm_student_id || ""),
     phone: String(row.phone || ""),
@@ -253,7 +254,7 @@ async function fetchDashboardCourses(client: DbClient, user: AppUser): Promise<C
     .limit(1, { referencedTable: "latest_progress" })
     .order("sort_order", { ascending: true });
 
-  if (user.role !== "admin") {
+  if (!canManageLearning(user)) {
     query = query.eq("status", "active");
   }
 
@@ -263,7 +264,7 @@ async function fetchDashboardCourses(client: DbClient, user: AppUser): Promise<C
   return (data || []).map((rawRow) => {
     const row = rawRow as Record<string, unknown>;
     const course = mapCourse(row);
-    const lessonCount = Number(user.role === "admin" && course.id !== "tvt-free-secret-gifts" ? row.lesson_count : row.active_lesson_count) || 0;
+    const lessonCount = Number(canManageLearning(user) && course.id !== "tvt-free-secret-gifts" ? row.lesson_count : row.active_lesson_count) || 0;
     const completedCount = embeddedCount(row, "completed_stats");
     const latestRows = Array.isArray(row.latest_progress) ? row.latest_progress : [];
     const latest = (latestRows[0] || {}) as Record<string, unknown>;
@@ -291,7 +292,7 @@ function entitlementMatchesCourse(
 }
 
 async function hasCourseAccess(client: DbClient, user: AppUser, courseId: string) {
-  if (user.role === "admin") return true;
+  if (canManageLearning(user)) return true;
   const [{ data: course, error: courseError }, { data, error }] = await Promise.all([
     client
       .from("elearning_courses")
@@ -327,7 +328,7 @@ export async function getDashboard(user: AppUser) {
   if (!isSupabaseConfigured()) return getDemoDashboard(user);
 
   const client = dataClient();
-  const enrollmentRequest = user.role === "admin"
+  const enrollmentRequest = canManageLearning(user)
     ? Promise.resolve({ data: [] as Array<Record<string, unknown>>, error: null })
     : client
       .from("elearning_enrollments")
@@ -341,7 +342,7 @@ export async function getDashboard(user: AppUser) {
     enrollmentRequest,
   ]);
   if (enrollmentError) throw enrollmentError;
-  if (user.role === "admin") return allCourses;
+  if (canManageLearning(user)) return allCourses;
 
   const now = Date.now();
   const accessibleCourseIds = new Set((enrollmentRows || [])
@@ -396,7 +397,7 @@ export async function getCourseDetail(user: AppUser, courseId: string): Promise<
     .neq("status", "archived")
     .order("sort_order", { ascending: true });
 
-  if (user.role !== "admin") {
+  if (!canManageLearning(user)) {
     courseRequest = courseRequest.eq("status", "active");
     sectionRequest = sectionRequest.eq("status", "active");
     lessonRequest = lessonRequest.eq("status", "active");
@@ -471,7 +472,7 @@ export async function saveProgress(user: AppUser, payload: { courseId: string; l
 
 export async function getAdminData(user: AppUser): Promise<AdminData> {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) return getDemoAdminData();
 
   // Initial view is the member list. Course videos and enrollment rows are
@@ -486,7 +487,7 @@ export async function getAdminData(user: AppUser): Promise<AdminData> {
 
 export async function getAdminOverview(user: AppUser): Promise<AdminOverview> {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) {
     const data = getDemoAdminData();
     return { counts: data.counts, courses: data.courses };
@@ -515,7 +516,7 @@ export async function getAdminOverview(user: AppUser): Promise<AdminOverview> {
 
 export async function adminListUsers(user: AppUser, query = "", pageSize = 50, cursor = 0) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) {
     const all = getDemoAdminData().users.filter((item) => {
       const q = cleanQuery(query).toLowerCase();
@@ -530,6 +531,7 @@ export async function adminListUsers(user: AppUser, query = "", pageSize = 50, c
     .eq("tenant_key", TVT_MEMBERSHIP_TENANT)
     .order("created_at", { ascending: false })
     .range(cursor, cursor + pageSize - 1);
+  if(user.role==='manager')request=request.eq('role','student');
   const q = cleanQuery(query);
   if (q) request = request.or(`email.ilike.%${q}%,full_name.ilike.%${q}%`);
   const { data, error, count } = await request;
@@ -540,7 +542,7 @@ export async function adminListUsers(user: AppUser, query = "", pageSize = 50, c
 
 export async function adminListEnrollments(user: AppUser, courseId = "", query = "", pageSize = 50, cursor = 0) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) {
     const all = getDemoAdminData().enrollments.filter((item) => {
       const q = cleanQuery(query).toLowerCase();
@@ -566,7 +568,7 @@ export async function adminListEnrollments(user: AppUser, courseId = "", query =
 
 export async function adminListCourseVideos(user: AppUser, courseId = "", sectionId = "", pageSize = 120, cursor = 0) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) {
     const data = getDemoAdminData();
     const selectedCourseId = courseId || data.courses[0]?.id || "";
@@ -610,7 +612,7 @@ export async function adminListCourseVideos(user: AppUser, courseId = "", sectio
 
 export async function adminSaveCourse(user: AppUser, form: FormData) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) return { ok: true };
   const client = dataClient();
   const id = String(form.get("id") || "").trim() || makeId("course");
@@ -631,7 +633,7 @@ export async function adminSaveCourse(user: AppUser, form: FormData) {
 
 export async function adminSaveSection(user: AppUser, form: FormData) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) return { ok: true };
   const client = dataClient();
   const id = String(form.get("id") || "").trim() || makeId("section");
@@ -651,7 +653,7 @@ export async function adminSaveSection(user: AppUser, form: FormData) {
 
 export async function adminSaveLesson(user: AppUser, input: LessonInput) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) return { ok: true };
   const client = dataClient();
   const provider = getVideoProviderInfo(input.src);
@@ -680,7 +682,7 @@ export async function adminSaveLesson(user: AppUser, input: LessonInput) {
 
 export async function adminBulkAddLessons(user: AppUser, courseId: string, sectionId: string, lines: string) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   const items = String(lines || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -761,13 +763,15 @@ export async function adminSaveUser(user: AppUser, form: FormData) {
 
 export async function adminSaveEnrollment(user: AppUser, form: FormData) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!isSupabaseConfigured()) return { ok: true };
   const client = dataClient();
   const email = String(form.get("email") || "").trim().toLowerCase();
   const courseId = String(form.get("courseId") || "").trim();
   const status = String(form.get("status") || "active");
-  const profile = await client.from("elearning_profiles").select("id").eq("tenant_key", TVT_MEMBERSHIP_TENANT).eq("email", email).maybeSingle();
+  const profile = await client.from("elearning_profiles").select("id,role").eq("tenant_key", TVT_MEMBERSHIP_TENANT).eq("email", email).maybeSingle();
+  if(profile.error)throw profile.error;
+  if(user.role==='manager')assertStudentManagementTarget(user,profile.data?.role||null);
   const { error } = await client.from("elearning_enrollments").upsert(
     {
       user_id: profile.data?.id || null,
@@ -788,7 +792,7 @@ export async function adminSaveEnrollment(user: AppUser, form: FormData) {
 
 export async function updateLessonInline(user: AppUser, payload: LessonInlineInput) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
   if (!payload.id || !payload.courseId) throw new Error("Thiếu bài học cần chỉnh sửa.");
   if (!isSupabaseConfigured()) return { ok: true };
 
@@ -859,7 +863,7 @@ function makeDemoAsset(meta: VideoUploadMeta, status: VideoAssetStatus = "upload
 
 export async function createVideoUploadTicket(user: AppUser, meta: VideoUploadMeta): Promise<VideoUploadTicket> {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
 
   if (!meta.courseId || !meta.sectionId) throw new Error("Chọn khóa học và phần học trước khi upload.");
   if (!meta.filename) throw new Error("Thiếu tên file video.");
@@ -947,7 +951,7 @@ export async function createVideoUploadTicket(user: AppUser, meta: VideoUploadMe
 
 export async function completeVideoUpload(user: AppUser, assetId: string) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
 
   if (!assetId) throw new Error("Thiếu video asset.");
   if (!isSupabaseConfigured()) {
@@ -1013,7 +1017,7 @@ export async function completeVideoUpload(user: AppUser, assetId: string) {
 
 export async function refreshVideoAssetStatus(user: AppUser, assetId: string) {
   noStore();
-  requireAdmin(user);
+  assertLearningManager(user);
 
   if (!assetId) throw new Error("Thiếu video asset.");
   if (!isSupabaseConfigured()) return makeDemoAsset({ courseId: "course_math_foundation", sectionId: "sec_parent", title: "Demo", filename: "demo.mp4", sizeBytes: 0, mimeType: "video/mp4" }, "ready");
@@ -1074,7 +1078,7 @@ export async function getVideoDownloadUrl(user: AppUser, assetId: string) {
   if (error) throw error;
   const asset = mapVideoAsset(data);
 
-  if (user.role !== "admin") {
+  if (!canManageLearning(user)) {
     if (!asset.downloadEnabled) throw new Error("Bài học này chưa bật quyền tải xuống.");
     const allowedCourses = await getDashboard(user);
     if (!allowedCourses.some((course) => course.id === asset.courseId)) throw new Error("Bạn không có quyền tải video này.");

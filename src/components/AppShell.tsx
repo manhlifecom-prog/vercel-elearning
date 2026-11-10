@@ -1,3 +1,4 @@
+import AdminNavigation from "./AdminNavigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -22,14 +23,15 @@ type Props = {
   children: React.ReactNode;
   compact?: boolean;
   workspace?: boolean;
+  administration?: string;
 };
 
-export async function AppShell({ user, children, compact, workspace }: Props) {
+export async function AppShell({ user, children, compact, workspace, administration }: Props) {
   const isStudentWorkspace = !compact && Boolean(user && workspace);
   const unreadCount = isStudentWorkspace ? getUnreadNotificationCount(user) : Promise.resolve(0);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${administration ? " administration-shell" : ""}`}>
       {user?.role === "student" ? <SessionGuard /> : null}
       <div className="top-bar">
         <Sparkles size={15} />
@@ -60,7 +62,7 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
               <Bell size={20} />
               <Suspense fallback={null}><UnreadCount pending={unreadCount} /></Suspense>
             </Link>
-            {user.role === "admin" ? (
+            {user.role === "admin" || user.role === "manager" ? (
               <Link prefetch={false} className="btn secondary" href="/admin">
                 <Settings size={16} />
                 Quản trị
@@ -71,7 +73,7 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
                 <span className="user-avatar">{(user.name || user.email).slice(0, 1).toUpperCase()}</span>
                 <span className="user-copy">
                   <strong>{user.name || "Học viên Thầy Vinh"}</strong>
-                  <small>{user.currentGrade ? `Học sinh lớp ${user.currentGrade}` : user.email}</small>
+                  <small>{user.role === "admin" ? "Admin" : user.role === "manager" ? "Quản lý" : user.currentGrade ? `Học sinh lớp ${user.currentGrade}` : user.email}</small>
                 </span>
                 <ChevronDown size={16} />
               </summary>
@@ -85,7 +87,7 @@ export async function AppShell({ user, children, compact, workspace }: Props) {
           </div>
         </header>
       ) : null}
-      {isStudentWorkspace ? (
+      {administration && user ? <div className="management-workspace"><AdminNavigation section={administration} role={user.role}/><div className="management-content">{children}</div></div> : isStudentWorkspace ? (
         <div className="student-workspace">
           <aside className="student-nav">
             <WorkspaceNav unreadCount={0} unreadBadge={<Suspense fallback={null}><UnreadCount pending={unreadCount} /></Suspense>} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState, useTransition } from "react";
+import { FormEvent, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 const loadStaffAccessPanel = () => import("./StaffAccessPanel");
@@ -22,8 +22,8 @@ import { providerLabel } from "@/lib/video";
 
 type Tab = "members" | "courses" | "content" | "enrollments" | "staff";
 
-export function AdminConsole({ initialData }: { initialData: AdminData }) {
-  const [tab, setTab] = useState<Tab>("members");
+export function AdminConsole({ initialData,initialTab="members",canManageStaff=true }: { initialData: AdminData;initialTab?:Tab;canManageStaff?:boolean }) {
+  const [tab] = useState<Tab>(initialTab);
   const [courses, setCourses] = useState(initialData.courses);
   const [sections, setSections] = useState(initialData.sections);
   const [lessons, setLessons] = useState(initialData.lessons);
@@ -36,6 +36,13 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
   const [memberSearch, setMemberSearch] = useState("");
   const [issuedCredential, setIssuedCredential] = useState<{ email: string; password: string } | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(()=>{
+    if(initialTab==='content')reloadVideos();
+    if(initialTab==='enrollments')reloadEnrollments();
+    // The page remounts for each left-menu route; load only the selected area.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[]);
 
   const selectedSections = useMemo(
     () => sections.filter((section) => section.courseId === selectedCourseId),
@@ -203,17 +210,8 @@ export function AdminConsole({ initialData }: { initialData: AdminData }) {
       {notice ? <div className={notice.includes("lỗi") || notice.includes("Thiếu") ? "message error" : "message"}>{notice}</div> : null}
 
       <div className="admin-shell">
-        <nav className="admin-nav">
-          <Link href="/admin/ai">Giáo án AI & kho đề</Link>
-          <Link href="/admin/communications">Thông báo & hỗ trợ</Link>
-          <button onMouseEnter={() => { void loadStaffAccessPanel(); }} onFocus={() => { void loadStaffAccessPanel(); }} className={tab === "staff" ? "active" : ""} onClick={() => setTab("staff")}>Nhân sự quản lý</button>
-          <button className={tab === "members" ? "active" : ""} onClick={() => setTab("members")}>Thành viên</button>
-          <button className={tab === "courses" ? "active" : ""} onClick={() => setTab("courses")}>Khóa học</button>
-          <button className={tab === "content" ? "active" : ""} onClick={() => { setTab("content"); if (!lessons.length) reloadVideos(); }}>Nội dung</button>
-          <button className={tab === "enrollments" ? "active" : ""} onClick={() => { setTab("enrollments"); if (!enrollments.length) reloadEnrollments(); }}>Phân quyền</button>
-        </nav>
         <section className="admin-main" aria-busy={isPending}>
-          {tab === "staff" ? <StaffAccessPanel /> : null}
+          {tab === "staff" && canManageStaff ? <StaffAccessPanel /> : null}
           {tab === "members" ? (
             <MembersTab
               credential={issuedCredential}

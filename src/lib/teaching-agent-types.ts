@@ -40,6 +40,7 @@ export type TeachingAgent = {
   accessible?: boolean;
 };
 export type PracticeDocument = {
+  fileUrl?: string | null;
   kind?: "exam" | "reference";
   id: string;
   agent_id: string;

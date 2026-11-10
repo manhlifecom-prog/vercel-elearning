@@ -12,12 +12,12 @@ export async function listPortalAdministrators() {
   requireAdmin(actor);
   const client = createAdminSupabaseClient();
   if (!client) throw new Error("Chưa kết nối được quản trị.");
-  const { data, error } = await client.from("elearning_profiles").select("id,email,full_name,status").eq("tenant_key", TVT_MEMBERSHIP_TENANT).eq("role", "admin").order("full_name").limit(100);
+  const { data, error } = await client.from("elearning_profiles").select("id,email,full_name,status,role").eq("tenant_key", TVT_MEMBERSHIP_TENANT).in("role", ["admin","manager"]).order("full_name").limit(100);
   if (error) throw new Error("Chưa tải được danh sách quản trị viên.");
   return data || [];
 }
 
-export async function setPortalAdministrator(input: { email: string; role: "admin" | "student" }) {
+export async function setPortalAdministrator(input: { email: string; role: "admin" | "manager" | "student" }) {
   try {
   const actor = await getCurrentUser();
   if (!actor) throw new Error("Vui lòng đăng nhập lại.");

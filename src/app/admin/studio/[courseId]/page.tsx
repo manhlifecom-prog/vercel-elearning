@@ -1,3 +1,4 @@
+import {canManageLearning} from "@/lib/learning-management-policy";
 import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { CourseStudio } from "@/components/CourseStudio";
@@ -8,7 +9,7 @@ import { membershipUrl } from "@/lib/app-origin";
 export default async function CourseStudioPage({ params }: { params: Promise<{ courseId: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect(membershipUrl("/login"));
-  if (user.role !== "admin") redirect(membershipUrl("/courses"));
+  if (!canManageLearning(user)) redirect(membershipUrl("/courses"));
 
   const { courseId } = await params;
   const [course, videos] = await Promise.all([
@@ -19,7 +20,7 @@ export default async function CourseStudioPage({ params }: { params: Promise<{ c
   if (!course) notFound();
 
   return (
-    <AppShell user={user}>
+    <AppShell user={user} administration="content">
       <CourseStudio initialCourse={course} initialAssets={videos.videoAssets || []} user={user} />
     </AppShell>
   );
