@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { BookOpen, ChevronDown, Clock3, FolderOpen, Info, LockKeyhole, Save, Users } from "lucide-react";
 import type { TeachingAgent } from "@/lib/teaching-agent-types";
 export default function TeachingAgentSettings({
   agent,
@@ -14,6 +15,7 @@ export default function TeachingAgentSettings({
   busy: boolean;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
 }) {
+  const [avatarName, setAvatarName] = useState("");
   const [cycle, setCycle] = useState(agent.cycle || "day"),
     [cycleOn, setCycleOn] = useState(agent.cycle_enabled ?? false),
     [threadOn, setThreadOn] = useState(agent.conversation_enabled ?? false),
@@ -21,51 +23,32 @@ export default function TeachingAgentSettings({
     [thinkingOn, setThinkingOn] = useState(agent.thinking_enabled ?? false),
     [practiceOn, setPracticeOn] = useState(agent.practice_enabled ?? false);
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} className="ta-settings-form">
       <fieldset disabled={busy}>
         <input type="hidden" name="id" value={agent.id || ""} />
-        <h2>Thông tin giáo án AI</h2>
-        <label>
-          Ảnh đại diện
-          <input
-            type="file"
-            name="avatar"
-            accept="image/png,image/jpeg,image/webp"
-          />
-        </label>
-        <p className="ta-help">PNG, JPG hoặc WEBP, tối đa 1 MB.</p>
-        <label>
-          Tên giáo án
-          <input
-            name="name"
-            required
-            maxLength={120}
-            defaultValue={agent.name}
-          />
-        </label>
-        <label>
-          Mô tả và thao tác để bắt đầu
-          <textarea
-            name="description"
-            rows={3}
-            maxLength={2000}
-            defaultValue={agent.description}
-          />
-        </label>
-        <label>
-          Nội dung mở đầu trong chat
-          <textarea
-            name="greeting"
-            rows={2}
-            maxLength={2000}
-            defaultValue={agent.greeting}
-          />
-        </label>
-        <label>
-          Bộ chỉ dẫn riêng
+        <section className="ta-form-section">
+          <div className="ta-section-heading"><Info size={20}/><div><h2>Thông tin giáo án</h2><p>Đặt tên và lời chào để học sinh dễ bắt đầu.</p></div></div>
+          <div className="ta-identity-grid">
+            <label className="ta-avatar-upload">
+              <BookOpen size={32} aria-hidden="true"/>
+              <span>Tải ảnh đại diện</span><small>{avatarName || "PNG, JPG, WEBP · Tối đa 1 MB"}</small>
+              <input type="file" name="avatar" aria-label="Ảnh đại diện" accept="image/png,image/jpeg,image/webp" onChange={(e)=>setAvatarName(e.target.files?.[0]?.name || "")}/>
+            </label>
+            <div>
+              <label>Tên giáo án <input name="name" required maxLength={120} defaultValue={agent.name} placeholder="Ví dụ: Luyện Toán 9 cùng thầy Vinh"/></label>
+              <label>Mô tả và thao tác để bắt đầu <textarea name="description" rows={2} maxLength={2000} defaultValue={agent.description} placeholder="Nội dung, mục tiêu và đối tượng học sinh…"/></label>
+              <label>Nội dung mở đầu trong chat <textarea name="greeting" rows={2} maxLength={2000} defaultValue={agent.greeting} placeholder="Lời chào khi học sinh mở giáo án…"/></label>
+            </div>
+          </div>
+        </section>
+        <section className="ta-form-section">
+          <div className="ta-section-heading"><LockKeyhole size={20}/><div><h2>Bộ chỉ dẫn riêng</h2><p>Quy định cách dạy, giọng điệu và phạm vi kiến thức cho AI.</p></div></div>
+        <label className="ta-prompt-label">
+          <span className="ta-sr-only">Bộ chỉ dẫn riêng</span>
           <textarea
             name="instructions"
-            rows={12}
+            rows={4}
+            placeholder="Nhập phương pháp giảng dạy, trình tự hướng dẫn và những điều AI cần ưu tiên…"
             maxLength={20000}
             defaultValue={agent.instructions}
           />
@@ -74,6 +57,10 @@ export default function TeachingAgentSettings({
           Bộ prompt riêng quyết định cách dạy và trình tự của giáo án. Học sinh
           không xem hoặc sửa được bộ chỉ dẫn này.
         </p>
+        </section>
+        <details className="ta-settings-group">
+          <summary><Users size={20}/>Quyền truy cập<ChevronDown className="ta-disclosure" size={18}/></summary>
+          <div className="ta-group-body">
         <label className="ta-check">
           <input
             type="checkbox"
@@ -100,6 +87,11 @@ export default function TeachingAgentSettings({
             </label>
           ))}
         </fieldset>
+          </div>
+        </details>
+        <details className="ta-settings-group">
+          <summary><Clock3 size={20}/>Hạn mức và nhịp học<ChevronDown className="ta-disclosure" size={18}/></summary>
+          <div className="ta-group-body">
         <label className="ta-check">
           <input
             type="checkbox"
@@ -286,7 +278,7 @@ export default function TeachingAgentSettings({
               type="number"
               min={0}
               max={3600}
-              defaultValue={agent.away_warning_seconds || 10}
+              defaultValue={agent.away_warning_seconds ?? 10}
             />
           </label>
           <p className="ta-help">
@@ -355,7 +347,11 @@ export default function TeachingAgentSettings({
             sinh bấm nút xin gia hạn.
           </p>
         </div>
-        <h2>Kho tài liệu riêng</h2>
+          </div>
+        </details>
+        <details className="ta-settings-group">
+          <summary><FolderOpen size={20}/>Kho tài liệu riêng<ChevronDown className="ta-disclosure" size={18}/></summary>
+          <div className="ta-group-body">
         <label>
           Chọn folder cho giáo án
           <select
@@ -409,18 +405,24 @@ export default function TeachingAgentSettings({
             defaultValue={agent.off_topic_limit ?? 3}
           />
         </label>
-        <label>
-          Trạng thái
-          <select name="status" defaultValue={agent.status || "draft"}>
+          </div>
+        </details>
+      </fieldset>
+        <div className="ta-save-bar">
+        <div><span className="ta-save-hint"><BookOpen size={16}/> Chỉ hiển thị khi được mở</span>
+        <label className="ta-status-label">
+          <span className="ta-sr-only">Trạng thái</span>
+          <select name="status" disabled={busy} defaultValue={agent.status || "draft"}>
             <option value="draft">Bản nháp</option>
             <option value="published">Hoạt động</option>
             <option value="archived">Không hoạt động</option>
           </select>
         </label>
-        <button className="ta-primary">
-          {busy ? "Đang lưu…" : "Lưu giáo án"}
+        </div>
+        <button className="ta-primary" disabled={busy}>
+          <Save size={17}/>{busy ? "Đang lưu…" : "Lưu giáo án"}
         </button>
-      </fieldset>
+        </div>
     </form>
   );
 }

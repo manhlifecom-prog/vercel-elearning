@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { ArrowUpRight, BookOpen, ChartNoAxesCombined, FileText, FolderOpen, Layers, Plus, Settings2, Users } from "lucide-react";
 import {
   listTeachingAgents,
   listMaterialFolders,
@@ -143,24 +144,27 @@ export default function TeachingAgentAdmin() {
     setLoading(false);
   }
   return (
-    <main className="ta-admin">
+    <div className="ta-page"><main className="ta-admin">
       <header>
         <div>
           <h1>Giáo án AI và kho đề</h1>
           <p>Tự cấu hình cách dạy, tài liệu và quyền học của từng giáo án.</p>
         </div>
-        <Link href="/ai">Mở khu học AI</Link>
+        <Link className="ta-preview-link" href="/ai">Mở khu học AI <ArrowUpRight size={17}/></Link>
       </header>
       <div className="ta-layout">
-        <aside>
+        <aside className="ta-library">
+          <h2><Layers size={20}/>Giáo án của bạn</h2>
           <button
             type="button"
+            className="ta-create-button"
             disabled={busy}
             onClick={() => open({ ...blank })}
           >
-            ＋ Tạo giáo án AI
+            <Plus size={19}/> Tạo giáo án AI
           </button>
           {loading && !agents.length ? <p role="status">Đang tải…</p> : null}
+          {!loading && !agents.length ? <div className="ta-library-empty"><BookOpen size={34}/><p>Chưa có giáo án.</p><small>Tạo giáo án đầu tiên để bắt đầu.</small></div> : null}
           {agents.map((a) => (
             <button
               key={a.id}
@@ -169,8 +173,8 @@ export default function TeachingAgentAdmin() {
               className={selected.id === a.id ? "selected" : ""}
               onClick={() => open(a)}
             >
-              <strong>{a.name}</strong>
-              <small>{stateLabel[a.status]}</small>
+              <BookOpen size={20}/><span><strong>{a.name}</strong>
+              <small>{stateLabel[a.status]}</small></span>
             </button>
           ))}
         </aside>
@@ -189,6 +193,7 @@ export default function TeachingAgentAdmin() {
                     setTab(t);
                   }}
                 >
+                  {t === "settings" ? <Settings2 size={18}/> : t === "documents" ? <FileText size={18}/> : t === "access" ? <Users size={18}/> : <ChartNoAxesCombined size={18}/>}
                   {
                     {
                       settings: "Cấu hình",
@@ -201,6 +206,7 @@ export default function TeachingAgentAdmin() {
               ),
             )}
           </div>
+          <div className="ta-editor-heading"><h2><FileText size={21}/>{selected.name || "Giáo án mới"}</h2><span className={`ta-status ta-status-${selected.status || "draft"}`}>{stateLabel[selected.status || "draft"]}</span></div>
           {notice ? (
             <p className="ta-notice" role="status">
               {notice}
@@ -229,6 +235,7 @@ export default function TeachingAgentAdmin() {
           </div>
           {tab !== "settings" && !selected.id ? (
             <div className="ta-empty">
+              <div className="ta-empty-icon"><FolderOpen size={30}/></div>
               <h2>{tab === "documents" ? "Kho đề" : tab === "access" ? "Cấp quyền" : "Sử dụng"}</h2>
               <p>
                 {agents.length
@@ -249,7 +256,7 @@ export default function TeachingAgentAdmin() {
                   Mở {agent.name}
                 </button>
               ))}
-              <button type="button" onClick={() => setTab("settings")}>
+              <button className="ta-primary" type="button" onClick={() => setTab("settings")}>
                 Về Cấu hình để lưu giáo án
               </button>
             </div>
@@ -257,6 +264,7 @@ export default function TeachingAgentAdmin() {
           {tab === "documents" && selected.id ? (
             <>
               <h2>Đề của {selected.name}</h2>
+              {!loading && !documents.length ? <p className="ta-empty-inline"><FolderOpen size={20}/> Kho đề đang trống. Thêm đề đầu tiên bằng biểu mẫu bên dưới.</p> : null}
               <p>
                 Đề đã mở sẽ xuất hiện để học sinh chọn. Tệp PDF hoặc ảnh tối đa
                 3 MB; có thể nhập đề trực tiếp bằng văn bản.
@@ -486,6 +494,6 @@ export default function TeachingAgentAdmin() {
           ) : null}
         </section>
       </div>
-    </main>
+    </main></div>
   );
 }
