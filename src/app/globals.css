@@ -2740,7 +2740,7 @@ iframe {
 .management-content .admin-metrics strong{font-size:24px}
 .management-content .ta-admin{width:100%;max-width:none;padding:24px}
 .management-content .ta-layout{display:block}
-.management-content .ta-library{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px;padding:12px}
+.management-content .ta-library{position:static;display:flex;flex-direction:row;min-height:0;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px;padding:12px}
 .management-content .ta-library h2{padding:0 8px 0 0;font-size:14px}
 .management-content .ta-library>button:not(.ta-create-button){width:auto;max-width:300px;padding:8px 12px;align-items:center}
 .management-content .ta-library small{display:none}
