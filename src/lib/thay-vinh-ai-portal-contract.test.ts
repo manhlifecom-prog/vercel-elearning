@@ -33,7 +33,6 @@ test("AI workspace exposes a real streamed chat flow and visible navigation", ()
   assert.match(workspace, /idempotencyKey: `portal:/);
   assert.match(workspace, /Gợi mở từng bước/);
   assert.match(workspace, /eligibilityMessage/);
-  assert.match(workspace, /Chat không giới hạn/);
   assert.doesNotMatch(workspace, /type="date"|saveBirthDate|ai-birth-date-form/);
   assert.match(workspace, /method: "PATCH"/);
   assert.match(workspace, /tvt-free-secret-gifts/);

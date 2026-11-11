@@ -1,14 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type {
   TeachingAgent,
   PracticeDocument,
   AgentUsage,
 } from "@/lib/teaching-agent-types";
 import {choosePracticeDocument} from "@/lib/practice-selection";
+import { SafeBrandImage } from "@/components/BrandedMedia";
 const API = "/hoc/api/ai";
 export default function TeachingAgentPicker({
   agentId,
+  profileControls,
   currentGrade,
   documentId,
   conversationId,
@@ -19,6 +21,7 @@ export default function TeachingAgentPicker({
   onStartPractice,
 }: {
   agentId: string;
+  profileControls?: ReactNode;
   currentGrade: number | null;
   documentId: string;
   conversationId: string;
@@ -136,13 +139,14 @@ export default function TeachingAgentPicker({
       ? usageState.value
       : null;
   const preview = previewState?.id === documentId ? previewState.value : null;
-  if (!agents.length && !error) return null;
   return (
     <section
       className="ai-teaching-picker"
       aria-label="Chọn giáo án và đề luyện"
     >
       <div className="ai-teaching-fields">
+        <div className="ai-teacher-identity">
+          <div className="ai-teacher-avatar">{agentId && !selected?.avatar_url ? <span aria-label={selected?.name || "Giáo viên AI"}>AI</span> : <SafeBrandImage key={agentId} src={selected?.avatar_url || undefined} alt={selected?.name || "Thầy Vinh"} />}</div>
         <label htmlFor="ai-teaching-agent">
           Giáo viên AI
           <select
@@ -164,6 +168,8 @@ export default function TeachingAgentPicker({
             ))}
           </select>
         </label>
+        </div>
+        {profileControls}
         {agentId && selected?.practice_enabled ? (
           <div className="ai-practice-controls">
             <button

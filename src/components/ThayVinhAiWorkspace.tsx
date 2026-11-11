@@ -3,7 +3,6 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  BotMessageSquare,
   BookOpenCheck,
   CircleAlert,
   LoaderCircle,
@@ -260,34 +259,24 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
 
   return (
     <main className="ai-page">
-      <header className="ai-page-header">
-        <div>
-          <div className="ai-title-line"><BotMessageSquare size={25} /><h1>{teachingAgent?.name||"Thầy Vinh AI"}</h1></div>
-          {!teachingAgent ? <p>Hỏi bài theo khối lớp · Luyện tập nhỉnh hơn mức con đã làm được một bước.</p> : null}
-        </div>
-        <div hidden={Boolean(teachingAgentId)} className="ai-credit-chip" aria-label={teachingAgentId ? "Hạn mức theo giáo án" : "Chat AI không giới hạn"}>
-          <Sparkles size={18} />
-          <strong>{teachingAgentId ? "AI" : "∞"}</strong>
-          <span>{teachingAgentId ? "Theo cấu hình giáo án" : "Chat không giới hạn"}</span>
-        </div>
-      </header>
-
-      {!teachingAgentId?<section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán">
+      <h1 className="ai-accessible-title">{teachingAgent?.name || "Thầy Vinh AI"}</h1>
+      <TeachingAgentPicker profileControls={!teachingAgentId?<section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán">
         <form onSubmit={saveGrade}>
-          <label htmlFor="ai-current-grade">Khối lớp</label>
+          <label htmlFor="ai-current-grade">Khối lớp
           <select id="ai-current-grade" value={grade} onChange={event => setGrade(event.target.value)} disabled={savingGrade || sending} required>
             <option value="">Chọn khối lớp</option>
             {Array.from({ length: 12 }, (_, index) => index + 1).map(value => <option key={value} value={value}>Lớp {value}</option>)}
           </select>
-          <label htmlFor="ai-math-level">Học lực</label>
+          </label>
+          <label htmlFor="ai-math-level">Học lực
           <select id="ai-math-level" value={mathLevel} onChange={event => setMathLevel(event.target.value)} disabled={savingGrade || sending}>
             <option value="">Chưa rõ · AI sẽ hỏi con</option><option value="foundation">Cần củng cố</option><option value="average">Trung bình</option><option value="good">Khá</option><option value="advanced">Giỏi</option>
           </select>
+          </label>
           <button type="submit" disabled={!grade || savingGrade || sending || loading || (grade === String(bootstrap?.profile.currentGrade ?? "") && mathLevel === (bootstrap?.profile.mathLevel || ""))}>{savingGrade ? "Đang lưu…" : "Lưu lựa chọn"}</button>
           {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
         </form>
-      </section>:null}
-      <TeachingAgentPicker currentGrade={Number(grade) || null} agentId={teachingAgentId} documentId={practiceDocumentId} conversationId={activeId} disabled={sending || openingConversation} usageRevision={usageRevision} onAgentChange={handleAgentChange} onStartPractice={async document=>{startConversation();setPracticeDocumentId(document.id);await sendContent(`Con chọn đề: ${document.title}. Hãy hướng dẫn con làm từng câu; chưa đưa đáp án trước khi con thử.`,document);}} onSelect={(agentId, documentId) => { startConversation(); setTeachingAgentId(agentId); setPracticeDocumentId(documentId); }} />
+      </section>:null} currentGrade={Number(grade) || null} agentId={teachingAgentId} documentId={practiceDocumentId} conversationId={activeId} disabled={sending || openingConversation} usageRevision={usageRevision} onAgentChange={handleAgentChange} onStartPractice={async document=>{startConversation();setPracticeDocumentId(document.id);await sendContent(`Con chọn đề: ${document.title}. Hãy hướng dẫn con làm từng câu; chưa đưa đáp án trước khi con thử.`,document);}} onSelect={(agentId, documentId) => { startConversation(); setTeachingAgentId(agentId); setPracticeDocumentId(documentId); }} />
         <div className="ai-workspace">
           <aside className="ai-conversation-rail">
             <button className="ai-new-chat" type="button" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
