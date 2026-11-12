@@ -80,6 +80,7 @@ async function forwardAiRequest(request: Request, context: RouteContext) {
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);
   }
-  responseHeaders.set("Cache-Control", "no-store");
+  const isStream = upstream.headers.get("content-type")?.includes("text/event-stream");
+  responseHeaders.set("Cache-Control", isStream ? "no-store, no-transform" : "no-store");
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
 }
