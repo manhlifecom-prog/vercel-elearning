@@ -101,7 +101,7 @@ html.tv-ui .student-nav-toggle:hover, html.tv-ui .student-nav-toggle:focus-visib
 html.tv-ui .student-upgrade-card { border: 1px solid rgba(227, 169, 43, .35); border-radius: var(--tv-r-lg); background: rgba(227, 169, 43, .09); color: var(--tv-text-on-ink); box-shadow: none; }
 html.tv-ui .student-upgrade-card strong { color: #f6cf73; font-weight: 500; }
 html.tv-ui .student-upgrade-card p { color: var(--tv-text-on-ink-2); }
-html.tv-ui .student-upgrade-card a { color: #f6cf73; }
+html.tv-ui .student-upgrade-card a { background: var(--tv-gold); color: var(--tv-ink-night); font-weight: 500; } /* QA P1-1: chữ ink trên nền vàng, 9,6:1 */
 html.tv-ui[data-student-nav="rail"] .student-nav-group a::after { background: var(--tv-ink-night); border: 1px solid rgba(255,255,255,.14); }
 @media (max-width: 980px) {
   html.tv-ui .student-nav { border-bottom: 0; }
@@ -413,3 +413,81 @@ html.tv-ui .tv-login-portrait { width: min(300px, 70%); margin-right: 40px; bord
   html.tv-ui .tv-login-portrait { width: 92px; margin: 0; right: 12px; border-radius: 60px 60px 0 0; }
 }
 html.tv-ui .ai-setup-panel .ai-teacher-identity select { width: 100%; max-width: 100%; min-width: 0; }
+
+/* ==========================================================================
+   Tối ưu sau QA 02/12 (P2-1…P3-6 + 10 điểm cải thiện)
+   ========================================================================== */
+/* Trần chữ 500 cho thẻ mặc định đậm của trình duyệt (CSS cũ đã hạ về 500); :where = 0 specificity. */
+:where(html.tv-ui) :where(b, strong, h1, h2, h3, h4, h5, h6, th, dt, legend, summary):not(.katex *) { font-weight: 500; }
+
+/* Hero tổng quan theo hệ mới */
+html.tv-ui .portal-hero { border-radius: var(--tv-r-xl); background: var(--tv-ink-night); background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; box-shadow: inset 3px 0 0 var(--tv-gold); }
+html.tv-ui .portal-hero span { color: #f6cf73; font-size: 14px; letter-spacing: 0; }
+html.tv-ui .portal-hero h1 { color: #fff; font-family: var(--tv-font-display); font-weight: 400; letter-spacing: -.02em; }
+html.tv-ui .portal-hero p { color: var(--tv-text-on-ink-2); font-size: 16px; }
+html.tv-ui .portal-hero .btn { min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--tv-r-md); background: var(--tv-gold); color: var(--tv-ink-night); font-size: 16px; box-shadow: none; }
+html.tv-ui .portal-stat strong, html.tv-ui .progress-ring { font-family: var(--tv-font-display); font-weight: 400; color: var(--tv-ink); }
+html.tv-ui .portal-stat small { color: var(--tv-text-2); }
+/* Khóa học: tiêu đề serif */
+html.tv-ui .page > .dashboard-head .section-title, html.tv-ui .portal-card h2, html.tv-ui .membership-next-step h2 { color: var(--tv-ink); font-family: var(--tv-font-display); font-weight: 400; letter-spacing: -.015em; }
+html.tv-ui .page > .dashboard-head .section-subtitle { color: var(--tv-text-2); }
+html.tv-ui .course-card { border-color: var(--tv-line); border-radius: var(--tv-r-lg); box-shadow: var(--tv-shadow-1); }
+
+/* AI: cột đọc 66ch, Bước n mở đoạn, $$ khối riêng */
+html.tv-ui .ai-message.assistant > div:last-child { max-width: 66ch; }
+html.tv-ui .ai-message-body strong.ai-step-lead { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; color: var(--tv-ink); font-family: var(--tv-font-display); font-size: 17px; font-weight: 500; }
+html.tv-ui .ai-message-body strong.ai-step-lead::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--tv-gold); transform: translateY(-2px); }
+html.tv-ui .ai-message-body .katex-display { overflow-x: auto; overflow-y: hidden; text-align: center; -webkit-overflow-scrolling: touch; }
+html.tv-ui .ai-inline-error { margin: 0 var(--ai-chat-inset, 18px) 8px; font-size: 14px; }
+html.tv-ui .ai-setup-toggle.needs-setup .ai-setup-detail { color: var(--tv-gold-ink); }
+html.tv-ui .ai-setup-toggle.needs-setup { border-color: var(--tv-gold); }
+
+/* Quản trị: sidebar dính đúng, admin/ai CTA rỗng */
+html.tv-ui .management-sidebar { position: sticky; top: 60px; align-self: start; height: calc(100dvh - 60px); }
+html.tv-ui .ta-library-empty { display: grid; justify-items: center; gap: 4px; padding: 36px 16px; border: 1px dashed var(--tv-line-strong); border-radius: var(--tv-r-lg); background: var(--tv-paper); color: var(--tv-text-2); }
+html.tv-ui .ta-library-empty p { color: var(--tv-text); font-family: var(--tv-font-display); font-size: 18px; }
+html.tv-ui .ta-empty-cta { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; margin-top: 10px; padding: 0 16px; border: 0; border-radius: var(--tv-r-md); background: var(--tv-ink); color: #fff; font-size: 15px; }
+html.tv-ui .ta-preview-link { border-color: var(--tv-line-strong); color: var(--tv-ink); }
+
+/* Đăng nhập 1440: chân dung trọn khung, cân dọc cột trái */
+@media (min-width: 901px) {
+  .tv-login-brand { justify-content: space-between; padding-bottom: 0; }
+  .tv-login-brand-copy { margin-top: clamp(16px, 6vh, 64px); }
+  html.tv-ui .tv-login-portrait { width: auto; height: min(46vh, 420px); max-width: 70%; margin: 0 40px 0 auto; aspect-ratio: 4 / 4.2; object-fit: cover; object-position: center 12%; }
+}
+
+/* ---------- 390: điểm chạm ≥ 44px, form ở màn đầu, bảng thành thẻ ---------- */
+@media (max-width: 980px) {
+  html.tv-ui .student-nav-group a { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 900px) {
+  .tv-login-brand { padding: 12px 16px; gap: 8px 12px; max-height: 140px; }
+  .tv-login-lede { display: none; }
+  .tv-login-statement { font-size: 22px; }
+  .tv-login-brand-copy { margin: 0; padding-right: 76px; }
+  html.tv-ui .tv-login-portrait { width: 64px; right: 12px; }
+  .tv-login-forms { padding-top: 20px; }
+}
+@media (max-width: 720px) {
+  html.tv-ui .ai-mobile-chat-actions button { width: 44px; height: 44px; }
+  html.tv-ui .ai-chat-toolbar select, html.tv-ui .ai-chat-toolbar > label select { min-height: 44px; }
+  html.tv-ui .ai-composer { padding-bottom: max(12px, calc(8px + env(safe-area-inset-bottom))); }
+  html.tv-ui .ai-composer > button { width: 46px; height: 46px; top: 10px; right: 18px; }
+  html.tv-ui .ai-composer textarea { min-height: 58px; }
+}
+@media (max-width: 760px) {
+  html.tv-ui .admin-page .btn.small, html.tv-ui .admin-page .btn { min-height: 44px; }
+  html.tv-ui .ta-status-label select { min-height: 44px; padding: 0 24px 0 8px; font-size: 14px; }
+  html.tv-ui .ta-tabs button { min-height: 48px; font-size: 14px; }
+  html.tv-ui .member-table-wrap { overflow: visible; }
+  html.tv-ui .member-table, html.tv-ui .member-table tbody, html.tv-ui .member-table tr, html.tv-ui .member-table td { display: block; width: 100%; }
+  html.tv-ui .member-table thead { display: none; }
+  html.tv-ui .member-table tr { margin-bottom: 12px; padding: 4px 14px; border: 1px solid var(--tv-line); border-radius: var(--tv-r-lg); background: var(--tv-surface); }
+  html.tv-ui .member-table td { display: grid; gap: 2px; padding: 10px 0; }
+  html.tv-ui .member-table tr td:last-child { border-bottom: 0; }
+  html.tv-ui .member-table td[data-label]::before { content: attr(data-label); color: var(--tv-text-2); font-size: 12px; }
+  html.tv-ui .member-table td :is(span, small, strong):not(.tag, .member-session) { display: block; }
+  html.tv-ui .member-table td .tag { display: inline-flex; justify-self: start; }
+  html.tv-ui .member-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  html.tv-ui .member-row-actions .btn { flex: 1 1 auto; }
+}
