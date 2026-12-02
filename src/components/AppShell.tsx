@@ -21,6 +21,7 @@ import { WorkspaceNav } from "@/components/WorkspaceNav";
 import { StudentNavToggle } from "@/components/StudentNavRail";
 import { studentNavBootScript } from "@/lib/student-nav";
 import { getUnreadNotificationCount } from "@/lib/portal";
+import { BrandMark } from "@/components/BrandMark";
 
 type Props = {
   user?: AppUser | null;
@@ -47,8 +48,7 @@ export async function AppShell({ user, children, compact, workspace, administrat
       {!compact && user ? (
         <header className="header">
           <Link prefetch={false} href="/learn/tvt-free-secret-gifts" className="logo" aria-label="Thầy Vinh Toán">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://thayvinhtoan.vn/assets/media/mathcoaching-logo-official-600.png" alt="Thầy Vinh Toán" />
+            <BrandMark />
           </Link>
           <nav className="community-nav" aria-label="Mạng xã hội Thầy Vinh">
             <a className="community-social youtube" href="https://www.youtube.com/@thayvinhtoan9543" target="_blank" rel="noreferrer" aria-label="YouTube Thầy Vinh Toán">
