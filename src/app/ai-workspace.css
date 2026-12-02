@@ -351,3 +351,9 @@ html[data-ai-history="collapsed"] .ai-workspace .ai-conversation-rail { visibili
 .app-shell:has(.ai-page) :is(h1, h2, h3) { font-weight: 500; }
 .ai-chat-panel { grid-template-columns: minmax(0, 1fr); }
 .ai-chat-toolbar { min-width: 0; }
+@media (max-width: 720px) {
+  .ai-chat-toolbar { gap: 6px; padding: 6px 8px; }
+  .ai-setup-toggle { gap: 6px; padding: 6px 8px; }
+  .ai-setup-chevron { display: none; }
+  .ai-chat-toolbar select { max-width: 112px; padding-right: 22px; text-overflow: ellipsis; }
+}
