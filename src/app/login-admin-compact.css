@@ -20,4 +20,5 @@
 .management-content .member-table-wrap { max-height: calc(100dvh - 220px); overflow: auto; }
 .management-content .member-table thead th { position: sticky; top: 0; z-index: 1; background: #fff; }
 .management-content .member-row-actions { flex-wrap: nowrap; }
-.management-content *:not(svg, path, .katex, .katex *) { font-weight: 500; }
+/* Admin (QA P3-1): header, menu, tables, buttons — weight ≤500 across the whole admin shell; hierarchy by size/colour. */
+.administration-shell *:not(svg, path, .katex, .katex *) { font-weight: 500; }
