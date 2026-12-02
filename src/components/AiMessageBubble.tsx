@@ -1,6 +1,6 @@
 "use client";
 import "katex/dist/katex.min.css";
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
@@ -19,7 +19,7 @@ function MessageBubble({ message,avatarUrl,agentName,onAnswer,disabled }: { mess
         {message.role === "assistant" ? <span className="ai-message-name">{agentName || "Thầy Vinh AI"}</span> : null}
         {message.role === "assistant" && message.content ? (
           <div className={`ai-message-body${message.pending ? " is-typing" : ""}`}>
-            {message.pending ? <p className="ai-stream-text">{message.content}</p> : <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+            {message.pending ? <p className="ai-stream-text">{message.content}</p> : <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]} components={markdownComponents}>
               {normalizeTutorMarkdown(quiz?.body || message.content)}
             </ReactMarkdown>}
           </div>
@@ -33,8 +33,21 @@ function MessageBubble({ message,avatarUrl,agentName,onAnswer,disabled }: { mess
   );
 }
 
+// "**Bước n…**" mở đầu đoạn thành dòng mở đoạn riêng (QA cải thiện 7).
+const STEP_LEAD = /^\s*Bước\s*\d+/u;
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  return "";
+}
+const markdownComponents = {
+  strong: ({ children }: { children?: ReactNode }) => <strong className={STEP_LEAD.test(textOf(children)) ? "ai-step-lead" : undefined}>{children}</strong>,
+};
+
 function normalizeTutorMarkdown(value: string) {
   return value
+    // $$…$$ cùng một dòng: remark-math coi là inline, tách thành khối display riêng.
+    .replace(/^[ \t]*\$\$([^\n$]+?)\$\$[ \t]*$/gmu, "$$$$\n$1\n$$$$")
     .replace(/\\\[\s*([\s\S]*?)\s*\\\]/g, "\n$$\n$1\n$$\n")
     .replace(/\\\(/g, "$")
     .replace(/\\\)/g, "$");

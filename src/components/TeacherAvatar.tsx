@@ -16,6 +16,7 @@ export default function TeacherAvatar({
     (agent.id === DEFAULT_TUTOR_AGENT_ID ? TVT_APPROVED_PORTRAIT : "");
   const name = (agent.name || "Giáo viên AI")
     .split(" · ")[0]
+    .split(/\s+[—–-]\s+/u)[0]
     .replace(/\s*AI$/u, "");
   const initials = name
     .split(/\s+/u)

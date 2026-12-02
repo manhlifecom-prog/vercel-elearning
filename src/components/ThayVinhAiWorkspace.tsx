@@ -91,7 +91,11 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   const historyCacheRef = useRef(new Map<string, ChatMessage[]>());
   const [openingConversation, setOpeningConversation] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [setupOpen, setSetupOpen] = useState(!initialGrade);
+  // Lần đầu không tự mở (QA P3-3): thẻ giáo viên hiện gợi ý "Chọn lớp" thay vì phủ nền lên chat.
+  const [setupOpen, setSetupOpen] = useState(false);
+  const setupPanelRef = useRef<HTMLDivElement>(null);
+  const setupToggleRef = useRef<HTMLButtonElement>(null);
+  const setupWasOpenRef = useRef(false);
   const [visibleConversations, setVisibleConversations] = useState(HISTORY_PAGE_SIZE);
   useEffect(() => {
     if (!historyOpen) return;
@@ -102,10 +106,28 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   useEffect(() => {
     // Setup is a popover/sheet now: Escape closes it like the history drawer.
     if (!setupOpen || historyOpen) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setSetupOpen(false); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setSetupOpen(false); return; }
+      if (event.key !== "Tab" || !setupPanelRef.current) return;
+      const items = Array.from(setupPanelRef.current.querySelectorAll<HTMLElement>("select, input, button, textarea, a[href]")).filter(el => !(el as HTMLButtonElement).disabled && el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      else if (!setupPanelRef.current.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [setupOpen, historyOpen]);
+  useEffect(() => {
+    // Focus vào ô đầu khi mở, trả focus về thẻ giáo viên khi đóng (QA P3-2).
+    if (setupOpen) {
+      setupWasOpenRef.current = true;
+      const frame = requestAnimationFrame(() => setupPanelRef.current?.querySelector<HTMLElement>("select:not(:disabled), input:not(:disabled), button:not(:disabled)")?.focus());
+      return () => cancelAnimationFrame(frame);
+    }
+    if (setupWasOpenRef.current) { setupWasOpenRef.current = false; setupToggleRef.current?.focus(); }
+  }, [setupOpen]);
   // Desktop rail state mirrors <html data-ai-history>; the inline script only runs on full page loads,
   // so re-apply the saved choice here too (client-side navigation into /hoc/ai).
   const [desktopHistoryOpen, setDesktopHistoryOpen] = useState(true);
@@ -335,12 +357,13 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   const levelLabel = MATH_LEVEL_LABELS[mathLevel] || "";
   const setupTeacher = teachingAgent?.name || "Thầy Vinh AI";
   const setupDetail = [!teachingAgentId && grade ? `Lớp ${grade}` : "", !teachingAgentId ? levelLabel : ""].filter(Boolean).join(" · ");
+  const setupHint = !grade && !teachingAgentId ? "Chọn lớp để bắt đầu" : "";
 
   return (
     <main className="ai-page">
       <h1 className="ai-accessible-title">{teachingAgent?.name || "Thầy Vinh AI"}</h1>
       {setupOpen ? <button type="button" className="ai-setup-backdrop" aria-label="Đóng thiết lập học tập" tabIndex={-1} onClick={() => setSetupOpen(false)} /> : null}
-      <div id="ai-learning-setup" className="ai-setup-panel" hidden={!setupOpen}>
+      <div id="ai-learning-setup" ref={setupPanelRef} className="ai-setup-panel" role="dialog" aria-modal={isMobileLayout ? true : undefined} aria-label="Thiết lập học tập" hidden={!setupOpen}>
       <TeachingAgentPicker profileControls={!teachingAgentId?<section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán">
         <form onSubmit={saveGrade}>
           <label htmlFor="ai-current-grade">Khối lớp
@@ -384,9 +407,9 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
                 <button type="button" aria-label="Ẩn/mở lịch sử trò chuyện" title="Lịch sử trò chuyện" aria-expanded={isMobileLayout ? historyOpen : desktopHistoryOpen} aria-controls="ai-conversation-history" onClick={toggleHistory}><History size={18} /></button>
                 <button type="button" className="ai-toolbar-new" aria-label="Tạo cuộc trò chuyện mới" title="Cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /></button>
               </div>
-              <button type="button" className="ai-setup-toggle" aria-expanded={setupOpen} aria-controls="ai-learning-setup" title="Thiết lập học tập: giáo viên, khối lớp, học lực" onClick={() => setSetupOpen(value => !value)}>
+              <button type="button" ref={setupToggleRef} className={`ai-setup-toggle${!grade && !teachingAgentId ? " needs-setup" : ""}`} aria-haspopup="dialog" aria-expanded={setupOpen} aria-controls="ai-learning-setup" title="Thiết lập học tập: giáo viên, khối lớp, học lực" onClick={() => setSetupOpen(value => !value)}>
                 <span className="ai-setup-avatar" aria-hidden="true"><TeacherAvatar agent={teachingAgent || { name: "Thầy Vinh AI", avatar_url: TVT_APPROVED_PORTRAIT }} /></span>
-                <span className="ai-setup-summary"><span className="ai-setup-teacher">{setupTeacher}</span>{setupDetail ? <span className="ai-setup-detail"><span className="ai-setup-sep"> · </span>{setupDetail}</span> : null}</span>
+                <span className="ai-setup-summary"><span className="ai-setup-teacher">{setupTeacher}</span>{setupDetail || setupHint ? <span className="ai-setup-detail"><span className="ai-setup-sep"> · </span>{setupDetail || setupHint}</span> : null}</span>
                 <span className="ai-setup-label"><SlidersHorizontal size={15} aria-hidden="true" /> Thiết lập học tập</span>
                 <ChevronDown size={16} aria-hidden="true" className="ai-setup-chevron" />
               </button>
