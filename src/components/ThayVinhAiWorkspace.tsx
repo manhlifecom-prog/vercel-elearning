@@ -17,7 +17,8 @@ import {
   SlidersHorizontal,
   ChevronDown,
 } from "lucide-react";
-import { SafeBrandImage } from "@/components/BrandedMedia";
+import { SafeBrandImage, TVT_APPROVED_PORTRAIT } from "@/components/BrandedMedia";
+import TeacherAvatar from "./TeacherAvatar";
 
 import TeachingAgentPicker from './TeachingAgentPicker';
 import PracticeSessionHints, {type PracticeNotice} from './PracticeSessionHints';
@@ -98,6 +99,13 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [historyOpen]);
+  useEffect(() => {
+    // Setup is a popover/sheet now: Escape closes it like the history drawer.
+    if (!setupOpen || historyOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setSetupOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setupOpen, historyOpen]);
   // Desktop rail state mirrors <html data-ai-history>; the inline script only runs on full page loads,
   // so re-apply the saved choice here too (client-side navigation into /hoc/ai).
   const [desktopHistoryOpen, setDesktopHistoryOpen] = useState(true);
@@ -331,6 +339,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   return (
     <main className="ai-page">
       <h1 className="ai-accessible-title">{teachingAgent?.name || "Thầy Vinh AI"}</h1>
+      {setupOpen ? <button type="button" className="ai-setup-backdrop" aria-label="Đóng thiết lập học tập" tabIndex={-1} onClick={() => setSetupOpen(false)} /> : null}
       <div id="ai-learning-setup" className="ai-setup-panel" hidden={!setupOpen}>
       <TeachingAgentPicker profileControls={!teachingAgentId?<section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán">
         <form onSubmit={saveGrade}>
@@ -376,9 +385,9 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
                 <button type="button" className="ai-toolbar-new" aria-label="Tạo cuộc trò chuyện mới" title="Cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /></button>
               </div>
               <button type="button" className="ai-setup-toggle" aria-expanded={setupOpen} aria-controls="ai-learning-setup" title="Thiết lập học tập: giáo viên, khối lớp, học lực" onClick={() => setSetupOpen(value => !value)}>
-                <SlidersHorizontal size={17} aria-hidden="true" />
+                <span className="ai-setup-avatar" aria-hidden="true"><TeacherAvatar agent={teachingAgent || { name: "Thầy Vinh AI", avatar_url: TVT_APPROVED_PORTRAIT }} /></span>
                 <span className="ai-setup-summary"><span className="ai-setup-teacher">{setupTeacher}</span>{setupDetail ? <span className="ai-setup-detail"><span className="ai-setup-sep"> · </span>{setupDetail}</span> : null}</span>
-                <span className="ai-setup-label">Thiết lập học tập</span>
+                <span className="ai-setup-label"><SlidersHorizontal size={15} aria-hidden="true" /> Thiết lập học tập</span>
                 <ChevronDown size={16} aria-hidden="true" className="ai-setup-chevron" />
               </button>
               <div className="ai-toolbar-greeting"><Sparkles size={17} /><strong>Xin chào {firstName(studentName)}</strong></div>

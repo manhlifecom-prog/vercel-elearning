@@ -16,6 +16,7 @@ function MessageBubble({ message,avatarUrl,agentName,onAnswer,disabled }: { mess
     <article className={`ai-message ${message.role}`}>
       <div className="ai-message-avatar">{message.role === "assistant" ? <TeacherAvatar agent={{name:agentName||"Thầy Vinh",avatar_url:avatarUrl||(!agentName?TVT_APPROVED_PORTRAIT:undefined)}}/> : "Con"}</div>
       <div>
+        {message.role === "assistant" ? <span className="ai-message-name">{agentName || "Thầy Vinh AI"}</span> : null}
         {message.role === "assistant" && message.content ? (
           <div className={`ai-message-body${message.pending ? " is-typing" : ""}`}>
             {message.pending ? <p className="ai-stream-text">{message.content}</p> : <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
