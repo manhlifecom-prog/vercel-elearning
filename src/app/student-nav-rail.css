@@ -1,0 +1,24 @@
+/* Student menu: full list or icon rail with tooltips. State lives on <html data-student-nav>. */
+.student-nav-toggle { display: none; }
+@media (min-width: 981px) {
+  .student-nav-toggle { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 12px; margin: -8px 0 10px; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: #4b635b; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .student-nav-toggle:hover, .student-nav-toggle:focus-visible { background: #eef4f0; color: #075141; }
+  .student-workspace { transition: grid-template-columns .18s ease; }
+  html[data-student-nav="rail"] .app-shell { --student-nav-width: 76px; }
+  html[data-student-nav="rail"] .student-nav { padding: 18px 12px; overflow: visible; }
+  html[data-student-nav="rail"] .student-nav-toggle { justify-content: center; padding: 10px 0; }
+  html[data-student-nav="rail"] .student-nav-toggle span,
+  html[data-student-nav="rail"] .student-nav-label,
+  html[data-student-nav="rail"] .student-nav-group h2,
+  html[data-student-nav="rail"] .student-upgrade-card { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-student-nav="rail"] .student-nav-group { padding: 8px 0; }
+  html[data-student-nav="rail"] .student-nav-group a { position: relative; justify-content: center; padding: 10px 0; min-height: 44px; }
+  html[data-student-nav="rail"] .student-nav-group a .nav-count { position: absolute; top: 3px; right: 6px; }
+  html[data-student-nav="rail"] .student-nav-group a::after { content: attr(data-tooltip); position: absolute; left: calc(100% + 10px); top: 50%; z-index: 40; transform: translateY(-50%); padding: 7px 10px; border-radius: 8px; background: #173f36; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s ease; }
+  html[data-student-nav="rail"] .student-nav-group a:hover::after,
+  html[data-student-nav="rail"] .student-nav-group a:focus-visible::after { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .student-workspace { transition: none; } }
+.student-nav-toggle .when-rail { display: none; }
+html[data-student-nav="rail"] .student-nav-toggle .when-rail { display: block; }
+html[data-student-nav="rail"] .student-nav-toggle .when-full { display: none; }

@@ -1,3 +1,5 @@
+import "@/app/student-nav-rail.css";
+import "@/app/login-admin-compact.css";
 import AdminNavigation from "./AdminNavigation";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -16,6 +18,8 @@ import type { AppUser } from "@/lib/types";
 import { logoutAction } from "@/app/actions";
 import { SessionGuard } from "@/components/SessionGuard";
 import { WorkspaceNav } from "@/components/WorkspaceNav";
+import { StudentNavToggle } from "@/components/StudentNavRail";
+import { studentNavBootScript } from "@/lib/student-nav";
 import { getUnreadNotificationCount } from "@/lib/portal";
 
 type Props = {
@@ -24,9 +28,11 @@ type Props = {
   compact?: boolean;
   workspace?: boolean;
   administration?: string;
+  /** Start with the icon rail when the learner has no stored preference. */
+  preferNavRail?: boolean;
 };
 
-export async function AppShell({ user, children, compact, workspace, administration }: Props) {
+export async function AppShell({ user, children, compact, workspace, administration, preferNavRail = false }: Props) {
   const isStudentWorkspace = !compact && Boolean(user && workspace);
   const unreadCount = isStudentWorkspace ? getUnreadNotificationCount(user) : Promise.resolve(0);
 
@@ -89,7 +95,9 @@ export async function AppShell({ user, children, compact, workspace, administrat
       ) : null}
       {administration && user ? <div className="management-workspace"><AdminNavigation section={administration} role={user.role}/><div className="management-content">{children}</div></div> : isStudentWorkspace ? (
         <div className="student-workspace">
-          <aside className="student-nav">
+          <aside className="student-nav" aria-label="Menu khu học">
+            <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: studentNavBootScript(preferNavRail) }} />
+            <StudentNavToggle />
             <WorkspaceNav unreadCount={0} unreadBadge={<Suspense fallback={null}><UnreadCount pending={unreadCount} /></Suspense>} />
             <div className="student-upgrade-card">
               <strong><Crown size={17} /> Nâng cấp tài khoản</strong>

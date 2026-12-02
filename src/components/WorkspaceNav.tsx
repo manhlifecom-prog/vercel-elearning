@@ -34,8 +34,8 @@ export function WorkspaceNav({ unreadCount, unreadBadge }: { unreadCount: number
         const Icon = item.icon;
         const external = "external" in item && item.external;
         const active = !external && (pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/courses" && pathname.startsWith("/learn/")));
-        const content = <><Icon size={19} /> {item.label}{"count" in item ? unreadBadge || (unreadCount ? <b className="nav-count">{unreadCount > 99 ? "99+" : unreadCount}</b> : null) : null}</>;
-        return external ? <a href={item.href} key={item.href}>{content}</a> : <Link prefetch={false} onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} className={active ? "is-active" : ""} href={item.href} key={item.href}>{content}</Link>;
+        const content = <><Icon size={19} aria-hidden="true" /> <span className="student-nav-label">{item.label}</span>{"count" in item ? unreadBadge || (unreadCount ? <b className="nav-count">{unreadCount > 99 ? "99+" : unreadCount}</b> : null) : null}</>;
+        return external ? <a href={item.href} key={item.href} data-tooltip={item.label}>{content}</a> : <Link data-tooltip={item.label} prefetch={false} onMouseEnter={() => router.prefetch(item.href)} onFocus={() => router.prefetch(item.href)} className={active ? "is-active" : ""} href={item.href} key={item.href}>{content}</Link>;
       })}</nav>
     </section>
   ));

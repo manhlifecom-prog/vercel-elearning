@@ -14,6 +14,8 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  SlidersHorizontal,
+  ChevronDown,
 } from "lucide-react";
 import { SafeBrandImage } from "@/components/BrandedMedia";
 
@@ -25,6 +27,9 @@ const loadMessageBubble = () => import("./AiMessageBubble");
 const MessageBubble = dynamic(loadMessageBubble, { loading: () => <p className="ai-history-loading" role="status">Đang hiển thị tin nhắn…</p> });
 
 const API_BASE = "/hoc/api/ai";
+const HISTORY_PAGE_SIZE = 30;
+const HISTORY_STORAGE_KEY = "tv-hoc-ai-history";
+const MATH_LEVEL_LABELS: Record<string, string> = { foundation: "Cần củng cố", average: "Trung bình", good: "Khá", advanced: "Giỏi" };
 
 type Conversation = {
   id: string;
@@ -85,6 +90,20 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   const historyCacheRef = useRef(new Map<string, ChatMessage[]>());
   const [openingConversation, setOpeningConversation] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(!initialGrade);
+  const [visibleConversations, setVisibleConversations] = useState(HISTORY_PAGE_SIZE);
+  useEffect(() => {
+    if (!historyOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setHistoryOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [historyOpen]);
+  function toggleHistory() {
+    if (window.matchMedia("(max-width: 720px)").matches) { setHistoryOpen(value => !value); return; }
+    const next = document.documentElement.dataset.aiHistory === "collapsed" ? "open" : "collapsed";
+    document.documentElement.dataset.aiHistory = next;
+    try { localStorage.setItem(HISTORY_STORAGE_KEY, next); } catch { /* storage unavailable */ }
+  }
 
   const [teachingAgentId, setTeachingAgentId] = useState('');
   const [practiceDocumentId, setPracticeDocumentId] = useState('');
@@ -186,6 +205,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
       startConversation();
       await refreshBootstrap();
       setGradeNotice(`Đã lưu lớp ${grade} và học lực. AI sẽ điều chỉnh theo bài con làm.`);
+      setSetupOpen(false);
     } catch (reason) { setGradeNotice(messageOf(reason)); }
     finally { setSavingGrade(false); }
   }
@@ -287,9 +307,13 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     ? "Tài khoản đang chờ hỗ trợ kích hoạt AI. Vui lòng liên hệ thầy cô."
     : "";
 
+  const levelLabel = MATH_LEVEL_LABELS[mathLevel] || "";
+  const setupSummary = [teachingAgent?.name || "Thầy Vinh AI", !teachingAgentId && grade ? `Lớp ${grade}` : "", !teachingAgentId ? levelLabel : ""].filter(Boolean).join(" · ");
+
   return (
     <main className="ai-page">
       <h1 className="ai-accessible-title">{teachingAgent?.name || "Thầy Vinh AI"}</h1>
+      <div id="ai-learning-setup" className="ai-setup-panel" hidden={!setupOpen}>
       <TeachingAgentPicker profileControls={!teachingAgentId?<section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán">
         <form onSubmit={saveGrade}>
           <label htmlFor="ai-current-grade">Khối lớp
@@ -307,18 +331,22 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
         </form>
       </section>:null} currentGrade={Number(grade) || null} agentId={teachingAgentId} documentId={practiceDocumentId} conversationId={activeId} disabled={sending || openingConversation} usageRevision={usageRevision} onAgentChange={handleAgentChange} onStartPractice={async document=>{startConversation();setPracticeDocumentId(document.id);await sendContent(`Con chọn đề: ${document.title}. Hãy hướng dẫn con làm từng câu; chưa đưa đáp án trước khi con thử.`,document);}} onSelect={(agentId, documentId) => { startConversation(); setTeachingAgentId(agentId); setPracticeDocumentId(documentId); }} />
+      </div>
         <div className={`ai-workspace${historyOpen ? " is-history-open" : ""}`}>
+          <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `try{document.documentElement.dataset.aiHistory=localStorage.getItem("${HISTORY_STORAGE_KEY}")==="collapsed"?"collapsed":"open"}catch(e){}` }} />
+          {historyOpen ? <button type="button" className="ai-history-backdrop" aria-label="Đóng lịch sử" onClick={() => setHistoryOpen(false)} /> : null}
           <aside id="ai-conversation-history" className="ai-conversation-rail" aria-label="Lịch sử trò chuyện">
             <button type="button" className="ai-mobile-close-history" aria-label="Đóng lịch sử" onClick={() => setHistoryOpen(false)}><X size={18} /></button>
             <button className="ai-new-chat" type="button" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
             <div className="ai-rail-label">Gần đây</div>
-            {loading ? <p className="ai-history-loading" role="status">Đang tải lịch sử…</p> : null}
+            {loading ? <div className="ai-history-skeleton" role="status" aria-label="Đang tải lịch sử…">{[0, 1, 2, 3, 4].map(item => <span key={item} />)}</div> : null}
             <div className="ai-conversation-list">
-              {gradeConversations.length ? gradeConversations.map((conversation) => (
+              {gradeConversations.length ? gradeConversations.slice(0, visibleConversations).map((conversation) => (
                 <button className={activeId === conversation.id ? "is-active" : ""} key={conversation.id} type="button" disabled={sending} onClick={() => openConversation(conversation)}>
                   <span>{conversation.title}</span><small>{formatDate(conversation.last_message_at)}</small>
                 </button>
-              )) : <p>Chưa có cuộc trò chuyện nào.</p>}
+              )) : loading ? null : <p>Chưa có cuộc trò chuyện nào.</p>}
+              {gradeConversations.length > visibleConversations ? <button type="button" className="ai-history-more" onClick={() => setVisibleConversations(count => count + HISTORY_PAGE_SIZE)}>Xem thêm {Math.min(HISTORY_PAGE_SIZE, gradeConversations.length - visibleConversations)} cuộc trò chuyện</button> : null}
             </div>
             <div className="ai-privacy-note"><ShieldCheck size={17} /><span>Lịch sử chat được bảo vệ và tự xóa theo chính sách lưu trữ.</span></div>
           </aside>
@@ -326,10 +354,16 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           <section className="ai-chat-panel" aria-label="Trò chuyện với Thầy Vinh AI">
             <div className="ai-chat-toolbar">
               <div className="ai-mobile-chat-actions">
-                <button type="button" aria-label="Mở lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls="ai-conversation-history" disabled={sending} onClick={() => setHistoryOpen(value => !value)}><History size={18} /></button>
-                <button type="button" aria-label="Tạo cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /></button>
+                <button type="button" aria-label="Ẩn/mở lịch sử trò chuyện" title="Lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls="ai-conversation-history" onClick={toggleHistory}><History size={18} /></button>
+                <button type="button" className="ai-toolbar-new" aria-label="Tạo cuộc trò chuyện mới" title="Cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /></button>
               </div>
-              <div><Sparkles size={17} /><strong>Xin chào {firstName(studentName)}</strong></div>
+              <button type="button" className="ai-setup-toggle" aria-expanded={setupOpen} aria-controls="ai-learning-setup" title="Thiết lập học tập: giáo viên, khối lớp, học lực" onClick={() => setSetupOpen(value => !value)}>
+                <SlidersHorizontal size={17} aria-hidden="true" />
+                <span className="ai-setup-summary">{setupSummary}</span>
+                <span className="ai-setup-label">Thiết lập học tập</span>
+                <ChevronDown size={16} aria-hidden="true" className="ai-setup-chevron" />
+              </button>
+              <div className="ai-toolbar-greeting"><Sparkles size={17} /><strong>Xin chào {firstName(studentName)}</strong></div>
               {!teachingAgentId?<label>Kiểu trả lời
                 <select value={answerMode} onChange={(event) => setAnswerMode(event.target.value as "guided" | "direct")} disabled={sending}>
                   <option value="guided">Gợi mở từng bước</option>

@@ -412,6 +412,8 @@ function MembersTab({
 }) {
   return (
     <div className="member-admin-layout">
+      <details className="member-activation-disclosure">
+      <summary className="member-activation-summary"><span>Kích hoạt thành viên mới</span><small>Cấp tài khoản khóa video · bấm để mở form</small></summary>
       <form className="admin-card member-activation-card" onSubmit={onSave}>
         <div className="member-card-heading">
           <div>
@@ -432,6 +434,7 @@ function MembersTab({
         <label className="field"><span>Ghi chú</span><input name="note" placeholder="Đơn hàng / người duyệt / ghi chú gia hạn" /></label>
         <button className="btn member-activate-btn" type="submit">Kích hoạt và cấp quyền học</button>
       </form>
+      </details>
 
       {credential ? (
         <section className="credential-card" aria-live="polite">

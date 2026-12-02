@@ -17,7 +17,7 @@ export default async function ThayVinhAiPage() {
   if (!access.user) redirect(publicAccountUrl({ mode: "login", reason: access.denialReason }));
 
   return (
-    <AppShell user={access.user} workspace>
+    <AppShell user={access.user} workspace preferNavRail>
       <ThayVinhAiWorkspace studentName={access.user.name} initialGrade={access.user.currentGrade ?? null} />
     </AppShell>
   );
