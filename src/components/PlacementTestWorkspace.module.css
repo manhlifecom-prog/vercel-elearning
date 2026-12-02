@@ -1,6 +1,6 @@
 .page { max-width: 1450px; }
 .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 20px; }
-.controls label { display: grid; gap: 8px; font-weight: 700; }
+.controls label { display: grid; gap: 8px; font-weight: 500; }
 .controls select { min-height: 44px; padding: 10px 14px; border: 1px solid #cedbd5; border-radius: 10px; background: white; color: #173f36; font: inherit; }
 .controls p { flex-basis: 100%; margin: 0; color: #65766e; font-size: 14px; }
 .test { overflow: hidden; border: 1px solid #dedbd2; border-radius: 16px; background: white; }
