@@ -99,7 +99,7 @@
   display: grid;
   gap: 9px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   margin: 20px 0 12px;
 }
 .billing-card input[type="number"] {
@@ -145,7 +145,7 @@
 }
 .billing-annual-price {
   font-size: 30px;
-  font-weight: 750;
+  font-weight: 500;
   margin: 26px 0 12px;
 }
 .billing-annual-price span {
@@ -181,7 +181,7 @@
 }
 .billing-card tbody th {
   color: #3c6247;
-  font-weight: 650;
+  font-weight: 500;
 }
 .billing-card code {
   font-size: 11px;
@@ -259,7 +259,7 @@
 }
 .billing-transfer-amount {
   font-size: 29px;
-  font-weight: 750;
+  font-weight: 500;
   margin: 6px 0;
 }
 .billing-qr {
@@ -289,7 +289,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-weight: 650;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .billing-dialog dd button {
