@@ -195,17 +195,17 @@ export function AdminConsole({ initialData,initialTab="members",canManageStaff=t
     <main className="page admin-page">
       <div className="dashboard-head">
         <div>
-          <h1 className="section-title">Quản trị Elearning</h1>
-          <p className="section-subtitle">Quản lý tài khoản học viên, khóa học và quyền của nhân sự.</p>
+          <h1 className="section-title">{tab === "staff" ? "Nhân sự & phân quyền" : "Quản trị Elearning"}</h1>
+          <p className="section-subtitle">{tab === "staff" ? "Danh sách người phụ trách và cài đặt quyền truy cập." : "Quản lý tài khoản học viên, khóa học và quyền của nhân sự."}</p>
         </div>
       </div>
 
-      <div className="admin-metrics">
+      {tab !== "staff" ? <div className="admin-metrics">
         <Metric label="Học viên" value={initialData.counts.users} />
         <Metric label="Khóa học" value={initialData.counts.courses} />
         <Metric label="Video" value={initialData.counts.lessons} />
         <Metric label="Phân quyền" value={initialData.counts.enrollments} />
-      </div>
+      </div> : null}
 
       {notice ? <div className={notice.includes("lỗi") || notice.includes("Thiếu") ? "message error" : "message"}>{notice}</div> : null}
 

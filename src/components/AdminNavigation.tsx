@@ -10,6 +10,7 @@ import {
   ChartNoAxesCombined,
   MessageSquare,
   ArrowLeft,
+  Wallet,
 } from "lucide-react";
 const entries = [
   ["members", "Tài khoản học sinh", "/admin?tab=members", Users],
@@ -20,6 +21,7 @@ const entries = [
   ["teachers", "Giáo viên AI", "/admin/ai", BotMessageSquare],
   ["documents", "Kho đề", "/admin/ai?view=documents", FileText],
   ["usage", "Token sử dụng", "/admin/ai?view=usage", ChartNoAxesCombined],
+  ["billing", "Ngân sách & thanh toán", "/admin/billing", Wallet],
   [
     "communications",
     "Thông báo & hỗ trợ",
@@ -41,7 +43,7 @@ export default function AdminNavigation({
         {entries
           .filter(
             ([id]) =>
-              role === "admin" || !["staff", "communications"].includes(id),
+              role === "admin" || !["staff", "communications", "billing"].includes(id),
           )
           .map(([id, label, href, Icon]) => (
             <Link

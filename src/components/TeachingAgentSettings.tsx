@@ -1,6 +1,8 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { BookOpen, ChevronDown, Clock3, FolderOpen, Info, LockKeyhole, Save, Users } from "lucide-react";
+import TeacherAvatar from "./TeacherAvatar";
+import { DEFAULT_TUTOR_AGENT_ID } from "@/lib/default-tutor";
 import type { TeachingAgent } from "@/lib/teaching-agent-types";
 export default function TeachingAgentSettings({
   agent,
@@ -15,6 +17,9 @@ export default function TeachingAgentSettings({
   busy: boolean;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
 }) {
+  const builtIn = agent.id === DEFAULT_TUTOR_AGENT_ID;
+  const [avatarPreview,setAvatarPreview]=useState("");
+  useEffect(()=>()=>{if(avatarPreview)URL.revokeObjectURL(avatarPreview);},[avatarPreview]);
   const [avatarName, setAvatarName] = useState("");
   const [cycle, setCycle] = useState(agent.cycle || "day"),
     [cycleOn, setCycleOn] = useState(agent.cycle_enabled ?? false),
@@ -30,9 +35,9 @@ export default function TeachingAgentSettings({
           <div className="ta-section-heading"><Info size={20}/><div><h2>Thông tin giáo án</h2><p>Đặt tên và lời chào để học sinh dễ bắt đầu.</p></div></div>
           <div className="ta-identity-grid">
             <label className="ta-avatar-upload">
-              <BookOpen size={32} aria-hidden="true"/>
+              <TeacherAvatar agent={agent} src={avatarPreview}/>
               <span>Tải ảnh đại diện</span><small>{avatarName || "PNG, JPG, WEBP · Tối đa 1 MB"}</small>
-              <input type="file" name="avatar" aria-label="Ảnh đại diện" accept="image/png,image/jpeg,image/webp" onChange={(e)=>setAvatarName(e.target.files?.[0]?.name || "")}/>
+              <input type="file" name="avatar" aria-label="Ảnh đại diện" accept="image/png,image/jpeg,image/webp" onChange={(e)=>{setAvatarName(e.target.files?.[0]?.name || "");setAvatarPreview(e.target.files?.[0] ? URL.createObjectURL(e.target.files[0]) : "");}}/>
             </label>
             <div>
               <label>Tên giáo án <input name="name" required maxLength={120} defaultValue={agent.name} placeholder="Ví dụ: Luyện Toán 9 cùng thầy Vinh"/></label>
@@ -58,6 +63,7 @@ export default function TeachingAgentSettings({
           không xem hoặc sửa được bộ chỉ dẫn này.
         </p>
         </section>
+        <fieldset hidden={builtIn} disabled={builtIn}>
         <details className="ta-settings-group">
           <summary><Users size={20}/>Quyền truy cập<ChevronDown className="ta-disclosure" size={18}/></summary>
           <div className="ta-group-body">
@@ -379,12 +385,14 @@ export default function TeachingAgentSettings({
         </label>
           </div>
         </details>
+        </fieldset>
+        {builtIn ? <><input type="hidden" name="cycle" value="day"/><input type="hidden" name="status" value="published"/><p className="ta-help">Trợ lý mặc định dùng chung cho các khối lớp. Bộ chỉ dẫn này bổ sung vào phương pháp hỏi học lực và hướng dẫn từng bước của Thầy Vinh AI.</p></> : null}
       </fieldset>
         <div className="ta-save-bar">
-        <div><span className="ta-save-hint"><BookOpen size={16}/> Chỉ hiển thị khi được mở</span>
+        <div hidden={builtIn}><span className="ta-save-hint"><BookOpen size={16}/> Chỉ hiển thị khi được mở</span>
         <label className="ta-status-label">
           <span className="ta-sr-only">Trạng thái</span>
-          <select name="status" disabled={busy} defaultValue={agent.status || "draft"}>
+          <select name="status" disabled={busy || builtIn} defaultValue={agent.status || "draft"}>
             <option value="draft">Bản nháp</option>
             <option value="published">Hoạt động</option>
             <option value="archived">Không hoạt động</option>

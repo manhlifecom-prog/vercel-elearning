@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   getPracticeDocument,
   savePracticeDocument,
+  preparePracticeUpload,
   setPracticeDocumentStatus,
 } from "@/app/admin/ai/actions";
 import type { PracticeDocument } from "@/lib/teaching-agent-types";
@@ -120,6 +121,24 @@ export default function PracticeDocumentManager({
     setBusy(true);
     setNotice("");
     try {
+      const file = form.get("file");
+      if (file instanceof File && file.size) {
+        setNotice("Đang tải tệp lên… Vui lòng giữ trang mở.");
+        const upload = await preparePracticeUpload(editing?.agent_id || agentId, file.type);
+        const body = new FormData();
+        body.append("cacheControl", "3600");
+        body.append("", file);
+        const response = await fetch(upload.signedUrl, { method: "PUT", body });
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(result.statusCode === "413" || response.status === 413
+            ? "Tệp vượt dung lượng kho lưu trữ hiện tại. Vui lòng liên hệ quản trị để nâng dung lượng."
+            : "Tải tệp chưa thành công. Vui lòng kiểm tra kết nối và thử lại.");
+        }
+        form.delete("file");
+        form.set("uploaded_path", upload.path);
+        setNotice("Đã tải tệp. Đang lưu học liệu…");
+      }
       const saved = await savePracticeDocument(form);
       onSaved(saved);
       setDirty(false);
@@ -474,7 +493,7 @@ export default function PracticeDocumentManager({
               )}
               <small>
                 {(editing.kind || kind) === "exam"
-                  ? "Tệp tối đa 3 MB. Đề văn bản không cần tải tệp."
+                  ? "Nhận PDF, PNG, JPG hoặc WEBP. Đề văn bản không cần tải tệp."
                   : "Nội dung tối đa 40.000 ký tự."}
               </small>
               <button className="ta-primary" type="submit">

@@ -44,7 +44,7 @@ test("AI workspace exposes a real streamed chat flow and visible navigation", ()
   assert.match(renderer, /remarkMath/);
   assert.match(renderer, /rehypeKatex/);
   assert.match(renderer, /normalizeTutorMarkdown/);
-  assert.match(workspace, /await onDelta/);
+  assert.match(read("src/lib/consume-answer-stream.ts"), /await onDelta/);
   assert.doesNotMatch(workspace, /await wait\(28\)/);
   assert.match(workspace, /Giao cho con một bài luyện tập/);
   assert.match(workspace, /Chấm và nhận xét bài làm của con/);

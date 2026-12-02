@@ -2,8 +2,12 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { consumeAnswerStream } from "@/lib/consume-answer-stream";
+import { createTextReveal } from "@/lib/text-reveal";
 import {
   BookOpenCheck,
+  History,
+  X,
   CircleAlert,
   LoaderCircle,
   MessageSquarePlus,
@@ -75,8 +79,12 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   const chatEndRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
   const followMessagesRef = useRef(true);
+  const revealRef = useRef<ReturnType<typeof createTextReveal> | null>(null);
+  useEffect(() => () => revealRef.current?.cancel(), []);
   const historyRequestRef = useRef<AbortController | null>(null);
+  const historyCacheRef = useRef(new Map<string, ChatMessage[]>());
   const [openingConversation, setOpeningConversation] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const [teachingAgentId, setTeachingAgentId] = useState('');
   const [practiceDocumentId, setPracticeDocumentId] = useState('');
@@ -94,6 +102,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   }
 
   useEffect(() => {
+    void loadMessageBubble().catch(() => {});
     let active = true;
     fetchBootstrap()
       .then((next) => {
@@ -115,24 +124,36 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   }, [messages]);
 
   async function openConversation(conversation: Conversation) {
+    setHistoryOpen(false);
+    if (sending || (activeId === conversation.id && !error)) return;
+    if (activeId && !openingConversation) historyCacheRef.current.set(activeId, messages);
     historyRequestRef.current?.abort();
     const controller = new AbortController();
     historyRequestRef.current = controller;
+    const cached = historyCacheRef.current.get(conversation.id);
+    setActiveId(conversation.id);
+    setTeachingAgentId(conversation.teaching_agent_id || "");
+    setPracticeDocumentId(conversation.practice_document_id || "");
+    setAnswerMode(conversation.answer_mode || "guided");
+    setMessages(cached || []);
+    followMessagesRef.current = true;
     setOpeningConversation(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/conversations/${conversation.id}`, { cache: "no-store", signal: controller.signal });
+      const response = await fetch(`${API_BASE}/conversations/${conversation.id}`, { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]) });
       const payload = await readJson(response);
       if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(payload.error || "Không thể tải cuộc trò chuyện.");
       setActiveId(conversation.id);
       const loadedConversation = payload.conversation as Conversation;
       setConversations(rows=>rows.map(row=>row.id===conversation.id ? {...row,...loadedConversation} : row));
-      setTeachingAgentId(conversation.teaching_agent_id || "");
-      setPracticeDocumentId(conversation.practice_document_id || "");
-      setAnswerMode(conversation.answer_mode || "guided");
+      setTeachingAgentId(loadedConversation.teaching_agent_id || "");
+      setPracticeDocumentId(loadedConversation.practice_document_id || "");
+      setAnswerMode(loadedConversation.answer_mode || "guided");
       followMessagesRef.current = true;
-      setMessages(Array.isArray(payload.messages) ? payload.messages as ChatMessage[] : []);
+      const loaded = Array.isArray(payload.messages) ? payload.messages as ChatMessage[] : [];
+      historyCacheRef.current.set(conversation.id, loaded);
+      setMessages(loaded);
     } catch (reason) {
       if (!controller.signal.aborted) setError(messageOf(reason));
     } finally {
@@ -141,6 +162,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   }
 
   function startConversation() {
+    setHistoryOpen(false);
+    if (activeId && !openingConversation) historyCacheRef.current.set(activeId, messages);
     historyRequestRef.current?.abort();
     setOpeningConversation(false);
     followMessagesRef.current = true;
@@ -203,19 +226,26 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     const assistantId = `assistant-${crypto.randomUUID()}`;
     setMessages((current) => [...current, userMessage, { id: assistantId, role: "assistant", content: "", pending: true }]);
 
-    let pendingDelta = "";
-    let paintFrame: number | null = null;
-    const flushDelta = () => {
-      paintFrame = null;
-      const delta=pendingDelta;pendingDelta="";
-      if(delta) setMessages(rows=>rows.map(m=>m.id===assistantId?{...m,content:m.content+delta,pending:true}:m));
-    };
+    const reveal = createTextReveal(delta => {
+      setMessages(rows => rows.map(message => message.id === assistantId
+        ? { ...message, content: message.content + delta, pending: true } : message));
+    }, {
+      requestFrame: callback => window.requestAnimationFrame(callback),
+      cancelFrame: id => window.cancelAnimationFrame(id),
+      now: () => performance.now(),
+      shouldAnimate: () => !document.hidden && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    });
+    revealRef.current = reveal;
+    const handleVisibility = () => { if (document.hidden) reveal.flush(); };
+    document.addEventListener("visibilitychange", handleVisibility);
+    let completion: Pick<ChatMessage, "citations" | "usage" | "model"> = {};
     try {
       await flushNotices();
       const conversationId = await ensureConversation(practice?{documentId:practice.id,title:practice.title}:undefined);
       const response = await fetch(`${API_BASE}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+        signal: AbortSignal.timeout(110000),
         body: JSON.stringify({
           conversationId,
           content,
@@ -227,24 +257,24 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
         const payload = await readJson(response);
         throw new Error(payload.error || "Thầy Vinh AI chưa thể trả lời lúc này.");
       }
-      await consumeAnswerStream(response, (delta) => {
-        pendingDelta += delta;
-        if(paintFrame===null) paintFrame=requestAnimationFrame(flushDelta);
-      }, (citations, usage, model) => {
-        if(paintFrame!==null) cancelAnimationFrame(paintFrame);
-        flushDelta();
-        setMessages((current) => current.map((message) => (
-          message.id === assistantId ? { ...message, citations, usage, model, pending: false, elapsedMs: Math.round(performance.now()-requestStarted) } : message
-        )));
+      await consumeAnswerStream(response, delta => reveal.append(delta), (citations, usage, model) => {
+        completion = { citations, usage, model };
       });
+      await reveal.finish();
+      setMessages(current => current.map(message => message.id === assistantId
+        ? { ...message, ...completion, pending: false, elapsedMs: Math.round(performance.now() - requestStarted) }
+        : message));
     } catch (reason) {
+      reveal.cancel();
       setError(messageOf(reason));
       setQuestion(content);
       setMessages((current) => current.filter((message) => (
         message.id !== assistantId && message.id !== userMessage.id
       )));
     } finally {
-      if(paintFrame!==null)cancelAnimationFrame(paintFrame);
+      reveal.cancel();
+      if (revealRef.current === reveal) revealRef.current = null;
+      document.removeEventListener("visibilitychange", handleVisibility);
       setSending(false);
       setUsageRevision(value => value + 1);
     }
@@ -277,8 +307,9 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
         </form>
       </section>:null} currentGrade={Number(grade) || null} agentId={teachingAgentId} documentId={practiceDocumentId} conversationId={activeId} disabled={sending || openingConversation} usageRevision={usageRevision} onAgentChange={handleAgentChange} onStartPractice={async document=>{startConversation();setPracticeDocumentId(document.id);await sendContent(`Con chọn đề: ${document.title}. Hãy hướng dẫn con làm từng câu; chưa đưa đáp án trước khi con thử.`,document);}} onSelect={(agentId, documentId) => { startConversation(); setTeachingAgentId(agentId); setPracticeDocumentId(documentId); }} />
-        <div className="ai-workspace">
-          <aside className="ai-conversation-rail">
+        <div className={`ai-workspace${historyOpen ? " is-history-open" : ""}`}>
+          <aside id="ai-conversation-history" className="ai-conversation-rail" aria-label="Lịch sử trò chuyện">
+            <button type="button" className="ai-mobile-close-history" aria-label="Đóng lịch sử" onClick={() => setHistoryOpen(false)}><X size={18} /></button>
             <button className="ai-new-chat" type="button" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /> Cuộc trò chuyện mới</button>
             <div className="ai-rail-label">Gần đây</div>
             {loading ? <p className="ai-history-loading" role="status">Đang tải lịch sử…</p> : null}
@@ -294,6 +325,10 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
 
           <section className="ai-chat-panel" aria-label="Trò chuyện với Thầy Vinh AI">
             <div className="ai-chat-toolbar">
+              <div className="ai-mobile-chat-actions">
+                <button type="button" aria-label="Mở lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls="ai-conversation-history" disabled={sending} onClick={() => setHistoryOpen(value => !value)}><History size={18} /></button>
+                <button type="button" aria-label="Tạo cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /></button>
+              </div>
               <div><Sparkles size={17} /><strong>Xin chào {firstName(studentName)}</strong></div>
               {!teachingAgentId?<label>Kiểu trả lời
                 <select value={answerMode} onChange={(event) => setAnswerMode(event.target.value as "guided" | "direct")} disabled={sending}>
@@ -305,12 +340,12 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
 
             <div className="ai-messages" ref={messagesRef} aria-live="polite" aria-busy={openingConversation} onScroll={() => { const panel = messagesRef.current; if (panel) followMessagesRef.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 100; }}>
               {openingConversation ? <p className="ai-history-loading" role="status">Đang mở cuộc trò chuyện…</p> : null}
-              {messages.length ? messages.map((message) => message.role==='event'?<div className="ai-chat-event" role="status" key={message.id}>{message.content}{message.pending?<small> · Đang lưu…</small>:null}</div>:message.pending && !message.content ? <article className="ai-message assistant" key={message.id}><div className="ai-message-avatar">AI</div><div className="ai-typing" role="status"><span>Thầy Vinh AI đang soạn</span><i aria-hidden="true"><b /><b /><b /></i></div></article> : <MessageBubble message={message} key={message.id} avatarUrl={teachingAgent?.avatar_url||undefined} agentName={teachingAgent?.name} disabled={sending || openingConversation} onAnswer={message.id === lastChatMessageId && !sending ? answer=>{void sendContent(answer);} : undefined} />) : (
+              {openingConversation && !messages.length ? <p className="ai-history-loading" role="status">Đang mở cuộc trò chuyện…</p> : messages.length ? messages.map((message) => message.role==='event'?<div className="ai-chat-event" role="status" key={message.id}>{message.content}{message.pending?<small> · Đang lưu…</small>:null}</div>:message.pending && !message.content ? <article className="ai-message assistant" key={message.id}><div className="ai-message-avatar">AI</div><div className="ai-typing" role="status"><span>Thầy Vinh AI đang soạn</span><i aria-hidden="true"><b /><b /><b /></i></div></article> : <MessageBubble message={message} key={message.id} avatarUrl={teachingAgent?.avatar_url||undefined} agentName={teachingAgent?.name} disabled={sending || openingConversation} onAnswer={message.id === lastChatMessageId && !sending ? answer=>{void sendContent(answer);} : undefined} />) : (
                 <div className="ai-welcome">
                   <div className="ai-orb">{teachingAgent && !teachingAgent.avatar_url ? <span aria-label={teachingAgent.name}>AI</span> : <SafeBrandImage src={teachingAgent?.avatar_url||undefined} alt={teachingAgent?.name||"Thầy Vinh"} />}</div>
-                  <h2>{teachingAgent ? teachingAgent.name : mathLevel ? "Hôm nay con muốn hiểu bài nào?" : "Con thấy môn Toán của mình ở mức nào?"}</h2>
-                  <p>{teachingAgent ? teachingAgent.greeting||teachingAgent.description : mathLevel ? "Con hãy gửi đề bài hoặc nói phần đang vướng. Thầy Vinh AI sẽ gợi mở để con tự tìm ra cách làm." : "Cần củng cố, trung bình, khá hay giỏi? Nếu chưa biết, con cứ nói để thầy hỏi từng câu ngắn rồi chọn bài phù hợp."}</p>
-                  {!teachingAgent?<div className="ai-suggestions">
+                  <h2>{teachingAgentId ? teachingAgent?.name : mathLevel ? "Hôm nay con muốn hiểu bài nào?" : "Con thấy môn Toán của mình ở mức nào?"}</h2>
+                  <p>{teachingAgent?.greeting ? teachingAgent.greeting : teachingAgentId ? teachingAgent?.description : mathLevel ? "Con hãy gửi đề bài hoặc nói phần đang vướng. Thầy Vinh AI sẽ gợi mở để con tự tìm ra cách làm." : "Cần củng cố, trung bình, khá hay giỏi? Nếu chưa biết, con cứ nói để thầy hỏi từng câu ngắn rồi chọn bài phù hợp."}</p>
+                  {!teachingAgentId?<div className="ai-suggestions">
                     {(mathLevel ? ["Giúp con hiểu bài đang học", "Giao cho con một bài luyện tập theo mức con làm được", "Chấm và nhận xét bài làm của con"] : ["Con chưa biết học lực, thầy hỏi con vài câu nhé", "Giúp con hiểu bài đang học"]).map((item) => (
                       <button type="button" key={item} onClick={() => setQuestion(item)}><BookOpenCheck size={16} /> {item}</button>
                     ))}
@@ -323,7 +358,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
             <div>{error || eligibilityMessage ? <div className="ai-inline-error" role="alert"><CircleAlert size={17} /> {error || eligibilityMessage}{!bootstrap && !loading ? <button type="button" onClick={() => { setLoading(true); refreshBootstrap().catch(reason => setError(messageOf(reason))).finally(() => setLoading(false)); }}>Thử lại</button> : null}</div> : null}</div>
             <PracticeSessionHints key={`${teachingAgentId}:${activeId}`} agent={teachingAgent} practiceDocumentId={practiceDocumentId} startedAt={conversations.find(c=>c.id===activeId)?.created_at || ""} conversationId={activeId} turn={messages.filter(m=>m.role==='assistant'&&!m.pending).length} awaitingStudent={messages.filter(m=>m.role!=='event').at(-1)?.role==='assistant'} disabled={sending||openingConversation} onNotice={handleNotice} />
             <form className="ai-composer" onSubmit={sendQuestion}>
-              <textarea onFocus={() => { void loadMessageBubble(); }} aria-label="Câu hỏi cho Thầy Vinh AI" placeholder="Nhập câu hỏi hoặc phần con chưa hiểu…" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={6000} rows={2} disabled={sending || openingConversation} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+              <textarea onFocus={() => { void loadMessageBubble().catch(() => {}); }} aria-label="Câu hỏi cho Thầy Vinh AI" placeholder="Nhập câu hỏi hoặc phần con chưa hiểu…" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={6000} rows={2} disabled={sending || openingConversation} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
               <button type="submit" aria-label="Gửi câu hỏi" disabled={!question.trim() || sending || openingConversation || loading || !bootstrap?.eligibility.enabled}>{sending ? <LoaderCircle className="spin" size={20} /> : <Send size={20} />}</button>
               <p>AI có thể nhầm. Con hãy đối chiếu học liệu và hỏi người lớn khi cần.</p>
             </form>
@@ -333,44 +368,20 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   );
 }
 
-async function consumeAnswerStream(
-  response: Response,
-  onDelta: (delta: string) => void | Promise<void>,
-  onDone: (citations: Array<{ title?: string }>, usage: ChatMessage["usage"], model: string | undefined) => void,
-) {
-  if (!response.body) throw new Error("Phản hồi AI không có dữ liệu.");
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  while (true) {
-    const { value, done } = await reader.read();
-    buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
-    const frames = buffer.split("\n\n");
-    buffer = frames.pop() || "";
-    for (const frame of frames) {
-      const event = frame.match(/^event:\s*(.+)$/m)?.[1];
-      const raw = frame.match(/^data:\s*(.+)$/m)?.[1];
-      if (!raw) continue;
-      const payload = JSON.parse(raw);
-      if (event === "delta") await onDelta(String(payload.delta || ""));
-      if (event === "done") onDone(Array.isArray(payload.citations) ? payload.citations : [], payload.usage || null, typeof payload.model === "string" ? payload.model : undefined);
-    }
-    if (done) break;
-  }
-}
 
 async function readJson(response: Response) {
   return response.json().catch(() => ({})) as Promise<Record<string, unknown> & { error?: string }>;
 }
 
 async function fetchBootstrap() {
-  const response = await fetch(`${API_BASE}/bootstrap`, { cache: "no-store" });
+  const response = await fetch(`${API_BASE}/bootstrap`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
   const payload = await readJson(response);
   if (!response.ok) throw new Error(payload.error || "Không thể mở Thầy Vinh AI.");
   return payload as unknown as Bootstrap;
 }
 
 function messageOf(reason: unknown) {
+  if (reason instanceof Error && (reason.name === "TimeoutError" || reason.name === "AbortError")) return "Kết nối đang chậm. Con thử lại giúp thầy nhé.";
   return reason instanceof Error ? reason.message : "Có lỗi khi kết nối Thầy Vinh AI.";
 }
 

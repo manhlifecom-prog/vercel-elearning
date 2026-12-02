@@ -9,6 +9,7 @@ import type {
   PracticeDocument,
   AgentGrant,
 } from "@/lib/teaching-agent-types";
+import { DEFAULT_TUTOR_AGENT_ID } from "@/lib/default-tutor";
 const BUCKET = "thay-vinh__ai-knowledge";
 async function admin() {
   const user = await getCurrentUser();
@@ -49,6 +50,10 @@ function check(error: { message: string } | null) {
     throw new Error("Chưa lưu được dữ liệu. Vui lòng thử lại.");
   }
 }
+async function withAvatar(db: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, agent: TeachingAgent) {
+  const signed = agent.avatar_path ? await db.storage.from(BUCKET).createSignedUrl(agent.avatar_path, 3600) : null;
+  return { ...agent, avatar_url: signed?.data?.signedUrl || null };
+}
 export async function listTeachingAgents() {
   const { db } = await admin();
   const { data, error } = await db
@@ -57,7 +62,9 @@ export async function listTeachingAgents() {
     .order("created_at", { ascending: false })
     .limit(200);
   check(error);
-  return (data || []) as TeachingAgent[];
+  const rows = (data || []) as TeachingAgent[];
+  rows.sort((a,b) => Number(b.id === DEFAULT_TUTOR_AGENT_ID) - Number(a.id === DEFAULT_TUTOR_AGENT_ID));
+  return Promise.all(rows.map(agent => withAvatar(db, agent)));
 }
 export async function saveTeachingAgent(form: FormData) {
   const { user, db } = await admin();
@@ -189,12 +196,18 @@ export async function saveTeachingAgent(form: FormData) {
     allow_general_knowledge: form.get("allow_general_knowledge") === "on",
     updated_at: new Date().toISOString(),
   };
+  // The built-in tutor retains its adaptive flow and unrestricted access.
+  // Only identity and the supplemental prompt are configurable here.
+  const savedRow = id === DEFAULT_TUTOR_AGENT_ID ? {
+    avatar_path: avatarPath, name, description: row.description, greeting: row.greeting,
+    instructions, updated_at: row.updated_at,
+  } : row;
   const q = id
-    ? db.from("ai_teaching_agents").update(row).eq("id", uuid(id))
+    ? db.from("ai_teaching_agents").update(savedRow).eq("id", uuid(id))
     : db.from("ai_teaching_agents").insert({ ...row, created_by: user.id });
   const { data, error } = await q.select("*").single();
   check(error);
-  return data as TeachingAgent;
+  return withAvatar(db, data as TeachingAgent);
 }
 async function folderFor(
   db: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
@@ -238,6 +251,22 @@ export async function getPracticeDocument(agentId: string, id: string) {
   }
   return {...data,fileUrl} as PracticeDocument;
 }
+// Issue a path-scoped upload URL only after checking the manager and teacher.
+export async function preparePracticeUpload(agentId: string, mime: string) {
+  const { db } = await admin();
+  await folderFor(db, uuid(agentId));
+  const extensions: Record<string, string> = {
+    "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpeg", "image/webp": "webp",
+  };
+  const ext = extensions[mime];
+  if (!ext) throw new Error("Chỉ nhận PDF, PNG, JPG hoặc WEBP.");
+  const path = `teaching-agents/${agentId}/${randomUUID()}.${ext}`;
+  const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path);
+  check(error);
+  if (!data) throw new Error("Chưa tạo được lượt tải tệp. Vui lòng thử lại.");
+  return { path, signedUrl: data.signedUrl };
+}
+
 export async function savePracticeDocument(form: FormData) {
   const { db } = await admin();
   const agentId = uuid(text(form.get("agent_id"), 36));
@@ -272,8 +301,6 @@ export async function savePracticeDocument(form: FormData) {
   let storagePath = existing?.storage_path || null,
     mime = existing?.mime_type || null;
   if (file instanceof File && file.size) {
-    if (file.size > 3 * 1024 * 1024)
-      throw new Error("Tệp tối đa 3 MB. Hãy tách PDF dài thành từng đề.");
     if (
       !["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(
         file.type,
@@ -303,6 +330,32 @@ export async function savePracticeDocument(form: FormData) {
       .upload(storagePath, bytes, { contentType: file.type, upsert: false });
     check(upload.error);
     mime = file.type;
+  }
+  const uploadedPath = text(form.get("uploaded_path"), 250);
+  if (uploadedPath) {
+    const owner = existing?.agent_id || agentId;
+    if (uploadedPath !== `teaching-agents/${owner}/${uploadedPath.split("/").at(-1)}` ||
+        !/^[0-9a-f-]{36}\.(pdf|png|jpeg|webp)$/i.test(uploadedPath.split("/").at(-1) || ""))
+      throw new Error("Tệp không thuộc giáo viên đang chọn.");
+    const info = await db.storage.from(BUCKET).info(uploadedPath);
+    check(info.error);
+    const signed = await db.storage.from(BUCKET).createSignedUrl(uploadedPath, 60);
+    check(signed.error);
+    if (!signed.data) throw new Error("Chưa tìm thấy tệp đã tải.");
+    const response = await fetch(signed.data.signedUrl, { headers: { Range: "bytes=0-11" } });
+    if (!response.ok || response.status !== 206) {
+      await response.body?.cancel();
+      throw new Error("Chưa kiểm tra được tệp đã tải. Vui lòng thử lại.");
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const ext = uploadedPath.split(".").at(-1);
+    const valid = ext === "pdf" ? Buffer.from(bytes.slice(0, 5)).toString() === "%PDF-"
+      : ext === "png" ? bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71
+      : ext === "jpeg" ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
+      : Buffer.from(bytes.slice(0, 4)).toString() === "RIFF" && Buffer.from(bytes.slice(8, 12)).toString() === "WEBP";
+    if (!valid) throw new Error("Định dạng thật của tệp không đúng với loại đã chọn.");
+    storagePath = uploadedPath;
+    mime = ext === "pdf" ? "application/pdf" : `image/${ext}`;
   }
   if (!content && !storagePath)
     throw new Error("Cần nhập nội dung đề hoặc tải tệp.");
@@ -439,7 +492,9 @@ export async function loadTeacherTokenTotals(period: 'all' | '30d' = 'all'): Pro
   const {db} = await admin();
   const {data,error}=await db.rpc('ai_teacher_usage_totals',{p_since:period==='30d'?new Date(Date.now()-30*86400000).toISOString():null});
   check(error);
-  return (data || []).map((r:Record<string,unknown>)=>({id:String(r.agent_id),name:String(r.teacher_name),requests:Number(r.requests),inputTokens:Number(r.input_tokens),outputTokens:Number(r.output_tokens),totalTokens:Number(r.total_tokens)}));
+  const rows=(data || []) as Array<Record<string,unknown>>;
+  const defaultName=rows.find(r=>r.agent_id===DEFAULT_TUTOR_AGENT_ID)?.teacher_name || "Thầy Vinh AI";
+  return rows.filter(r=>r.agent_id!==DEFAULT_TUTOR_AGENT_ID).map(r=>({id:String(r.agent_id),name:String(r.agent_id==null?defaultName:r.teacher_name),requests:Number(r.requests),inputTokens:Number(r.input_tokens),outputTokens:Number(r.output_tokens),totalTokens:Number(r.total_tokens)}));
 }
 
 export async function setPracticeDocumentStatus(agentId:string,id:string,status:'published'|'archived'){

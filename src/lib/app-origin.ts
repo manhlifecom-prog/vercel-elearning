@@ -1,4 +1,4 @@
-export const TVT_MEMBERSHIP_ORIGIN = "https://thayvinhtoan.vn";
+export const TVT_MEMBERSHIP_ORIGIN = "https://onthi.thayvinhtoan.vn";
 export const TVT_MEMBERSHIP_BASE_PATH = "/hoc";
 export const TVT_PUBLIC_ORIGIN = "https://thayvinhtoan.vn";
 export const TVT_FREE_GIFT_COURSE_ID = "tvt-free-secret-gifts";

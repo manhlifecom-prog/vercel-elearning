@@ -19,6 +19,8 @@ import type {
 } from "@/lib/teaching-agent-types";
 import TeacherTokenTotals from "./TeacherTokenTotals";
 import PracticeDocumentManager from "./PracticeDocumentManager";
+import TeacherAvatar from "./TeacherAvatar";
+import { DEFAULT_TUTOR_AGENT_ID } from "@/lib/default-tutor";
 import TeachingAgentSettings from "./TeachingAgentSettings";
 const blank: Partial<TeachingAgent> = {
   name: "",
@@ -75,7 +77,8 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
       .then(([rows, catalog, libraries]) => {
         if (live) {
           setAgents(rows);
-          if(rows.length)setSelected(rows[0]);
+          const first=initialTab === "settings" ? rows[0] : rows.find(a=>a.id!==DEFAULT_TUTOR_AGENT_ID);
+          if(first)setSelected(first);
           setCourses(catalog);
           setFolders(libraries);
         }
@@ -89,7 +92,7 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
     return () => {
       live = false;
     };
-  }, []);
+  }, [initialTab]);
   const selectedId = selected.id;
   useEffect(() => {
     let live = true;
@@ -136,7 +139,7 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
   }
   function open(agent: Partial<TeachingAgent>) {
     setSelected(agent);
-    if(!agent.id)setTab("settings");
+    if(!agent.id || agent.id === DEFAULT_TUTOR_AGENT_ID)setTab("settings");
     setDocuments([]);
     setNotice("");
     setLoading(false);
@@ -172,14 +175,14 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
               className={selected.id === a.id ? "selected" : ""}
               onClick={() => open(a)}
             >
-              <BookOpen size={20}/><span><strong>{a.name}</strong>
+              <TeacherAvatar agent={a}/><span><strong>{a.name}</strong>
               <small>{stateLabel[a.status]}</small></span>
             </button>
           ))}
         </aside>
         <section className="ta-main">
           <div className="ta-tabs">
-            {(["settings", "documents", "access", "usage"] as const).map(
+            {(["settings", "documents", "access", "usage"] as const).filter(t => selected.id !== DEFAULT_TUTOR_AGENT_ID || t === "settings").map(
               (t) => (
                 <button
                   key={t}

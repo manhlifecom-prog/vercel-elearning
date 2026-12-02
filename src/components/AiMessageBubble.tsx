@@ -1,18 +1,20 @@
 "use client";
 import "katex/dist/katex.min.css";
+import { memo } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
-import { SafeBrandImage } from "@/components/BrandedMedia";
+import TeacherAvatar from "./TeacherAvatar";
+import { TVT_APPROVED_PORTRAIT } from "./BrandedMedia";
 import {answerChoices} from "@/lib/answer-choices";
 import type { ChatMessage } from "./ThayVinhAiWorkspace";
 
-export default function MessageBubble({ message,avatarUrl,agentName,onAnswer,disabled }: { message: ChatMessage;avatarUrl?:string;agentName?:string;onAnswer?:(answer:string)=>void;disabled?:boolean }) {
+function MessageBubble({ message,avatarUrl,agentName,onAnswer,disabled }: { message: ChatMessage;avatarUrl?:string;agentName?:string;onAnswer?:(answer:string)=>void;disabled?:boolean }) {
   const quiz = onAnswer && !message.pending ? answerChoices(message.content) : null;
   const ability = onAnswer && !quiz && /Cần củng cố[\s\S]*Trung bình[\s\S]*Khá[\s\S]*Giỏi[\s\S]*Chưa biết/i.test(message.content);
   return (
     <article className={`ai-message ${message.role}`}>
-      <div className="ai-message-avatar">{message.role === "assistant" ? (agentName && !avatarUrl ? <span aria-label={agentName}>AI</span> : <SafeBrandImage src={avatarUrl} alt={agentName||"Thầy Vinh"} />) : "Con"}</div>
+      <div className="ai-message-avatar">{message.role === "assistant" ? <TeacherAvatar agent={{name:agentName||"Thầy Vinh",avatar_url:avatarUrl||(!agentName?TVT_APPROVED_PORTRAIT:undefined)}}/> : "Con"}</div>
       <div>
         {message.role === "assistant" && message.content ? (
           <div className={`ai-message-body${message.pending ? " is-typing" : ""}`}>
@@ -37,3 +39,5 @@ function normalizeTutorMarkdown(value: string) {
     .replace(/\\\)/g, "$");
 }
 
+
+export default memo(MessageBubble);

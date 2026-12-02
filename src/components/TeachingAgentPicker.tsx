@@ -6,7 +6,9 @@ import type {
   AgentUsage,
 } from "@/lib/teaching-agent-types";
 import {choosePracticeDocument} from "@/lib/practice-selection";
-import { SafeBrandImage } from "@/components/BrandedMedia";
+import { TVT_APPROVED_PORTRAIT } from "./BrandedMedia";
+import TeacherAvatar from "./TeacherAvatar";
+import { DEFAULT_TUTOR_AGENT_ID } from "@/lib/default-tutor";
 const API = "/hoc/api/ai";
 export default function TeachingAgentPicker({
   agentId,
@@ -60,13 +62,13 @@ export default function TeachingAgentPicker({
       cache: "no-store",
     })
       .then(read)
-      .then((p) => setAgents(p.agents || []))
+      .then((p) => setAgents((p.agents || []).map((a:TeachingAgent)=>a.id===DEFAULT_TUTOR_AGENT_ID ? {...a,avatar_url:a.avatar_url||TVT_APPROVED_PORTRAIT} : a)))
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
   }, []);
-  const selected = agents.find((a) => a.id === agentId) || null;
+  const selected = agents.find((a) => a.id === (agentId || DEFAULT_TUTOR_AGENT_ID)) || null;
   useEffect(() => {
     onAgentChange(selected);
   }, [selected, onAgentChange]);
@@ -146,7 +148,7 @@ export default function TeachingAgentPicker({
     >
       <div className="ai-teaching-fields">
         <div className="ai-teacher-identity">
-          <div className="ai-teacher-avatar">{agentId && !selected?.avatar_url ? <span aria-label={selected?.name || "Giáo viên AI"}>AI</span> : <SafeBrandImage key={agentId} src={selected?.avatar_url || undefined} alt={selected?.name || "Thầy Vinh"} />}</div>
+          <div className="ai-teacher-avatar"><TeacherAvatar agent={selected || {id:DEFAULT_TUTOR_AGENT_ID,name:"Thầy Vinh AI"}}/></div>
         <label htmlFor="ai-teaching-agent">
           Giáo viên AI
           <select
@@ -159,8 +161,8 @@ export default function TeachingAgentPicker({
               onSelect(e.target.value, "");
             }}
           >
-            <option value="">Thầy Vinh AI · Học tự do</option>
-            {agents.map((a) => (
+            <option value="">{agents.find(a=>a.id===DEFAULT_TUTOR_AGENT_ID)?.name || "Thầy Vinh AI"} · Học tự do</option>
+            {agents.filter(a=>a.id!==DEFAULT_TUTOR_AGENT_ID).map((a) => (
               <option key={a.id} value={a.id} disabled={!a.accessible}>
                 {a.name}
                 {!a.accessible ? " · Cần cấp quyền" : ""}
