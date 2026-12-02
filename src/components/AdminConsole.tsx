@@ -304,7 +304,7 @@ function CoursesTab({ courses, onSave }: { courses: Course[]; onSave: (event: Fo
                 <Link className="btn small secondary" href={`/admin/studio/${course.id}`}>
                   Mở Studio
                 </Link>
-                <span className={`tag ${course.status === "active" ? "green" : ""}`}>{course.status}</span>
+                <span className={`tag ${course.status === "active" ? "green" : ""}`}>{statusLabel(course.status)}</span>
               </div>
             </div>
           ))}
@@ -383,7 +383,7 @@ function ContentTab({
                 <Link className="btn small secondary" href={`/admin/studio/${lesson.courseId}`}>
                   Studio
                 </Link>
-                <span className={`tag ${lesson.status === "active" ? "green" : ""}`}>{lesson.status}</span>
+                <span className={`tag ${lesson.status === "active" ? "green" : ""}`}>{statusLabel(lesson.status)}</span>
               </div>
             </div>
           ))}
@@ -457,12 +457,12 @@ function MembersTab({
             <tbody>
               {members.map((member) => (
                 <tr key={member.userId}>
-                  <td><strong>{member.name}</strong><span>{member.email}</span><small>{member.accountSource === "crm_auto" ? "Tự động từ CRM" : member.crmStudentId ? "Kích hoạt trên CRM" : "Kích hoạt thủ công"}</small></td>
-                  <td><strong>{member.currentGrade ? `Lớp ${member.currentGrade} + lớp ${Math.min(12, member.currentGrade + 1)}` : "Chưa chọn lớp"}</strong><span>{member.courseTitles.join(", ") || "Chưa gán khóa"}</span></td>
-                  <td><strong>{formatMemberDate(member.accessExpiresAt)}</strong><span>{member.accessExpiresAt ? `Còn ${member.remainingDays} ngày` : "Chưa có thời hạn"}</span></td>
-                  <td><span className={`member-session ${member.sessionActive ? "online" : ""}`}>{member.sessionActive ? "Đang đăng nhập" : "Không hoạt động"}</span><small>{member.lastSeenAt ? `Gần nhất ${formatMemberDate(member.lastSeenAt, true)}` : "Chưa có phiên"}</small></td>
-                  <td><span className={`tag member-state-${member.accessState}`}>{memberStateLabel(member.accessState)}</span></td>
-                  <td>
+                  <td data-label="Thành viên"><strong>{member.name}</strong><span>{member.email}</span><small>{member.accountSource === "crm_auto" ? "Tự động từ CRM" : member.crmStudentId ? "Kích hoạt trên CRM" : "Kích hoạt thủ công"}</small></td>
+                  <td data-label="Quyền khối lớp"><strong>{member.currentGrade ? `Lớp ${member.currentGrade} + lớp ${Math.min(12, member.currentGrade + 1)}` : "Chưa chọn lớp"}</strong><span>{member.courseTitles.join(", ") || "Chưa gán khóa"}</span></td>
+                  <td data-label="Thời hạn"><strong>{formatMemberDate(member.accessExpiresAt)}</strong><span>{member.accessExpiresAt ? `Còn ${member.remainingDays} ngày` : "Chưa có thời hạn"}</span></td>
+                  <td data-label="Phiên học"><span className={`member-session ${member.sessionActive ? "online" : ""}`}>{member.sessionActive ? "Đang đăng nhập" : "Không hoạt động"}</span><small>{member.lastSeenAt ? `Gần nhất ${formatMemberDate(member.lastSeenAt, true)}` : "Chưa có phiên"}</small></td>
+                  <td data-label="Trạng thái"><span className={`tag member-state-${member.accessState}`}>{memberStateLabel(member.accessState)}</span></td>
+                  <td data-label="Thao tác">
                     <div className="member-row-actions">
                       <button className="btn small secondary" onClick={() => onManage(member, "renew")} type="button">+365 ngày</button>
                       <button className="btn small secondary" onClick={() => onManage(member, "reset_password")} type="button">Tạo mật khẩu</button>
@@ -479,6 +479,9 @@ function MembersTab({
     </div>
   );
 }
+
+const STATUS_LABELS: Record<string, string> = { active: "Đang hiện", draft: "Nháp", archived: "Đã ẩn", inactive: "Tạm tắt" };
+function statusLabel(status: string) { return STATUS_LABELS[status] || status; }
 
 function memberStateLabel(state: MemberAccount["accessState"]) {
   return ({ active: "Đang học", expiring: "Sắp hết hạn", expired: "Hết hạn", pending: "Chờ cấp quyền", suspended: "Đã khóa" })[state];
@@ -537,7 +540,7 @@ function EnrollmentsTab({
           {enrollments.map((item) => (
             <div className="table-row" key={item.id}>
               <div><strong>{item.email}</strong><span>{item.courseTitle || item.courseId}</span></div>
-              <span className={`tag ${item.status === "active" ? "green" : ""}`}>{item.status}</span>
+              <span className={`tag ${item.status === "active" ? "green" : ""}`}>{statusLabel(item.status)}</span>
             </div>
           ))}
         </div>

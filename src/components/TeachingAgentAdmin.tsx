@@ -166,7 +166,7 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
             <Plus size={19}/> Tạo giáo án AI
           </button>
           {loading && !agents.length ? <p role="status">Đang tải…</p> : null}
-          {!loading && !agents.length ? <div className="ta-library-empty"><BookOpen size={34}/><p>Chưa có giáo án.</p><small>Tạo giáo án đầu tiên để bắt đầu.</small></div> : null}
+          {!loading && !agents.length ? <div className="ta-library-empty"><BookOpen size={34}/><p>Chưa có giáo án.</p><small>Tạo giáo án đầu tiên để học sinh chọn giáo viên AI.</small><button type="button" className="ta-empty-cta" disabled={busy} onClick={() => open({ ...blank })}><Plus size={18}/> Tạo giáo án đầu tiên</button></div> : null}
           {agents.map((a) => (
             <button
               key={a.id}
