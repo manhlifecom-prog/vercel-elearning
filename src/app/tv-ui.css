@@ -452,8 +452,8 @@ html.tv-ui .ta-preview-link { border-color: var(--tv-line-strong); color: var(--
 /* Đăng nhập 1440: chân dung trọn khung, cân dọc cột trái */
 @media (min-width: 901px) {
   .tv-login-brand { justify-content: space-between; padding-bottom: 0; }
-  .tv-login-brand-copy { margin-top: clamp(16px, 6vh, 64px); }
-  html.tv-ui .tv-login-portrait { width: auto; height: min(46vh, 420px); max-width: 70%; margin: 0 40px 0 auto; aspect-ratio: 4 / 4.2; object-fit: cover; object-position: center 12%; }
+  .tv-login-brand-copy { margin-top: clamp(12px, 4vh, 48px); }
+  html.tv-ui .tv-login-portrait { width: auto; height: min(36vh, 340px); max-width: 70%; margin: auto 40px 0 auto; flex: 0 0 auto; aspect-ratio: 4 / 4.2; object-fit: cover; object-position: center 12%; }
 }
 
 /* ---------- 390: điểm chạm ≥ 44px, form ở màn đầu, bảng thành thẻ ---------- */
@@ -491,3 +491,33 @@ html.tv-ui .ta-preview-link { border-color: var(--tv-line-strong); color: var(--
   html.tv-ui .member-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   html.tv-ui .member-row-actions .btn { flex: 1 1 auto; }
 }
+@media (max-width: 760px) {
+  html.tv-ui .member-table { min-width: 0; }
+  html.tv-ui .member-list-head .admin-search, html.tv-ui .admin-search { display: flex; flex-direction: row; width: 100%; }
+  html.tv-ui .admin-search input { flex: 1 1 auto; min-width: 0; width: auto; }
+  html.tv-ui .admin-search .btn { flex: 0 0 auto; width: auto; color: #fff; }
+}
+@media (max-width: 760px) {
+  html.tv-ui .header .logo, html.tv-ui .header .tv-brand { min-height: 44px; }
+  html.tv-ui .header .btn, html.tv-ui .page .btn, html.tv-ui .portal-page .btn { min-height: 44px; }
+  html.tv-ui .ta-admin select { min-height: 44px; }
+  html.tv-ui .ta-admin summary { display: flex; min-height: 44px; align-items: center; }
+  html.tv-ui .ta-admin label:has(> input[type="checkbox"]) { display: flex; min-height: 44px; align-items: center; gap: 10px; }
+  html.tv-ui .ta-admin input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 22px; }
+}
+@media (max-width: 760px) {
+  html.tv-ui main :is(select, button:not(.ai-conversation-list > button)):not(.katex *) { min-height: 44px; }
+}
+@media (min-width: 901px) {
+  /* Cột thương hiệu dính trọn màn hình: chân dung luôn trọn khung dù form dài. */
+  .tv-login-brand { position: sticky; top: 0; height: 100dvh; align-self: start; }
+}
+html.tv-ui .ta-library { flex-wrap: wrap; }
+html.tv-ui .ta-library-empty { flex: 1 1 100%; width: 100%; }
+/* overflow-x:hidden ở html/body biến body thành khung cuộn, làm hỏng sticky (sidebar quản trị, cột thương hiệu). clip giữ chặn tràn ngang mà không tạo khung cuộn. */
+html.tv-ui, html.tv-ui body { overflow-x: clip; overflow-y: visible; }
+/* Rỗng giáo án: một hàng gọn có nút, ít đẩy bố cục khi tải xong. */
+html.tv-ui .ta-library-empty { display: flex; flex-wrap: wrap; align-items: center; justify-items: initial; gap: 6px 14px; padding: 14px 16px; text-align: left; }
+html.tv-ui .ta-library-empty > svg { margin: 0; width: 26px; height: 26px; color: var(--tv-gold-ink); }
+html.tv-ui .ta-library-empty p { margin: 0; }
+html.tv-ui .ta-library-empty .ta-empty-cta { margin: 0 0 0 auto; }
