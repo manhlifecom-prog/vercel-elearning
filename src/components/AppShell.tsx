@@ -95,7 +95,7 @@ export async function AppShell({ user, children, compact, workspace, administrat
       ) : null}
       {administration && user ? <div className="management-workspace"><AdminNavigation section={administration} role={user.role}/><div className="management-content">{children}</div></div> : isStudentWorkspace ? (
         <div className="student-workspace">
-          <aside className="student-nav" aria-label="Menu khu học">
+          <aside id="student-nav-menu" className="student-nav" aria-label="Menu khu học">
             <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: studentNavBootScript(preferNavRail) }} />
             <StudentNavToggle />
             <WorkspaceNav unreadCount={0} unreadBadge={<Suspense fallback={null}><UnreadCount pending={unreadCount} /></Suspense>} />

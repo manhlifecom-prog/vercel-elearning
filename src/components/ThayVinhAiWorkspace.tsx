@@ -98,10 +98,27 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [historyOpen]);
+  // Desktop rail state mirrors <html data-ai-history>; the inline script only runs on full page loads,
+  // so re-apply the saved choice here too (client-side navigation into /hoc/ai).
+  const [desktopHistoryOpen, setDesktopHistoryOpen] = useState(true);
+  const [isMobileLayout, setIsMobileLayout] = useState(false);
+  useEffect(() => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(HISTORY_STORAGE_KEY); } catch { /* storage unavailable */ }
+    const state = saved === "collapsed" ? "collapsed" : "open";
+    document.documentElement.dataset.aiHistory = state;
+    setDesktopHistoryOpen(state === "open");
+    const media = window.matchMedia("(max-width: 720px)");
+    const sync = () => setIsMobileLayout(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   function toggleHistory() {
     if (window.matchMedia("(max-width: 720px)").matches) { setHistoryOpen(value => !value); return; }
     const next = document.documentElement.dataset.aiHistory === "collapsed" ? "open" : "collapsed";
     document.documentElement.dataset.aiHistory = next;
+    setDesktopHistoryOpen(next === "open");
     try { localStorage.setItem(HISTORY_STORAGE_KEY, next); } catch { /* storage unavailable */ }
   }
 
@@ -308,7 +325,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
     : "";
 
   const levelLabel = MATH_LEVEL_LABELS[mathLevel] || "";
-  const setupSummary = [teachingAgent?.name || "Thầy Vinh AI", !teachingAgentId && grade ? `Lớp ${grade}` : "", !teachingAgentId ? levelLabel : ""].filter(Boolean).join(" · ");
+  const setupTeacher = teachingAgent?.name || "Thầy Vinh AI";
+  const setupDetail = [!teachingAgentId && grade ? `Lớp ${grade}` : "", !teachingAgentId ? levelLabel : ""].filter(Boolean).join(" · ");
 
   return (
     <main className="ai-page">
@@ -354,12 +372,12 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           <section className="ai-chat-panel" aria-label="Trò chuyện với Thầy Vinh AI">
             <div className="ai-chat-toolbar">
               <div className="ai-mobile-chat-actions">
-                <button type="button" aria-label="Ẩn/mở lịch sử trò chuyện" title="Lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls="ai-conversation-history" onClick={toggleHistory}><History size={18} /></button>
+                <button type="button" aria-label="Ẩn/mở lịch sử trò chuyện" title="Lịch sử trò chuyện" aria-expanded={isMobileLayout ? historyOpen : desktopHistoryOpen} aria-controls="ai-conversation-history" onClick={toggleHistory}><History size={18} /></button>
                 <button type="button" className="ai-toolbar-new" aria-label="Tạo cuộc trò chuyện mới" title="Cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /></button>
               </div>
               <button type="button" className="ai-setup-toggle" aria-expanded={setupOpen} aria-controls="ai-learning-setup" title="Thiết lập học tập: giáo viên, khối lớp, học lực" onClick={() => setSetupOpen(value => !value)}>
                 <SlidersHorizontal size={17} aria-hidden="true" />
-                <span className="ai-setup-summary">{setupSummary}</span>
+                <span className="ai-setup-summary"><span className="ai-setup-teacher">{setupTeacher}</span>{setupDetail ? <span className="ai-setup-detail"><span className="ai-setup-sep"> · </span>{setupDetail}</span> : null}</span>
                 <span className="ai-setup-label">Thiết lập học tập</span>
                 <ChevronDown size={16} aria-hidden="true" className="ai-setup-chevron" />
               </button>

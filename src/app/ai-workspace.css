@@ -357,3 +357,13 @@ html[data-ai-history="collapsed"] .ai-workspace .ai-conversation-rail { visibili
   .ai-setup-chevron { display: none; }
   .ai-chat-toolbar select { max-width: 112px; padding-right: 22px; text-overflow: ellipsis; }
 }
+/* 390px: setup button shows teacher · lớp · học lực in full (wraps to 2 lines, same 14px);
+   answer-mode select gets its own row so its text is never cut. */
+@media (max-width: 720px) {
+  .ai-chat-toolbar { flex-wrap: wrap; row-gap: 6px; }
+  .ai-setup-toggle { flex: 1 1 0; text-align: left; line-height: 1.25; }
+  .ai-setup-summary { white-space: normal; overflow: visible; text-overflow: clip; }
+  .ai-setup-teacher, .ai-setup-detail { white-space: nowrap; }
+  .ai-chat-toolbar > label { display: flex; flex: 1 0 100%; align-items: center; gap: 8px; margin-left: 0; }
+  .ai-chat-toolbar > label select { flex: 1; max-width: none; min-height: 44px; text-overflow: clip; }
+}
