@@ -1,6 +1,6 @@
 import { unstable_noStore as noStore } from "next/cache";
 import type { AppUser, StudentNotification, SupportRequest } from "./types";
-import { createAdminSupabaseClient } from "./supabase/server";
+import { createAdminSupabaseClient, isSupabaseConfigured } from "./supabase/server";
 import { getCurrentUser } from "./auth";
 import { TVT_MEMBERSHIP_TENANT } from "./membership";
 
@@ -27,6 +27,8 @@ async function ownPortalClient(user: AppUser) {
 export async function getUnreadNotificationCount(user?: AppUser | null) {
   if (!user) return 0;
   noStore();
+  // Local demo mode has no database; the header badge must not crash the page.
+  if (!isSupabaseConfigured()) return 0;
   const client = await ownPortalClient(user);
   const { data, error } = await client
     .from("elearning_notifications")
