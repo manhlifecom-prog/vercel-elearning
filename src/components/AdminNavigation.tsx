@@ -38,7 +38,7 @@ export default function AdminNavigation({
 }) {
   return (
     <aside className="management-sidebar">
-      <div className="management-label">QUẢN TRỊ KHU HỌC</div>
+      <div className="management-label">Quản trị khu học</div>
       <nav aria-label="Menu quản trị">
         {entries
           .filter(
