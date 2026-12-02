@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { loginAction, loginWithGoogleAction, type ActionState } from "@/app/actions";
 import { SafeBrandImage } from "@/components/BrandedMedia";
+import { BrandMark } from "@/components/BrandMark";
 
 const initialState: ActionState = { ok: false };
 
@@ -11,7 +12,17 @@ export function LoginForm({ notice = "", mode = "login" }: { notice?: string; mo
   const [state, formAction, pending] = useActionState(loginAction, initialState);
 
   return (
-    <div className={`login-choice-grid ${mode === "register" ? "register-first" : ""}`}>
+    <div className={`tv-login login-choice-grid ${mode === "register" ? "register-first" : ""}`}>
+      <aside className="tv-login-brand" aria-label="Thầy Vinh Toán">
+        <BrandMark tone="paper" sub="Khu học trực tuyến" />
+        <div className="tv-login-brand-copy">
+          <p className="tv-login-statement">Mỗi ngày hiểu thêm một bước Toán.</p>
+          <p className="tv-login-lede">Video bài giảng, tài liệu và Thầy Vinh AI hỏi bài, chung một tài khoản.</p>
+        </div>
+        <p className="tv-login-formula" aria-hidden="true">x = <span className="tv-frac"><span>−b ± √Δ</span><span>2a</span></span></p>
+        <SafeBrandImage className="tv-login-portrait" alt="Thầy Vinh" />
+      </aside>
+      <div className="tv-login-forms">
       <section className="login-card existing-login-card" aria-labelledby="existing-login-title">
         <span className="login-eyebrow">Đã có tài khoản</span>
         <h1 id="existing-login-title">Đăng nhập</h1>
@@ -36,7 +47,6 @@ export function LoginForm({ notice = "", mode = "login" }: { notice?: string; mo
       </section>
 
       <section className="login-card register-card" aria-labelledby="register-title">
-        <SafeBrandImage className="login-portrait" alt="Thầy Vinh" />
         <span className="login-eyebrow">Người học mới</span>
         <h2 id="register-title">Đăng ký miễn phí</h2>
         <p>Tạo tài khoản để mở kho video và tài liệu Bí mật. Việc đăng ký không tự mua Math Coaching và không tự mở khóa trả phí.</p>
@@ -48,6 +58,7 @@ export function LoginForm({ notice = "", mode = "login" }: { notice?: string; mo
         <GoogleAuthButton label="Đăng ký bằng Google" />
         <a className="back-to-bimat" href="https://bimat.thayvinhtoan.vn/">Về trang Bí Mật</a>
       </section>
+      </div>
     </div>
   );
 }
