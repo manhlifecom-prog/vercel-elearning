@@ -10,11 +10,26 @@ export function LoginForm({ notice = "", mode = "login" }: { notice?: string; mo
   const [state, formAction, pending] = useActionState(loginAction, initialState);
 
   return (
-    <div className={`login-choice-grid ${mode === "register" ? "register-first" : ""}`}>
-      <section className="login-card existing-login-card" aria-labelledby="existing-login-title">
-        <span className="login-eyebrow">Đã có tài khoản</span>
-        <h1 id="existing-login-title">Đăng nhập</h1>
-        <p>Dùng email và mật khẩu đã được cấp, hoặc tiếp tục bằng đúng tài khoản Google đã đăng ký trước đây.</p>
+    <div className={`tva-login-grid ${mode === "register" ? "register-first" : ""}`}>
+      <section className="tva-hero" aria-labelledby="tva-hero-title">
+        <div className="tva-hero-portrait">
+          <SafeBrandImage alt="Thầy Vinh" />
+        </div>
+        <div className="tva-hero-copy">
+          <span className="tva-eyebrow">Trợ giảng Toán 6–9</span>
+          <h1 id="tva-hero-title">Thầy Vinh <em>AI</em></h1>
+          <p className="tva-lede">Hỏi bài bất cứ lúc nào. Thầy gợi ý từng bước để con tự hiểu, không chỉ đưa đáp số.</p>
+          <ul className="tva-points">
+            <li><span>01</span>Gợi mở theo cách thầy Vinh giảng trên lớp</li>
+            <li><span>02</span>Luyện tập đúng khối lớp con đang học</li>
+            <li><span>03</span>Lịch sử trò chuyện lưu trên tài khoản của con</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="tva-card" aria-labelledby="existing-login-title">
+        <h2 id="existing-login-title">{mode === "register" ? "Bắt đầu với Thầy Vinh AI" : "Đăng nhập"}</h2>
+        <p className="tva-card-sub">Dùng email và mật khẩu đã được cấp, hoặc tài khoản Google đã đăng ký.</p>
         {notice ? <div className="message error">{notice}</div> : null}
         <form action={formAction}>
           <label className="field">
@@ -27,25 +42,12 @@ export function LoginForm({ notice = "", mode = "login" }: { notice?: string; mo
           </label>
           {state.message ? <div className="message error">{state.message}</div> : null}
           <button className="btn login-submit" disabled={pending} type="submit">
-            {pending ? "Đang đăng nhập..." : "Đăng nhập"}
+            {pending ? "Đang đăng nhập..." : "Vào trò chuyện"}
           </button>
         </form>
         <div className="login-divider"><span>hoặc</span></div>
-        <GoogleAuthButton label="Đăng nhập bằng Google" />
-      </section>
-
-      <section className="login-card register-card" aria-labelledby="register-title">
-        <SafeBrandImage className="login-portrait" alt="Thầy Vinh" />
-        <span className="login-eyebrow">Người học mới</span>
-        <h2 id="register-title">Đăng ký miễn phí</h2>
-        <p>Tạo tài khoản để mở kho video và tài liệu Bí mật. Việc đăng ký không tự mua Math Coaching và không tự mở khóa trả phí.</p>
-        <ul className="register-benefits">
-          <li>Mở nội dung Free đã được duyệt</li>
-          <li>Lưu tiến độ trên cùng một tài khoản</li>
-          <li>Quyền trả phí chỉ cấp sau xác minh riêng</li>
-        </ul>
-        <GoogleAuthButton label="Đăng ký bằng Google" />
-        <a className="back-to-bimat" href="https://bimat.thayvinhtoan.vn/">Về trang Bí Mật</a>
+        <GoogleAuthButton label={mode === "register" ? "Tiếp tục bằng Google" : "Đăng nhập bằng Google"} />
+        <p className="tva-card-foot">Chưa có tài khoản? Chọn “Tiếp tục bằng Google” để tạo tài khoản miễn phí.</p>
       </section>
     </div>
   );

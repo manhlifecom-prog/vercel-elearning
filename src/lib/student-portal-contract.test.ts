@@ -6,11 +6,17 @@ import test from "node:test";
 const root = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
 
-test("student menu routes are real and the fake notification count is gone", () => {
+test("AI-only menu: Thầy Vinh AI, Tài khoản, Giáo án AI (staff); old student routes redirect to /ai", () => {
   const nav = read("src/components/WorkspaceNav.tsx");
-  for (const route of ["/dashboard", "/courses", "/progress", "/profile", "/notifications", "/catalog", "/products", "/support"]) {
-    assert.match(nav, new RegExp(route.replace("/", "\\/")));
+  for (const route of ["/ai", "/profile", "/admin/ai"]) assert.match(nav, new RegExp(`"${route.replace(/\//g, "\\/")}"`));
+  for (const route of ["/dashboard", "/courses", "/catalog", "/products", "/support", "/notifications"]) {
+    assert.doesNotMatch(nav, new RegExp(`"${route.replace(/\//g, "\\/")}"`));
   }
+  const config = read("next.config.ts");
+  for (const route of ["/", "/catalog", "/courses", "/dashboard", "/learn/:path*", "/products", "/progress", "/tests", "/materials/:path*", "/notifications", "/support"]) {
+    assert.ok(config.includes(`"${route}"`), `redirect for ${route}`);
+  }
+  assert.match(config, /destination: "\/ai"/);
   assert.doesNotMatch(read("src/components/AppShell.tsx"), /<span>3<\/span>|nav-count">3/);
 });
 

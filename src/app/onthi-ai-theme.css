@@ -1,0 +1,179 @@
+/* Thầy Vinh AI — lớp giao diện (09/12/2026).
+   Gu: sang, sạch, nền sáng, không chữ đậm (weight ≤ 500), phân cấp bằng cỡ chữ + serif.
+   Nhận diện: navy / nâu / vàng kem. Không đổi logic dữ liệu. */
+
+:root {
+  --tva-navy: #1d2a44;
+  --tva-navy-soft: #34415c;
+  --tva-brown: #7a5634;
+  --tva-gold: #c39a52;
+  --tva-cream: #f7f1e5;
+  --tva-cream-2: #efe5d2;
+  --tva-paper: #fffdf8;
+  --tva-line: #e6dccb;
+  --tva-muted: #6c6658;
+  --tva-sans: var(--font-tva-sans), "Be Vietnam Pro", system-ui, sans-serif;
+  --tva-serif: var(--font-tva-serif), "Noto Serif", Georgia, serif;
+}
+
+/* ---------- Không chữ đậm ---------- */
+.tva-shell, .tva-shell *, .tva-login, .tva-login * { font-weight: 400 !important; }
+.tva-shell :is(h1, h2, h3, strong, b, th, button, .btn, label > span),
+.tva-login :is(h1, h2, h3, strong, b, button, .btn, label > span) { font-weight: 500 !important; }
+
+.tva-shell, .tva-login { font-family: var(--tva-sans); color: var(--tva-navy); }
+body:has(.tva-login), body:has(.tva-shell) { background: var(--tva-paper); overflow-x: hidden; }
+
+/* ---------- Header ---------- */
+.tva-header {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 24px;
+  min-height: 64px; padding: 10px clamp(14px, 3vw, 32px);
+  padding-top: max(10px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--tva-line);
+  background: rgba(255, 253, 248, .92);
+  backdrop-filter: saturate(1.2) blur(10px);
+}
+.tva-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--tva-navy); text-decoration: none; min-height: 44px; }
+.tva-brand-mark {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--tva-navy); color: var(--tva-cream); font-family: var(--tva-serif); font-size: 18px;
+}
+.tva-brand-name { font-family: var(--tva-serif); font-size: 21px; letter-spacing: -.01em; white-space: nowrap; }
+.tva-brand-name em, .tva-hero h1 em { font-style: italic; color: var(--tva-brown); }
+
+.tva-nav { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
+.tva-nav a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border-radius: 999px; color: var(--tva-muted); font-size: 15px; text-decoration: none;
+}
+.tva-nav a:hover { background: var(--tva-cream); color: var(--tva-navy); }
+.tva-nav a.is-active { background: var(--tva-navy); color: var(--tva-cream); }
+
+.tva-user { margin-left: auto; }
+.tva-user summary { min-width: 0; min-height: 44px; }
+.tva-user .user-avatar { width: 38px; height: 38px; border: 1px solid var(--tva-line); background: var(--tva-cream); color: var(--tva-brown); font-family: var(--tva-serif); font-size: 16px; }
+.tva-user-name { display: block; overflow: hidden; color: var(--tva-navy); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+.tva-user .user-menu-popover { border-color: var(--tva-line); }
+.tva-user .user-menu-popover a { display: block; padding: 10px; margin-bottom: 6px; border-radius: 9px; color: var(--tva-navy); text-decoration: none; }
+.tva-user .user-menu-popover a:hover { background: var(--tva-cream); }
+.tva-user .user-menu-popover button { min-height: 44px; background: var(--tva-cream); color: var(--tva-navy); }
+
+.tva-main { min-width: 0; }
+
+/* ---------- Trang /ai: khung chat toàn màn hình ---------- */
+.tva-shell-workspace { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.tva-shell-workspace .tva-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tva-shell .ai-page { flex: 1; height: auto; min-height: 0; padding: 0; background: var(--tva-paper); }
+.tva-shell .ai-workspace { flex: 1; border: 0; border-radius: 0; box-shadow: none; grid-template-columns: 268px minmax(0, 1fr); background: var(--tva-paper); }
+.tva-shell .ai-conversation-rail { background: var(--tva-cream); border-right: 1px solid var(--tva-line); padding: 18px 14px; }
+.tva-shell .ai-new-chat { min-height: 44px; border-color: var(--tva-navy); border-radius: 999px; background: var(--tva-navy); color: var(--tva-cream); font-size: 14px; }
+.tva-shell .ai-rail-label { color: var(--tva-brown); letter-spacing: .12em; }
+.tva-shell .ai-conversation-list button { min-height: 44px; color: var(--tva-navy); }
+.tva-shell .ai-conversation-list button:hover,
+.tva-shell .ai-conversation-list button.is-active { background: var(--tva-cream-2); }
+.tva-shell .ai-privacy-note, .tva-shell .ai-privacy-note svg { color: var(--tva-muted); }
+
+.tva-shell .ai-chat-panel { background: var(--tva-paper); }
+.tva-shell .ai-chat-toolbar { border-bottom-color: var(--tva-line); background: var(--tva-paper); }
+.tva-shell .ai-chat-toolbar > div svg { color: var(--tva-gold); }
+.tva-shell .ai-messages { background: var(--tva-paper); }
+
+.tva-shell .ai-welcome { max-width: 680px; }
+.tva-shell .ai-orb { width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--tva-paper); box-shadow: 0 0 0 1px var(--tva-gold); background: var(--tva-cream); }
+.tva-shell .ai-welcome h2 { font-family: var(--tva-serif); color: var(--tva-navy); font-size: clamp(26px, 3.2vw, 38px); letter-spacing: -.015em; line-height: 1.2; }
+.tva-shell .ai-welcome > p { color: var(--tva-muted); font-size: 16px; line-height: 1.6; }
+.tva-shell .ai-suggestions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tva-shell .ai-suggestions button {
+  min-height: 56px; align-items: center; border: 1px solid var(--tva-line); border-radius: 14px; padding: 12px 14px;
+  background: #fff; color: var(--tva-navy); font-size: 14px; line-height: 1.4;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.tva-shell .ai-suggestions button:hover { border-color: var(--tva-gold); background: var(--tva-cream); transform: translateY(-1px); }
+.tva-shell .ai-suggestions svg { color: var(--tva-brown); }
+
+.tva-shell .ai-message-avatar { border-radius: 50%; background: var(--tva-cream); color: var(--tva-brown); }
+.tva-shell .ai-message > div:last-child { background: #fff; border: 1px solid var(--tva-line); color: var(--tva-navy); font-size: 16px; }
+.tva-shell .ai-message.user > div:last-child { background: var(--tva-navy); border-color: var(--tva-navy); color: var(--tva-cream); }
+.tva-shell .ai-message.user .ai-message-avatar { background: var(--tva-gold); color: #fff; }
+
+.tva-shell .ai-composer {
+  position: sticky; bottom: 0; border-top: 1px solid var(--tva-line); background: var(--tva-paper);
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+.tva-shell .ai-composer textarea { min-height: 52px; resize: none; border: 1px solid var(--tva-line); border-radius: 18px; background: #fff; color: var(--tva-navy); font-size: 16px; }
+.tva-shell .ai-composer textarea:focus { border-color: var(--tva-gold); box-shadow: 0 0 0 3px rgba(195, 154, 82, .18); }
+.tva-shell .ai-composer > button { width: 48px; height: 48px; border-radius: 50%; background: var(--tva-navy); color: var(--tva-cream); }
+.tva-shell .ai-composer > p { color: var(--tva-muted); font-size: 12px; }
+
+.tva-shell .ai-teaching-picker, .tva-shell .ai-grade-picker { border-color: var(--tva-line); background: var(--tva-paper); }
+.tva-shell .ai-practice-button, .tva-shell .ai-grade-picker button { min-height: 44px; }
+.tva-shell .ai-inline-error { font-size: 14px; }
+
+@media (max-width: 720px) {
+  .tva-header { gap: 8px; min-height: 58px; padding: 6px 10px; padding-top: max(6px, env(safe-area-inset-top)); }
+  .tva-brand-name { font-size: 18px; }
+  .tva-brand-mark { width: 30px; height: 30px; font-size: 16px; }
+  .tva-nav { margin-left: auto; gap: 2px; }
+  .tva-nav a { width: 44px; padding: 0; justify-content: center; }
+  .tva-nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tva-user { margin-left: 0; }
+  .tva-user .user-copy, .tva-user summary > svg { display: none; }
+  .tva-shell .ai-workspace { grid-template-columns: 1fr; }
+  .tva-shell .ai-suggestions { grid-template-columns: 1fr; }
+  .tva-shell .ai-mobile-chat-actions button, .tva-shell .ai-mobile-close-history { width: 44px; height: 44px; border-color: var(--tva-line); color: var(--tva-navy); }
+  .tva-shell .ai-message > div:last-child { max-width: calc(100% - 46px); }
+}
+
+/* ---------- Trang đăng nhập ---------- */
+.tva-login.login-wrap {
+  display: block; min-height: 100dvh; padding: clamp(20px, 5vw, 64px) clamp(16px, 5vw, 64px);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, var(--tva-cream) 0%, transparent 60%),
+    var(--tva-paper);
+}
+.tva-login-grid {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 440px); gap: clamp(28px, 5vw, 72px);
+  align-items: center; max-width: 1180px; margin: 0 auto; min-height: calc(100dvh - 2 * clamp(20px, 5vw, 64px));
+}
+.tva-hero { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; align-items: center; }
+.tva-hero-portrait { position: relative; aspect-ratio: 4 / 5; border-radius: 160px 160px 22px 22px; overflow: hidden; background: var(--tva-cream-2); box-shadow: 0 30px 60px -30px rgba(29, 42, 68, .45); }
+.tva-hero-portrait::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(195, 154, 82, .6); pointer-events: none; }
+.tva-hero-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.tva-eyebrow { display: inline-block; margin-bottom: 14px; color: var(--tva-brown); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
+.tva-hero h1 { margin: 0; font-family: var(--tva-serif); font-size: clamp(42px, 5.6vw, 72px); line-height: 1.02; letter-spacing: -.025em; color: var(--tva-navy); }
+.tva-lede { max-width: 30em; margin: 18px 0 26px; color: var(--tva-navy-soft); font-size: clamp(17px, 1.5vw, 19px); line-height: 1.6; }
+.tva-points { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tva-points li { display: flex; align-items: baseline; gap: 14px; padding-top: 12px; border-top: 1px solid var(--tva-line); color: var(--tva-navy); font-size: 16px; }
+.tva-points span { font-family: var(--tva-serif); color: var(--tva-gold); font-size: 15px; }
+
+.tva-card { padding: clamp(24px, 3vw, 36px); border: 1px solid var(--tva-line); border-radius: 24px; background: #fff; box-shadow: 0 30px 70px -40px rgba(29, 42, 68, .35); }
+.tva-card h2 { margin: 0 0 6px; font-family: var(--tva-serif); font-size: 30px; color: var(--tva-navy); letter-spacing: -.01em; }
+.tva-card-sub { margin: 0 0 22px; color: var(--tva-muted); font-size: 15px; line-height: 1.55; }
+.tva-card .field { margin-bottom: 14px; }
+.tva-card .field span { color: var(--tva-navy-soft); font-size: 14px; }
+.tva-card .field input { min-height: 50px; border: 1px solid var(--tva-line); border-radius: 14px; background: var(--tva-paper); color: var(--tva-navy); font-size: 16px; }
+.tva-card .field input:focus { border-color: var(--tva-gold); outline: none; box-shadow: 0 0 0 3px rgba(195, 154, 82, .18); }
+.tva-card .login-submit { width: 100%; min-height: 52px; margin-top: 6px; border: 0; border-radius: 999px; background: var(--tva-navy); color: var(--tva-cream); font-size: 16px; }
+.tva-card .login-submit:hover { background: var(--tva-navy-soft); }
+.tva-card .login-divider { margin: 18px 0; color: var(--tva-muted); }
+.tva-card .google-login-btn { width: 100%; min-height: 50px; border: 1px solid var(--tva-line); border-radius: 999px; background: #fff; color: var(--tva-navy); font-size: 15px; }
+.tva-card-foot { margin: 16px 0 0; color: var(--tva-muted); font-size: 14px; line-height: 1.5; text-align: center; }
+.tva-card .message { font-size: 14px; }
+
+@media (max-width: 960px) {
+  .tva-login-grid { grid-template-columns: 1fr; min-height: 0; gap: 28px; }
+  .tva-hero { grid-template-columns: 120px minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 560px) {
+  .tva-hero { grid-template-columns: 1fr; }
+  .tva-hero-portrait { width: 132px; border-radius: 80px 80px 16px 16px; }
+  .tva-hero h1 { font-size: 44px; }
+  .tva-lede { margin: 14px 0 18px; }
+  .tva-points li { font-size: 15px; }
+  .tva-card { border-radius: 20px; }
+}
+
+/* Chạm ≥ 44px cho mọi ô chọn trong khung chat */
+.tva-shell .ai-page select { min-height: 44px; border-color: var(--tva-line); border-radius: 12px; font-size: 15px; color: var(--tva-navy); background-color: #fff; }
+.tva-shell .ai-grade-picker button { border-radius: 999px; background: var(--tva-navy); color: var(--tva-cream); }

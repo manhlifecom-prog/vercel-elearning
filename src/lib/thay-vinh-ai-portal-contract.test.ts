@@ -24,10 +24,8 @@ test("AI portal forwards only student chat endpoints with the signed-in Supabase
 test("AI workspace exposes a real streamed chat flow and visible navigation", () => {
   assert.match(workspaceNav, /href: "\/ai"/);
   assert.match(workspaceNav, /Thầy Vinh AI/);
-  assert.match(shell, /community-nav/);
-  assert.match(shell, /youtube\.com\/@thayvinhtoan9543/);
-  assert.match(shell, /facebook\.com\/thayvinhtoansodo/);
-  assert.match(shell, /tiktok\.com\/@thayvinhtoan/);
+  assert.match(shell, /<WorkspaceNav isStaff=/);
+  assert.doesNotMatch(shell, /mathcoaching|Math Coaching/);
   assert.match(workspace, /\/messages/);
   assert.match(workspace, /text\/event-stream/);
   assert.match(workspace, /idempotencyKey: `portal:/);

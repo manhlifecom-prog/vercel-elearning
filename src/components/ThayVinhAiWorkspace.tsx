@@ -26,6 +26,14 @@ const MessageBubble = dynamic(loadMessageBubble, { loading: () => <p className="
 
 const API_BASE = "/hoc/api/ai";
 
+// Gợi ý mẫu Toán 6–9 khi khung chat trống (chỉ điền vào ô nhập, không tự gửi).
+const MATH_STARTERS = [
+  "Lớp 6: rút gọn phân số 36/48 thế nào?",
+  "Lớp 7: vì sao tổng ba góc trong tam giác bằng 180°?",
+  "Lớp 8: phân tích x² − 9 thành nhân tử",
+  "Lớp 9: giải hệ x + y = 7, x − y = 1 từng bước",
+];
+
 type Conversation = {
   id: string;
   title: string;
@@ -346,7 +354,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
                   <h2>{teachingAgentId ? teachingAgent?.name : mathLevel ? "Hôm nay con muốn hiểu bài nào?" : "Con thấy môn Toán của mình ở mức nào?"}</h2>
                   <p>{teachingAgent?.greeting ? teachingAgent.greeting : teachingAgentId ? teachingAgent?.description : mathLevel ? "Con hãy gửi đề bài hoặc nói phần đang vướng. Thầy Vinh AI sẽ gợi mở để con tự tìm ra cách làm." : "Cần củng cố, trung bình, khá hay giỏi? Nếu chưa biết, con cứ nói để thầy hỏi từng câu ngắn rồi chọn bài phù hợp."}</p>
                   {!teachingAgentId?<div className="ai-suggestions">
-                    {(mathLevel ? ["Giúp con hiểu bài đang học", "Giao cho con một bài luyện tập theo mức con làm được", "Chấm và nhận xét bài làm của con"] : ["Con chưa biết học lực, thầy hỏi con vài câu nhé", "Giúp con hiểu bài đang học"]).map((item) => (
+                    {[...(mathLevel ? ["Giúp con hiểu bài đang học", "Giao cho con một bài luyện tập theo mức con làm được", "Chấm và nhận xét bài làm của con"] : ["Con chưa biết học lực, thầy hỏi con vài câu nhé", "Giúp con hiểu bài đang học"]), ...MATH_STARTERS].map((item) => (
                       <button type="button" key={item} onClick={() => setQuestion(item)}><BookOpenCheck size={16} /> {item}</button>
                     ))}
                   </div>:null}
