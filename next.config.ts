@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       "/", "/catalog", "/courses", "/dashboard", "/learn/:path*", "/products", "/progress",
       "/tests", "/tests/:path*", "/materials/:path*", "/notifications", "/support",
     ].map((source) => ({ source, destination: "/ai", permanent: false }));
+    // Quản trị chỉ còn phần AI: soạn khóa học/video chuyển về Giáo án AI.
+    aiOnly.push({ source: "/admin/studio/:path*", destination: "/admin/ai", permanent: false });
     const membershipHost = (process.env.NEXT_PUBLIC_TVT_MEMBERSHIP_ORIGIN || "https://onthi.thayvinhtoan.vn").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
     return [
       ...aiOnly,

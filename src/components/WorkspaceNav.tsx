@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, BotMessageSquare, UserRound } from "lucide-react";
+import { BotMessageSquare, Settings2, UserRound } from "lucide-react";
 
 export function WorkspaceNav({ isStaff = false }: { isStaff?: boolean; unreadCount?: number; unreadBadge?: React.ReactNode }) {
   const pathname = usePathname();
   const items = [
     { href: "/ai", label: "Thầy Vinh AI", icon: BotMessageSquare },
     { href: "/profile", label: "Tài khoản", icon: UserRound },
-    ...(isStaff ? [{ href: "/admin/ai", label: "Giáo án AI", icon: BookOpenCheck }] : []),
+    ...(isStaff ? [{ href: "/admin", label: "Quản trị", icon: Settings2 }] : []),
   ];
   return (
     <nav className="tva-nav" aria-label="Điều hướng chính">

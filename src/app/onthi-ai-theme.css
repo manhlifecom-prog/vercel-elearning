@@ -203,3 +203,35 @@ body:has(.tva-login), body:has(.tva-shell) { background: var(--tva-paper); overf
 .tva-shell .ai-welcome > p { margin: 8px auto 16px; }
 .tva-shell .ai-suggestions button { min-height: 48px; padding: 10px 14px; }
 .tva-shell .user-menu-popover > span, .tva-shell .ai-conversation-list > p, .tva-shell .ai-composer > p { font-size: 13px; }
+
+/* ---------- Quản trị Thầy Vinh AI (09/12) ---------- */
+.tva-shell.administration-shell { background: var(--tva-paper); overflow-x: hidden; }
+.tva-shell .management-workspace { grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100dvh - 64px); background: var(--tva-paper); }
+.tva-shell .management-sidebar { top: 64px; height: calc(100dvh - 64px); border-right: 1px solid var(--tva-line); background: var(--tva-cream); padding: 22px 14px; }
+.tva-shell .management-label { padding: 0 12px 6px; color: var(--tva-brown); font-family: var(--tva-serif); font-size: 17px; letter-spacing: 0; }
+.tva-shell .management-sidebar a { min-height: 44px; border-radius: 999px; color: var(--tva-navy); font-size: 14px; }
+.tva-shell .management-sidebar a svg { color: var(--tva-brown); }
+.tva-shell .management-sidebar a:hover { background: var(--tva-cream-2); }
+.tva-shell .management-sidebar a[aria-current=page] { background: var(--tva-navy); color: var(--tva-cream); }
+.tva-shell .management-sidebar a[aria-current=page] svg { color: var(--tva-gold); }
+.tva-shell .management-sidebar .management-return { border-top-color: var(--tva-line); border-radius: 0; }
+.tva-shell .management-content .ta-page { background: var(--tva-paper); --ta-blue: var(--tva-navy); --ta-ink: var(--tva-navy); --ta-muted: var(--tva-muted); --ta-line: var(--tva-line); }
+.tva-shell .management-content :is(.ta-admin h1, .section-title) { font-family: var(--tva-serif); color: var(--tva-navy); letter-spacing: -.01em; }
+.tva-shell .management-content :is(h2, h3) { color: var(--tva-navy); }
+.tva-shell .management-content :is(.ta-library, .admin-main, .admin-card, .staff-workspace, .metric) { border-color: var(--tva-line); }
+.tva-shell .management-content .ta-library .selected { background: var(--tva-cream) !important; color: var(--tva-navy) !important; border-color: var(--tva-gold) !important; }
+.tva-shell .management-content :is(.ta-primary, .ta-create-button, .btn:not(.secondary)) { background: var(--tva-navy); border-color: var(--tva-navy); color: var(--tva-cream); }
+.tva-shell .management-content :is(button, select, input, a.btn, summary) { min-height: 44px; }
+.tva-shell .management-content :is(input, select, textarea) { border-color: var(--tva-line); }
+.tva-shell .management-content :is(small, .ta-library small, label, p) { font-size: max(13px, 1em); }
+
+@media (max-width: 850px) {
+  .tva-shell .management-workspace { grid-template-columns: 60px minmax(0, 1fr); }
+  .tva-shell .management-sidebar { padding: 12px 6px; }
+  .tva-shell .management-sidebar a { justify-content: center; padding: 0; width: 44px; margin: 0 auto; }
+  .tva-shell .management-content .ta-admin, .tva-shell .management-content .page { padding: 14px 12px; }
+}
+.tva-shell .management-workspace { background: linear-gradient(to right, var(--tva-cream) 248px, var(--tva-paper) 248px); }
+.tva-shell .management-content :is(.ta-preview-link, .ta-avatar-upload, .ta-avatar-upload *) { color: var(--tva-navy); border-color: var(--tva-line); }
+.tva-shell .management-content .ta-avatar-upload { background: var(--tva-paper); }
+@media (max-width: 850px) { .tva-shell .management-workspace { background: linear-gradient(to right, var(--tva-cream) 60px, var(--tva-paper) 60px); } }

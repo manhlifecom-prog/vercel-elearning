@@ -1,33 +1,16 @@
 import Link from "next/link";
-import {
-  Users,
-  BookOpen,
-  FileText,
-  BotMessageSquare,
-  ShieldCheck,
-  Video,
-  KeyRound,
-  ChartNoAxesCombined,
-  MessageSquare,
-  ArrowLeft,
-  Wallet,
-} from "lucide-react";
+import { Users, FileText, BotMessageSquare, ShieldCheck, ChartNoAxesCombined, ArrowLeft, Wallet, KeyRound, MessageSquare } from "lucide-react";
+// Quản trị Thầy Vinh AI: Giáo án AI là mục chính; học sinh & tài khoản để phụ.
+// Chỉ ẩn khóa học / video / soạn bài (file vẫn giữ); mọi tính năng quản lý khác còn nguyên.
 const entries = [
-  ["members", "Tài khoản học sinh", "/admin?tab=members", Users],
+  ["teachers", "Giáo án AI", "/admin/ai", BotMessageSquare],
+  ["documents", "Tài liệu & đề", "/admin/ai?view=documents", FileText],
+  ["usage", "Lượt dùng & token", "/admin/ai?view=usage", ChartNoAxesCombined],
+  ["billing", "Chi phí & ngân sách AI", "/admin/billing", Wallet],
+  ["members", "Học sinh & tài khoản", "/admin?tab=members", Users],
+  ["enrollments", "Quyền học sinh", "/admin?tab=enrollments", KeyRound],
+  ["communications", "Thông báo & hỗ trợ", "/admin/communications", MessageSquare],
   ["staff", "Admin & quản lý", "/admin?tab=staff", ShieldCheck],
-  ["courses", "Khóa học", "/admin?tab=courses", BookOpen],
-  ["content", "Video bài giảng", "/admin?tab=content", Video],
-  ["enrollments", "Quyền học", "/admin?tab=enrollments", KeyRound],
-  ["teachers", "Giáo viên AI", "/admin/ai", BotMessageSquare],
-  ["documents", "Kho đề", "/admin/ai?view=documents", FileText],
-  ["usage", "Token sử dụng", "/admin/ai?view=usage", ChartNoAxesCombined],
-  ["billing", "Ngân sách & thanh toán", "/admin/billing", Wallet],
-  [
-    "communications",
-    "Thông báo & hỗ trợ",
-    "/admin/communications",
-    MessageSquare,
-  ],
 ] as const;
 export default function AdminNavigation({
   section,
@@ -38,7 +21,7 @@ export default function AdminNavigation({
 }) {
   return (
     <aside className="management-sidebar">
-      <div className="management-label">QUẢN TRỊ KHU HỌC</div>
+      <div className="management-label">Quản trị Thầy Vinh AI</div>
       <nav aria-label="Menu quản trị">
         {entries
           .filter(
@@ -59,9 +42,9 @@ export default function AdminNavigation({
             </Link>
           ))}
       </nav>
-      <Link className="management-return" href="/courses" title="Về khu học">
+      <Link className="management-return" href="/ai" title="Về Thầy Vinh AI">
         <ArrowLeft size={18} />
-        <span>Về khu học</span>
+        <span>Về Thầy Vinh AI</span>
       </Link>
     </aside>
   );

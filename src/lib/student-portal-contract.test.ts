@@ -8,7 +8,7 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
 
 test("AI-only menu: Thầy Vinh AI, Tài khoản, Giáo án AI (staff); old student routes redirect to /ai", () => {
   const nav = read("src/components/WorkspaceNav.tsx");
-  for (const route of ["/ai", "/profile", "/admin/ai"]) assert.match(nav, new RegExp(`"${route.replace(/\//g, "\\/")}"`));
+  for (const route of ["/ai", "/profile", "/admin"]) assert.match(nav, new RegExp(`"${route.replace(/\//g, "\\/")}"`));
   for (const route of ["/dashboard", "/courses", "/catalog", "/products", "/support", "/notifications"]) {
     assert.doesNotMatch(nav, new RegExp(`"${route.replace(/\//g, "\\/")}"`));
   }

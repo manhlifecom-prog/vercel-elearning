@@ -46,7 +46,9 @@ const stateLabel = {
   published: "Đang mở",
   archived: "Đã lưu trữ",
 };
-export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:"settings"|"documents"|"usage"}) {
+export type TeachingAgentAdminPreview = { agents: TeachingAgent[]; courses: Array<{ id: string; title: string }>; folders: Array<{ id: string; name: string }> };
+
+export default function TeachingAgentAdmin({initialTab="settings",preview}:{initialTab?:"settings"|"documents"|"usage";preview?:TeachingAgentAdminPreview}) {
   const [tokenSummaryOpen,setTokenSummaryOpen]=useState(initialTab === "usage");
   const [folders, setFolders] = useState<Array<{ id: string; name: string }>>(
     [],
@@ -69,7 +71,8 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
     > | null>(null);
   useEffect(() => {
     let live = true;
-    Promise.all([
+    // Trang xem trước (chỉ máy dev) đưa dữ liệu giả vào, không gọi server action.
+    Promise.all(preview ? [preview.agents, preview.courses, preview.folders] as const : [
       listTeachingAgents(),
       listTeachingCourses(),
       listMaterialFolders(),
@@ -92,7 +95,7 @@ export default function TeachingAgentAdmin({initialTab="settings"}:{initialTab?:
     return () => {
       live = false;
     };
-  }, [initialTab]);
+  }, [initialTab, preview]);
   const selectedId = selected.id;
   useEffect(() => {
     let live = true;
