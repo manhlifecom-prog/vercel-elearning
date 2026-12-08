@@ -177,3 +177,18 @@ body:has(.tva-login), body:has(.tva-shell) { background: var(--tva-paper); overf
 /* Chạm ≥ 44px cho mọi ô chọn trong khung chat */
 .tva-shell .ai-page select { min-height: 44px; border-color: var(--tva-line); border-radius: 12px; font-size: 15px; color: var(--tva-navy); background-color: #fff; }
 .tva-shell .ai-grade-picker button { border-radius: 999px; background: var(--tva-navy); color: var(--tva-cream); }
+
+/* 390px: hàng Khối lớp / Học lực / Lưu xuống dòng, chữ không bị cắt (duyệt 11b747d, sửa 09/12) */
+@media (max-width: 720px) {
+  .tva-shell .ai-grade-picker form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 10px; align-items: end; }
+  .tva-shell .ai-grade-picker form > label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .tva-shell .ai-grade-picker form > label[for="ai-current-grade"] { grid-column: 1; grid-row: 1; }
+  .tva-shell .ai-grade-picker form > button { grid-column: 2; grid-row: 1; white-space: nowrap; }
+  .tva-shell .ai-grade-picker form > label[for="ai-math-level"] { grid-column: 1 / -1; grid-row: 2; }
+  .tva-shell .ai-grade-picker form > span { grid-column: 1 / -1; }
+  .tva-shell .ai-grade-picker select { width: 100%; min-width: 0; text-overflow: clip; }
+  .tva-shell .ai-teaching-fields > label, .tva-shell .ai-practice-controls > label { min-width: 0; }
+  .tva-shell .ai-welcome { margin-top: 8px; }
+}
+/* Mép vùng tin nhắn mờ dần thay vì cắt ngang chữ */
+.tva-shell .ai-messages { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 36px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 36px), transparent 100%); padding-bottom: 40px; }

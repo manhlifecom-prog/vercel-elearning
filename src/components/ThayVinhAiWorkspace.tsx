@@ -126,7 +126,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   }, []);
 
   useEffect(() => {
-    if (followMessagesRef.current && messagesRef.current) {
+    // Khung trống (lời chào + gợi ý) giữ ở đầu để không cắt chữ; chỉ bám tin mới khi đã có tin nhắn.
+    if (messages.length && followMessagesRef.current && messagesRef.current) {
       messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
     }
   }, [messages]);
