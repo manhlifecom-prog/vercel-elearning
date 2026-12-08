@@ -72,6 +72,8 @@ type Bootstrap = {
 
 export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName: string; initialGrade: number | null }) {
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
+  // Chưa có khối lớp thì mở sẵn phần chọn; đã có thì thu gọn thành một dòng tóm tắt.
+  const [setupInitiallyOpen] = useState(!initialGrade);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -299,6 +301,12 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
   return (
     <main className="ai-page">
       <h1 className="ai-accessible-title">{teachingAgent?.name || "Thầy Vinh AI"}</h1>
+      <details className="tva-setup" open={setupInitiallyOpen || undefined}>
+        <summary>
+          <span className="tva-setup-label">Đang học với</span>
+          <span className="tva-setup-value">{teachingAgent?.name || "Thầy Vinh AI"}{grade ? ` · Lớp ${grade}` : ""}{` · ${({foundation:"Cần củng cố",average:"Trung bình",good:"Khá",advanced:"Giỏi"} as Record<string,string>)[mathLevel] || "Học lực chưa rõ"}`}</span>
+          <span className="tva-setup-action">Đổi</span>
+        </summary>
       <TeachingAgentPicker profileControls={!teachingAgentId?<section className="ai-grade-picker" aria-label="Chọn khối lớp học Toán">
         <form onSubmit={saveGrade}>
           <label htmlFor="ai-current-grade">Khối lớp
@@ -316,6 +324,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           {gradeNotice ? <span role="status">{gradeNotice}</span> : null}
         </form>
       </section>:null} currentGrade={Number(grade) || null} agentId={teachingAgentId} documentId={practiceDocumentId} conversationId={activeId} disabled={sending || openingConversation} usageRevision={usageRevision} onAgentChange={handleAgentChange} onStartPractice={async document=>{startConversation();setPracticeDocumentId(document.id);await sendContent(`Con chọn đề: ${document.title}. Hãy hướng dẫn con làm từng câu; chưa đưa đáp án trước khi con thử.`,document);}} onSelect={(agentId, documentId) => { startConversation(); setTeachingAgentId(agentId); setPracticeDocumentId(documentId); }} />
+      </details>
         <div className={`ai-workspace${historyOpen ? " is-history-open" : ""}`}>
           <aside id="ai-conversation-history" className="ai-conversation-rail" aria-label="Lịch sử trò chuyện">
             <button type="button" className="ai-mobile-close-history" aria-label="Đóng lịch sử" onClick={() => setHistoryOpen(false)}><X size={18} /></button>
@@ -335,8 +344,8 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
           <section className="ai-chat-panel" aria-label="Trò chuyện với Thầy Vinh AI">
             <div className="ai-chat-toolbar">
               <div className="ai-mobile-chat-actions">
-                <button type="button" aria-label="Mở lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls="ai-conversation-history" disabled={sending} onClick={() => setHistoryOpen(value => !value)}><History size={18} /></button>
-                <button type="button" aria-label="Tạo cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /></button>
+                <button type="button" aria-label="Mở lịch sử trò chuyện" aria-expanded={historyOpen} aria-controls="ai-conversation-history" disabled={sending} onClick={() => setHistoryOpen(value => !value)}><History size={18} /><span>Lịch sử</span></button>
+                <button type="button" aria-label="Tạo cuộc trò chuyện mới" disabled={sending} onClick={startConversation}><MessageSquarePlus size={18} /><span>Cuộc mới</span></button>
               </div>
               <div><Sparkles size={17} /><strong>Xin chào {firstName(studentName)}</strong></div>
               {!teachingAgentId?<label>Kiểu trả lời
@@ -349,10 +358,10 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
 
             <div className="ai-messages" ref={messagesRef} aria-live="polite" aria-busy={openingConversation} onScroll={() => { const panel = messagesRef.current; if (panel) followMessagesRef.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 100; }}>
               {openingConversation ? <p className="ai-history-loading" role="status">Đang mở cuộc trò chuyện…</p> : null}
-              {openingConversation && !messages.length ? <p className="ai-history-loading" role="status">Đang mở cuộc trò chuyện…</p> : messages.length ? messages.map((message) => message.role==='event'?<div className="ai-chat-event" role="status" key={message.id}>{message.content}{message.pending?<small> · Đang lưu…</small>:null}</div>:message.pending && !message.content ? <article className="ai-message assistant" key={message.id}><div className="ai-message-avatar">AI</div><div className="ai-typing" role="status"><span>Thầy Vinh AI đang soạn</span><i aria-hidden="true"><b /><b /><b /></i></div></article> : <MessageBubble message={message} key={message.id} avatarUrl={teachingAgent?.avatar_url||undefined} agentName={teachingAgent?.name} disabled={sending || openingConversation} onAnswer={message.id === lastChatMessageId && !sending ? answer=>{void sendContent(answer);} : undefined} />) : (
+              {openingConversation && !messages.length ? <p className="ai-history-loading" role="status">Đang mở cuộc trò chuyện…</p> : messages.length ? messages.map((message) => message.role==='event'?<div className="ai-chat-event" role="status" key={message.id}>{message.content}{message.pending?<small> · Đang lưu…</small>:null}</div>:message.pending && !message.content ? <article className="ai-message assistant" key={message.id}><div className="ai-message-avatar"><SafeBrandImage src={teachingAgent?.avatar_url||undefined} alt={teachingAgent?.name||"Thầy Vinh"} /></div><div className="ai-typing" role="status"><span>Thầy Vinh AI đang soạn</span><i aria-hidden="true"><b /><b /><b /></i></div></article> : <MessageBubble message={message} key={message.id} avatarUrl={teachingAgent?.avatar_url||undefined} agentName={teachingAgent?.name} disabled={sending || openingConversation} onAnswer={message.id === lastChatMessageId && !sending ? answer=>{void sendContent(answer);} : undefined} />) : (
                 <div className="ai-welcome">
                   <div className="ai-orb">{teachingAgent && !teachingAgent.avatar_url ? <span aria-label={teachingAgent.name}>AI</span> : <SafeBrandImage src={teachingAgent?.avatar_url||undefined} alt={teachingAgent?.name||"Thầy Vinh"} />}</div>
-                  <h2>{teachingAgentId ? teachingAgent?.name : mathLevel ? "Hôm nay con muốn hiểu bài nào?" : "Con thấy môn Toán của mình ở mức nào?"}</h2>
+                  <h2>{teachingAgentId ? teachingAgent?.name : mathLevel ? "Chào con, hôm nay mình học gì nào?" : "Con thấy môn Toán của mình ở mức nào?"}</h2>
                   <p>{teachingAgent?.greeting ? teachingAgent.greeting : teachingAgentId ? teachingAgent?.description : mathLevel ? "Con hãy gửi đề bài hoặc nói phần đang vướng. Thầy Vinh AI sẽ gợi mở để con tự tìm ra cách làm." : "Cần củng cố, trung bình, khá hay giỏi? Nếu chưa biết, con cứ nói để thầy hỏi từng câu ngắn rồi chọn bài phù hợp."}</p>
                   {!teachingAgentId?<div className="ai-suggestions">
                     {[...(mathLevel ? ["Giúp con hiểu bài đang học", "Giao cho con một bài luyện tập theo mức con làm được", "Chấm và nhận xét bài làm của con"] : ["Con chưa biết học lực, thầy hỏi con vài câu nhé", "Giúp con hiểu bài đang học"]), ...MATH_STARTERS].map((item) => (
@@ -368,7 +377,7 @@ export function ThayVinhAiWorkspace({ studentName, initialGrade }: { studentName
             <PracticeSessionHints key={`${teachingAgentId}:${activeId}`} agent={teachingAgent} practiceDocumentId={practiceDocumentId} startedAt={conversations.find(c=>c.id===activeId)?.created_at || ""} conversationId={activeId} turn={messages.filter(m=>m.role==='assistant'&&!m.pending).length} awaitingStudent={messages.filter(m=>m.role!=='event').at(-1)?.role==='assistant'} disabled={sending||openingConversation} onNotice={handleNotice} />
             <form className="ai-composer" onSubmit={sendQuestion}>
               <textarea onFocus={() => { void loadMessageBubble().catch(() => {}); }} aria-label="Câu hỏi cho Thầy Vinh AI" placeholder="Nhập câu hỏi hoặc phần con chưa hiểu…" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={6000} rows={2} disabled={sending || openingConversation} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
-              <button type="submit" aria-label="Gửi câu hỏi" disabled={!question.trim() || sending || openingConversation || loading || !bootstrap?.eligibility.enabled}>{sending ? <LoaderCircle className="spin" size={20} /> : <Send size={20} />}</button>
+              <button type="submit" aria-label="Gửi câu hỏi" disabled={!question.trim() || sending || openingConversation || loading || !bootstrap?.eligibility.enabled}>{sending ? <LoaderCircle className="spin" size={20} /> : <Send size={20} />}<span className="tva-send-label">Gửi</span></button>
               <p>AI có thể nhầm. Con hãy đối chiếu học liệu và hỏi người lớn khi cần.</p>
             </form>
           </section>
