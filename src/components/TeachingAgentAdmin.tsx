@@ -151,10 +151,10 @@ export default function TeachingAgentAdmin({initialTab="settings",preview}:{init
     <div className="ta-page"><main className={`ta-admin${initialTab === "documents" ? " ta-document-page" : ""}`}>
       <header>
         <div>
-          <h1>{initialTab === "documents" ? "Kho đề" : initialTab === "usage" ? "Token và sử dụng AI" : "Giáo viên AI"}</h1>
+          <h1>{initialTab === "documents" ? "Tài liệu & đề" : initialTab === "usage" ? "Lượt dùng & token" : "Giáo án AI"}</h1>
           <p>{initialTab === "documents" ? "Quản lý đề và học liệu theo giáo viên, khối lớp." : "Cấu hình cách dạy, tài liệu và quyền học của giáo viên AI."}</p>
         </div>
-        <Link className="ta-preview-link" href="/ai">Mở khu học AI <ArrowUpRight size={17}/></Link>
+        <Link className="ta-preview-link" href="/ai">Về Thầy Vinh AI <ArrowUpRight size={17}/></Link>
       </header>
       <details className="ta-token-disclosure" open={tokenSummaryOpen} onToggle={e=>setTokenSummaryOpen(e.currentTarget.open)}><summary>Token đã tiêu theo giáo viên</summary>{tokenSummaryOpen ? <TeacherTokenTotals /> : null}</details>
       <div className="ta-layout">
