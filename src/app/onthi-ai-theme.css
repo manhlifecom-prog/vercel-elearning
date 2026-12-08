@@ -303,3 +303,7 @@ body:has(.tva-login), body:has(.tva-shell) { background: var(--tva-paper); overf
   .tva-shell .ai-mobile-chat-actions button svg { display: none; }
   .tva-shell .ai-chat-toolbar select { max-width: none; font-size: 15px; padding-left: 12px; }
 }
+/* Tin của con (kể cả vừa gửi) luôn gọn bên phải, cùng độ rộng tối đa */
+.tva-shell .ai-message.user { justify-content: flex-start; }
+.tva-shell .ai-message.user > div:last-child,
+.tva-shell .ai-message.user > div:last-child { max-width: min(78%, 620px) !important; margin-left: auto; }
