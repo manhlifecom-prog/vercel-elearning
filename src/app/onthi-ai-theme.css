@@ -192,3 +192,14 @@ body:has(.tva-login), body:has(.tva-shell) { background: var(--tva-paper); overf
 }
 /* Mép vùng tin nhắn mờ dần thay vì cắt ngang chữ */
 .tva-shell .ai-messages { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 36px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 36px), transparent 100%); padding-bottom: 40px; }
+
+/* QA 2e8a7ce: chạm ≥44px, chữ nhỏ ≥13px, gợi ý thấy ngay ở 1440x900 */
+.tva-user .user-avatar { width: 44px; height: 44px; }
+.tva-shell .ai-inline-error button { min-height: 44px; padding: 0 16px; }
+.tva-shell .user-copy small, .tva-shell .ai-rail-label, .tva-shell .ai-privacy-note { font-size: 13px; }
+.tva-shell .ai-welcome { margin: 16px auto 12px; }
+.tva-shell .ai-orb { width: 64px; height: 64px; margin-bottom: 12px; }
+.tva-shell .ai-welcome h2 { font-size: clamp(24px, 2.4vw, 32px); }
+.tva-shell .ai-welcome > p { margin: 8px auto 16px; }
+.tva-shell .ai-suggestions button { min-height: 48px; padding: 10px 14px; }
+.tva-shell .user-menu-popover > span, .tva-shell .ai-conversation-list > p, .tva-shell .ai-composer > p { font-size: 13px; }

@@ -47,7 +47,7 @@ export function LoginForm({ notice = "", mode = "login" }: { notice?: string; mo
         </form>
         <div className="login-divider"><span>hoặc</span></div>
         <GoogleAuthButton label={mode === "register" ? "Tiếp tục bằng Google" : "Đăng nhập bằng Google"} />
-        <p className="tva-card-foot">Chưa có tài khoản? Chọn “Tiếp tục bằng Google” để tạo tài khoản miễn phí.</p>
+        <p className="tva-card-foot">Chưa có tài khoản? Chọn “{mode === "register" ? "Tiếp tục bằng Google" : "Đăng nhập bằng Google"}” để tạo tài khoản miễn phí.</p>
       </section>
     </div>
   );
